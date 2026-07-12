@@ -2031,6 +2031,25 @@ export default function Welcome() {
                             radial-gradient(rgba(168,193,237,0.04) 1px, transparent 1px);
                     }
                     .dark .cure-welcome > header.welcome-header { background: rgba(11,18,32,0.92) !important; }
+                    .dark .cure-welcome .header-cta-primary {
+                        background: var(--sand);
+                        color: var(--paper);
+                        box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.45);
+                    }
+                    .dark .cure-welcome .header-cta-primary:hover {
+                        background: #cddcf3;
+                        color: var(--paper);
+                    }
+                    .dark .cure-welcome .header-cta-ghost {
+                        border-color: rgba(168, 193, 237, 0.35);
+                        color: var(--ink);
+                    }
+                    .dark .cure-welcome .header-cta-link {
+                        color: var(--ink-2);
+                    }
+                    .dark .cure-welcome .header-cta-link:hover {
+                        color: var(--sand);
+                    }
                     .dark .cure-hero {
                         background: var(--paper);
                         border-bottom-color: rgba(168, 193, 237, 0.1);
