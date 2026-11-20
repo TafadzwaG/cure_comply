@@ -61,7 +61,7 @@ function StatusPill({ value }: { value: string }) {
 
 function ScoreDonut({ score }: { score?: number | null }) {
     if (score === null || score === undefined) {
-        return <span className="text-muted-foreground text-xs">Not scored</span>;
+        return <span className="text-muted-foreground text-xs whitespace-nowrap">Not scored</span>;
     }
 
     const value = Math.max(0, Math.min(100, Number(score)));
@@ -439,7 +439,11 @@ export default function SubmissionsIndex({
                             </CardHeader>
 
                             <CardContent className="px-0 pb-0">
-                                <Table>
+                                <Table
+                                    data-hide-below-xl={isSuperAdmin ? '2' : undefined}
+                                    data-hide-below-md={isSuperAdmin ? '3' : '2'}
+                                    data-hide-below-sm={isSuperAdmin ? '4' : '3'}
+                                >
                                     <TableHeader>
                                         <TableRow className="border-border/60">
                                             <SortableTableHead label="Title" column="title" filters={filters} />
@@ -447,7 +451,7 @@ export default function SubmissionsIndex({
                                             <TableHead>Framework</TableHead>
                                             <TableHead>Score</TableHead>
                                             <SortableTableHead label="Status" column="status" filters={filters} />
-                                            <TableHead className="w-[190px] text-right">Actions</TableHead>
+                                            <TableHead className="text-right">Actions</TableHead>
                                         </TableRow>
                                     </TableHeader>
 
@@ -459,11 +463,11 @@ export default function SubmissionsIndex({
                                             >
                                                 <TableCell className="py-4">
                                                     <div className="flex items-start gap-3">
-                                                        <div className="bg-muted text-muted-foreground flex h-10 w-10 items-center justify-center rounded-xl">
+                                                        <div className="bg-muted text-muted-foreground hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl @min-[48rem]/table-wrap:flex">
                                                             <ClipboardCheck className="h-4 w-4" />
                                                         </div>
 
-                                                        <div className="space-y-0.5">
+                                                        <div className="max-w-[24rem] min-w-[9rem] space-y-0.5 @min-[48rem]/table-wrap:min-w-[11rem]">
                                                             {submission.can_update ? (
                                                                 <button
                                                                     type="button"
@@ -484,12 +488,20 @@ export default function SubmissionsIndex({
                                                                 Submission #{submission.id}
                                                                 {submission.reporting_period ? ` · ${submission.reporting_period}` : ''}
                                                             </p>
+                                                            {isSuperAdmin && (
+                                                                <p className="text-muted-foreground text-xs @min-[72rem]/table-wrap:hidden">
+                                                                    {submission.tenant?.name ?? 'Platform'}
+                                                                </p>
+                                                            )}
+                                                            <p className="text-xs text-[#14417A] @min-[48rem]/table-wrap:hidden dark:text-blue-300">
+                                                                {submission.framework?.name ?? 'No framework'}
+                                                            </p>
                                                         </div>
                                                     </div>
                                                 </TableCell>
 
                                                 {isSuperAdmin && (
-                                                    <TableCell className="py-4">
+                                                    <TableCell className="min-w-[9rem] py-4">
                                                         <span className="text-sm text-[#0F2E52] dark:text-blue-200">
                                                             {submission.tenant?.name ?? 'Platform'}
                                                         </span>
@@ -497,12 +509,9 @@ export default function SubmissionsIndex({
                                                 )}
 
                                                 <TableCell className="py-4">
-                                                    <Badge
-                                                        variant="outline"
-                                                        className="border-[#14417A]/15 bg-[#14417A]/5 text-[#14417A] dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300"
-                                                    >
+                                                    <span className="block max-w-[14rem] min-w-[9rem] rounded-md border border-[#14417A]/15 bg-[#14417A]/5 px-2 py-1 text-xs leading-snug font-medium text-[#14417A] dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300">
                                                         {submission.framework?.name ?? 'No framework'}
-                                                    </Badge>
+                                                    </span>
                                                 </TableCell>
 
                                                 <TableCell className="py-4">
@@ -514,12 +523,12 @@ export default function SubmissionsIndex({
                                                 </TableCell>
 
                                                 <TableCell className="py-4">
-                                                    <div className="flex items-center justify-end gap-2">
+                                                    <div className="table-actions flex items-center justify-end gap-2">
                                                         {submission.can_update && (
                                                             <Button
                                                                 variant="outline"
                                                                 size="sm"
-                                                                className="border-[#14417A]/20 text-[#14417A] hover:bg-[#14417A]/5 hover:text-[#14417A]"
+                                                                className="hidden border-[#14417A]/20 text-[#14417A] hover:bg-[#14417A]/5 hover:text-[#14417A] @min-[72rem]/table-wrap:inline-flex"
                                                                 onClick={() => setEditingSubmission(submission)}
                                                             >
                                                                 <Pencil className="mr-2 h-4 w-4" />
@@ -537,7 +546,7 @@ export default function SubmissionsIndex({
                                                         {submission.can_recalculate && (
                                                             <Button
                                                                 size="sm"
-                                                                className="bg-emerald-600 text-white hover:bg-emerald-700"
+                                                                className="hidden bg-emerald-600 text-white hover:bg-emerald-700 @min-[72rem]/table-wrap:inline-flex"
                                                                 onClick={() => router.post(route('submissions.recalculate', submission.id))}
                                                             >
                                                                 <RotateCw className="mr-2 h-4 w-4" />

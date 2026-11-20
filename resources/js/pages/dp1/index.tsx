@@ -178,7 +178,7 @@ export default function Dp1Index({ applications, counts, filters, canCreate, ten
                             </FieldGroup>
                         </form>
                         {applications.data.length ? (
-                            <Table>
+                            <Table data-hide-below-md="2 4">
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead>Organisation</TableHead>

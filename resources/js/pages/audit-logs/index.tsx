@@ -105,7 +105,7 @@ export default function AuditLogsIndex({
                         ]}
                     />
                     <CardContent className="p-0">
-                        <Table>
+                        <Table data-hide-below-lg="4" data-hide-below-md="2" data-hide-below-sm="3">
                             <TableHeader>
                                 <TableRow>
                                     <SortableTableHead label="Action" column="action" filters={filters} />
@@ -124,7 +124,7 @@ export default function AuditLogsIndex({
                                                     <Activity className="size-4" />
                                                 </div>
                                                 <div className="space-y-1">
-                                                    <div className="font-medium">{log.action}</div>
+                                                    <div className="font-medium [overflow-wrap:anywhere]">{log.action}</div>
                                                     <div className="text-xs text-muted-foreground">Audit event #{log.id}</div>
                                                 </div>
                                             </div>

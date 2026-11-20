@@ -74,7 +74,7 @@ export default function InvitationsIndex({
                     tableDescription="Pending invitations expire after seven days and can be reissued if needed."
                     exportable
                 >
-                    <Table>
+                    <Table data-hide-below-md="3" data-hide-below-sm="2">
                         <TableHeader>
                         <TableRow>
                             <SortableTableHead label="Invitee" column="name" filters={filters} />

@@ -165,3 +165,104 @@
         cursor: pointer;
     }
 }
+
+/*
+ * Responsive tables. The <Table> wrapper is a size container ("table-wrap"), so these
+ * rules follow the card's real width, whether or not the sidebar is open.
+ *
+ * Column priority: <Table data-hide-below-lg="3 4"> hides columns 3 and 4 (1-based, header
+ * and body alike) while the table area is narrower than the breakpoint:
+ *   sm < 40rem (640px), md < 48rem (768px), lg < 60rem (960px), xl < 72rem (1152px).
+ * Rules are unlayered on purpose so they win over utility classes.
+ */
+.table-wrap {
+    container: table-wrap / inline-size;
+}
+
+@container table-wrap (width < 40rem) {
+    table[data-hide-below-sm~="2"] > :is(thead, tbody, tfoot) > tr > :nth-child(2),
+    table[data-hide-below-sm~="3"] > :is(thead, tbody, tfoot) > tr > :nth-child(3),
+    table[data-hide-below-sm~="4"] > :is(thead, tbody, tfoot) > tr > :nth-child(4),
+    table[data-hide-below-sm~="5"] > :is(thead, tbody, tfoot) > tr > :nth-child(5),
+    table[data-hide-below-sm~="6"] > :is(thead, tbody, tfoot) > tr > :nth-child(6),
+    table[data-hide-below-sm~="7"] > :is(thead, tbody, tfoot) > tr > :nth-child(7),
+    table[data-hide-below-sm~="8"] > :is(thead, tbody, tfoot) > tr > :nth-child(8),
+    table[data-hide-below-sm~="9"] > :is(thead, tbody, tfoot) > tr > :nth-child(9),
+    table[data-hide-below-sm~="10"] > :is(thead, tbody, tfoot) > tr > :nth-child(10),
+    table[data-hide-below-sm~="11"] > :is(thead, tbody, tfoot) > tr > :nth-child(11),
+    table[data-hide-below-sm~="12"] > :is(thead, tbody, tfoot) > tr > :nth-child(12) {
+        display: none;
+    }
+}
+
+@container table-wrap (width < 48rem) {
+    table[data-hide-below-md~="2"] > :is(thead, tbody, tfoot) > tr > :nth-child(2),
+    table[data-hide-below-md~="3"] > :is(thead, tbody, tfoot) > tr > :nth-child(3),
+    table[data-hide-below-md~="4"] > :is(thead, tbody, tfoot) > tr > :nth-child(4),
+    table[data-hide-below-md~="5"] > :is(thead, tbody, tfoot) > tr > :nth-child(5),
+    table[data-hide-below-md~="6"] > :is(thead, tbody, tfoot) > tr > :nth-child(6),
+    table[data-hide-below-md~="7"] > :is(thead, tbody, tfoot) > tr > :nth-child(7),
+    table[data-hide-below-md~="8"] > :is(thead, tbody, tfoot) > tr > :nth-child(8),
+    table[data-hide-below-md~="9"] > :is(thead, tbody, tfoot) > tr > :nth-child(9),
+    table[data-hide-below-md~="10"] > :is(thead, tbody, tfoot) > tr > :nth-child(10),
+    table[data-hide-below-md~="11"] > :is(thead, tbody, tfoot) > tr > :nth-child(11),
+    table[data-hide-below-md~="12"] > :is(thead, tbody, tfoot) > tr > :nth-child(12) {
+        display: none;
+    }
+}
+
+@container table-wrap (width < 60rem) {
+    table[data-hide-below-lg~="2"] > :is(thead, tbody, tfoot) > tr > :nth-child(2),
+    table[data-hide-below-lg~="3"] > :is(thead, tbody, tfoot) > tr > :nth-child(3),
+    table[data-hide-below-lg~="4"] > :is(thead, tbody, tfoot) > tr > :nth-child(4),
+    table[data-hide-below-lg~="5"] > :is(thead, tbody, tfoot) > tr > :nth-child(5),
+    table[data-hide-below-lg~="6"] > :is(thead, tbody, tfoot) > tr > :nth-child(6),
+    table[data-hide-below-lg~="7"] > :is(thead, tbody, tfoot) > tr > :nth-child(7),
+    table[data-hide-below-lg~="8"] > :is(thead, tbody, tfoot) > tr > :nth-child(8),
+    table[data-hide-below-lg~="9"] > :is(thead, tbody, tfoot) > tr > :nth-child(9),
+    table[data-hide-below-lg~="10"] > :is(thead, tbody, tfoot) > tr > :nth-child(10),
+    table[data-hide-below-lg~="11"] > :is(thead, tbody, tfoot) > tr > :nth-child(11),
+    table[data-hide-below-lg~="12"] > :is(thead, tbody, tfoot) > tr > :nth-child(12) {
+        display: none;
+    }
+}
+
+@container table-wrap (width < 72rem) {
+    table[data-hide-below-xl~="2"] > :is(thead, tbody, tfoot) > tr > :nth-child(2),
+    table[data-hide-below-xl~="3"] > :is(thead, tbody, tfoot) > tr > :nth-child(3),
+    table[data-hide-below-xl~="4"] > :is(thead, tbody, tfoot) > tr > :nth-child(4),
+    table[data-hide-below-xl~="5"] > :is(thead, tbody, tfoot) > tr > :nth-child(5),
+    table[data-hide-below-xl~="6"] > :is(thead, tbody, tfoot) > tr > :nth-child(6),
+    table[data-hide-below-xl~="7"] > :is(thead, tbody, tfoot) > tr > :nth-child(7),
+    table[data-hide-below-xl~="8"] > :is(thead, tbody, tfoot) > tr > :nth-child(8),
+    table[data-hide-below-xl~="9"] > :is(thead, tbody, tfoot) > tr > :nth-child(9),
+    table[data-hide-below-xl~="10"] > :is(thead, tbody, tfoot) > tr > :nth-child(10),
+    table[data-hide-below-xl~="11"] > :is(thead, tbody, tfoot) > tr > :nth-child(11),
+    table[data-hide-below-xl~="12"] > :is(thead, tbody, tfoot) > tr > :nth-child(12) {
+        display: none;
+    }
+}
+
+/*
+ * Row actions (`.table-actions` on the action cell's wrapper). In narrower tables, labelled
+ * buttons collapse to their icon. font-size: 0 hides the label visually but keeps it as the
+ * button's accessible name.
+ */
+.table-actions {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+@container table-wrap (width < 72rem) {
+    .table-actions > :is(a, button) {
+        font-size: 0;
+        gap: 0;
+        width: 2.25rem;
+        padding-inline: 0;
+        justify-content: center;
+    }
+
+    .table-actions > :is(a, button) svg {
+        margin: 0;
+    }
+}

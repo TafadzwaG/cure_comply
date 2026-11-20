@@ -210,7 +210,7 @@ export default function CoursesIndex({
                             </CardHeader>
 
                             <CardContent className="px-0 pb-0">
-                                <Table>
+                                <Table data-hide-below-sm="2">
                                     <TableHeader>
                                         <TableRow className="border-border/60">
                                             <SortableTableHead label="Title" column="title" filters={tableFilters} />
@@ -233,7 +233,7 @@ export default function CoursesIndex({
                                             >
                                                 <TableCell className="py-4">
                                                     <div className="flex items-start gap-3">
-                                                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#14417A]/10 text-[#14417A] dark:bg-blue-950/40 dark:text-blue-300">
+                                                        <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#14417A]/10 text-[#14417A] @min-[48rem]/table-wrap:flex dark:bg-blue-950/40 dark:text-blue-300">
                                                             <BookOpen className="h-4 w-4" />
                                                         </div>
 
@@ -281,7 +281,7 @@ export default function CoursesIndex({
                                                 </TableCell>
 
                                                 <TableCell className="py-4">
-                                                    <div className="flex items-center justify-end gap-2">
+                                                    <div className="table-actions flex items-center justify-end gap-2">
                                                         <Button
                                                             asChild
                                                             size="sm"

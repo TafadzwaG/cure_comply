@@ -1,8 +1,8 @@
+import { ScoreDonut } from '@/components/score-donut';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
-import { ScoreDonut } from '@/components/score-donut';
 import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
@@ -27,26 +27,16 @@ export interface TrendSeriesPoint {
     tertiary?: number;
 }
 
-export function DashboardQuickStat({
-    title,
-    value,
-    hint,
-    donutValue,
-}: {
-    title: string;
-    value: string;
-    hint: string;
-    donutValue?: number;
-}) {
+export function DashboardQuickStat({ title, value, hint, donutValue }: { title: string; value: string; hint: string; donutValue?: number }) {
     return (
-        <div className="rounded-lg border border-border/70 bg-card px-4 py-3 shadow-none">
+        <div className="border-border/70 bg-card rounded-lg border px-4 py-3 shadow-none">
             <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
-                    <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{title}</p>
-                    <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{value}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+                    <p className="text-muted-foreground text-xs tracking-[0.2em] uppercase">{title}</p>
+                    <p className="text-foreground mt-2 text-2xl font-semibold tracking-tight">{value}</p>
+                    <p className="text-muted-foreground mt-1 text-xs">{hint}</p>
                 </div>
-                {typeof donutValue === 'number' ? <DashboardInlineScore value={donutValue} size="sm" /> : null}
+                {typeof donutValue === 'number' ? <DashboardInlineScore value={donutValue} size="sm" showLabel={false} /> : null}
             </div>
         </div>
     );
@@ -69,13 +59,13 @@ export function DashboardMetricCard({
         <Card className="border-border/70 bg-card shadow-none">
             <CardHeader className="space-y-4">
                 <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">{label}</span>
-                    <div className="rounded-xl bg-primary/10 p-2 text-primary">{icon}</div>
+                    <span className="text-muted-foreground text-sm">{label}</span>
+                    <div className="bg-primary/10 text-primary rounded-xl p-2">{icon}</div>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0 flex-1">
-                        <div className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">{value}</div>
-                        <p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p>
+                        <div className="text-foreground text-3xl font-semibold tracking-tight tabular-nums">{value}</div>
+                        <p className="text-muted-foreground mt-1 text-xs leading-5">{detail}</p>
                     </div>
                     {typeof donutValue === 'number' ? <DashboardInlineScore value={donutValue} /> : null}
                 </div>
@@ -105,7 +95,7 @@ export function DashboardBreakdownCard({
                         <CardTitle className="text-base font-medium">{title}</CardTitle>
                         <CardDescription className="text-muted-foreground">{description}</CardDescription>
                     </div>
-                    <div className="rounded-xl bg-primary/10 p-2 text-primary">{icon}</div>
+                    <div className="bg-primary/10 text-primary rounded-xl p-2">{icon}</div>
                 </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -113,9 +103,9 @@ export function DashboardBreakdownCard({
                     <div key={item.label} className="space-y-2">
                         <div className="flex items-center justify-between text-sm">
                             <span className="text-foreground">{item.label}</span>
-                            <span className="tabular-nums text-muted-foreground">{item.value}</span>
+                            <span className="text-muted-foreground tabular-nums">{item.value}</span>
                         </div>
-                        <Progress className="h-2 bg-muted" value={(item.value / total) * 100} />
+                        <Progress className="bg-muted h-2" value={(item.value / total) * 100} />
                     </div>
                 ))}
             </CardContent>
@@ -138,13 +128,13 @@ export function DashboardActionCard({
 }) {
     return (
         <Link href={href} className="block">
-            <Card className="h-full border-border/70 bg-card shadow-none transition-colors hover:bg-muted/40">
+            <Card className="border-border/70 bg-card hover:bg-muted/40 h-full shadow-none transition-colors">
                 <CardHeader className="space-y-4">
                     <div className="flex items-center justify-between gap-4">
-                        <div className="rounded-xl bg-primary/10 p-2 text-primary">{icon}</div>
+                        <div className="bg-primary/10 text-primary rounded-xl p-2">{icon}</div>
                         <div className="flex items-center gap-2">
                             {badge ? <Badge variant="outline">{badge}</Badge> : null}
-                            <ArrowRight className="size-4 text-muted-foreground" />
+                            <ArrowRight className="text-muted-foreground size-4" />
                         </div>
                     </div>
                     <div className="space-y-1">
@@ -180,19 +170,17 @@ export function DashboardActivityFeed({
                         <div key={item.id}>
                             <div className="flex items-start justify-between gap-4 py-1">
                                 <div className="min-w-0 flex-1 space-y-1">
-                                    <p className="text-sm font-medium text-foreground">{item.title}</p>
-                                    <p className="text-xs leading-5 text-muted-foreground">{item.description}</p>
-                                    {item.meta ? <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{item.meta}</p> : null}
+                                    <p className="text-foreground text-sm font-medium">{item.title}</p>
+                                    <p className="text-muted-foreground text-xs leading-5">{item.description}</p>
+                                    {item.meta ? <p className="text-muted-foreground text-[11px] tracking-[0.18em] uppercase">{item.meta}</p> : null}
                                 </div>
-                                {item.created_at ? (
-                                    <div className="whitespace-nowrap text-xs text-muted-foreground">{item.created_at}</div>
-                                ) : null}
+                                {item.created_at ? <div className="text-muted-foreground text-xs whitespace-nowrap">{item.created_at}</div> : null}
                             </div>
                             {index < items.length - 1 ? <Separator /> : null}
                         </div>
                     ))
                 ) : (
-                    <div className="rounded-lg border border-dashed border-border/70 bg-muted/30 p-4 text-sm text-muted-foreground">
+                    <div className="border-border/70 bg-muted/30 text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
                         {emptyMessage}
                     </div>
                 )}
@@ -222,7 +210,7 @@ export function DashboardTrendChart({
                 <CardDescription className="text-muted-foreground">{description}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-                <div className="grid h-64 grid-cols-6 items-end gap-3 rounded-lg border border-border/70 bg-muted/30 p-4">
+                <div className="border-border/70 bg-muted/30 grid h-64 grid-cols-6 items-end gap-3 rounded-lg border p-4">
                     {points.map((point) => (
                         <div key={point.label} className="flex h-full flex-col justify-end gap-2">
                             <div className="flex h-full items-end justify-center gap-1.5">
@@ -230,15 +218,13 @@ export function DashboardTrendChart({
                                 {typeof point.secondary === 'number' ? (
                                     <TrendBar value={point.secondary} max={max} className="bg-primary/70" />
                                 ) : null}
-                                {typeof point.tertiary === 'number' ? (
-                                    <TrendBar value={point.tertiary} max={max} className="bg-primary/40" />
-                                ) : null}
+                                {typeof point.tertiary === 'number' ? <TrendBar value={point.tertiary} max={max} className="bg-primary/40" /> : null}
                             </div>
-                            <div className="text-center text-xs text-muted-foreground">{point.label}</div>
+                            <div className="text-muted-foreground text-center text-xs">{point.label}</div>
                         </div>
                     ))}
                 </div>
-                <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+                <div className="text-muted-foreground flex flex-wrap gap-4 text-xs">
                     {legends.map((legend) => (
                         <span key={legend.label} className="inline-flex items-center gap-2">
                             <span className={`size-2 rounded-full ${legend.tone}`} />
@@ -276,7 +262,7 @@ export function DashboardRingCard({
                 ) : (
                     <div className="grid gap-6 lg:grid-cols-[180px_1fr] lg:items-center">
                         <ScoreDonut value={value} subtitle={subtitle} />
-                        <div className="rounded-lg border border-dashed border-border/70 bg-muted/30 p-4 text-sm text-muted-foreground">
+                        <div className="border-border/70 bg-muted/30 text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
                             No section scoring is available yet.
                         </div>
                     </div>
@@ -286,7 +272,7 @@ export function DashboardRingCard({
     );
 }
 
-export function DashboardInlineScore({ value, size = 'md' }: { value: number; size?: 'sm' | 'md' }) {
+export function DashboardInlineScore({ value, size = 'md', showLabel = true }: { value: number; size?: 'sm' | 'md'; showLabel?: boolean }) {
     const clamped = Math.max(0, Math.min(100, value));
     const radius = size === 'sm' ? 16 : 18;
     const svgSize = size === 'sm' ? 40 : 44;
@@ -295,11 +281,8 @@ export function DashboardInlineScore({ value, size = 'md' }: { value: number; si
     const dashOffset = circumference - (clamped / 100) * circumference;
 
     return (
-        <div className="inline-flex items-center gap-2">
-            <div
-                className={`relative inline-flex items-center justify-center ${size === 'sm' ? 'h-10 w-10' : 'h-11 w-11'}`}
-                aria-hidden="true"
-            >
+        <div className="inline-flex shrink-0 items-center gap-2">
+            <div className={`relative inline-flex items-center justify-center ${size === 'sm' ? 'h-10 w-10' : 'h-11 w-11'}`} aria-hidden="true">
                 <svg className="-rotate-90" width={svgSize} height={svgSize} viewBox={`0 0 ${svgSize} ${svgSize}`}>
                     <circle
                         cx={svgSize / 2}
@@ -323,11 +306,11 @@ export function DashboardInlineScore({ value, size = 'md' }: { value: number; si
                         className="text-primary"
                     />
                 </svg>
-                <span className={`absolute font-semibold tabular-nums text-foreground ${size === 'sm' ? 'text-[10px]' : 'text-[11px]'}`}>
+                <span className={`text-foreground absolute font-semibold tabular-nums ${size === 'sm' ? 'text-[10px]' : 'text-[11px]'}`}>
                     {Math.round(clamped)}
                 </span>
             </div>
-            <span className="font-medium tabular-nums text-foreground">{Math.round(clamped)}%</span>
+            {showLabel ? <span className="text-foreground font-medium tabular-nums">{Math.round(clamped)}%</span> : null}
         </div>
     );
 }
@@ -375,8 +358,8 @@ export function DashboardHeroChart({
     return (
         <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{caption}</p>
-                <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs tracking-[0.18em] uppercase">{caption}</p>
+                <div className="text-muted-foreground flex flex-wrap gap-4 text-xs">
                     {series.map((item) => (
                         <span key={item.key} className="inline-flex items-center gap-2">
                             <span className={`size-2 rounded-full bg-current ${item.tone}`} />
@@ -386,7 +369,7 @@ export function DashboardHeroChart({
                 </div>
             </div>
 
-            <div className="relative h-44 w-full overflow-hidden rounded-lg border border-border/70 bg-muted/30">
+            <div className="border-border/70 bg-muted/30 relative h-44 w-full overflow-hidden rounded-lg border">
                 <svg className="h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={caption}>
                     <defs>
                         {series.map((item) => (
@@ -414,9 +397,7 @@ export function DashboardHeroChart({
 
                     {hasData
                         ? series.map((item) => {
-                              const coords = points.map(
-                                  (point, index) => [xAt(index), yAt(valueAt(point, item.key))] as [number, number],
-                              );
+                              const coords = points.map((point, index) => [xAt(index), yAt(valueAt(point, item.key))] as [number, number]);
                               const line = buildSmoothPath(coords);
 
                               if (!line) {
@@ -442,13 +423,13 @@ export function DashboardHeroChart({
                 </svg>
 
                 {hasData ? null : (
-                    <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-muted-foreground">
+                    <div className="text-muted-foreground absolute inset-0 flex items-center justify-center px-6 text-center text-sm">
                         {emptyMessage}
                     </div>
                 )}
             </div>
 
-            <div className="flex justify-between gap-2 text-xs text-muted-foreground">
+            <div className="text-muted-foreground flex justify-between gap-2 text-xs">
                 {points.map((point) => (
                     <span key={point.label}>{point.label}</span>
                 ))}
@@ -463,14 +444,14 @@ export function DashboardHeroChart({
                     const delta = latest - previous;
 
                     return (
-                        <div key={item.key} className="rounded-lg border border-border/70 bg-muted/30 p-4">
+                        <div key={item.key} className="border-border/70 bg-muted/30 rounded-lg border p-4">
                             <div className="flex items-center gap-2">
                                 <span className={`size-2 rounded-full bg-current ${item.tone}`} />
-                                <span className="text-xs uppercase tracking-[0.16em] text-muted-foreground">{item.label}</span>
+                                <span className="text-muted-foreground text-xs tracking-[0.16em] uppercase">{item.label}</span>
                             </div>
                             <div className="mt-2 flex items-baseline gap-2">
-                                <span className="text-xl font-semibold tabular-nums text-foreground">{total}</span>
-                                <span className="text-xs tabular-nums text-muted-foreground">
+                                <span className="text-foreground text-xl font-semibold tabular-nums">{total}</span>
+                                <span className="text-muted-foreground text-xs tabular-nums">
                                     {delta === 0 ? 'no change' : `${delta > 0 ? '+' : ''}${delta} vs prev.`}
                                 </span>
                             </div>

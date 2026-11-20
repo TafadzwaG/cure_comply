@@ -123,8 +123,8 @@ export default function DpiaIndex({ dpias, stats, filters, canCreate, canExport,
                                 apply();
                             }}
                         >
-                            <FieldGroup className="flex-col gap-3 md:flex-row md:items-end">
-                                <Field className="md:flex-1">
+                            <FieldGroup className="flex-row flex-wrap items-end gap-3">
+                                <Field className="min-w-[14rem] flex-1">
                                     <FieldLabel htmlFor="dpia-search">Search</FieldLabel>
                                     <Input
                                         id="dpia-search"
@@ -133,7 +133,7 @@ export default function DpiaIndex({ dpias, stats, filters, canCreate, canExport,
                                         placeholder="Reference, title or organisation"
                                     />
                                 </Field>
-                                <Field className="md:w-52">
+                                <Field className="w-full sm:w-52">
                                     <FieldLabel htmlFor="dpia-status">Status</FieldLabel>
                                     <Select value={filters.status ?? 'all'} onValueChange={(v) => apply({ status: v })}>
                                         <SelectTrigger id="dpia-status">
@@ -152,7 +152,7 @@ export default function DpiaIndex({ dpias, stats, filters, canCreate, canExport,
                                         </SelectContent>
                                     </Select>
                                 </Field>
-                                <Field className="md:w-44">
+                                <Field className="w-full sm:w-44">
                                     <FieldLabel htmlFor="dpia-risk">Residual risk</FieldLabel>
                                     <Select value={filters.risk ?? 'all'} onValueChange={(v) => apply({ risk: v })}>
                                         <SelectTrigger id="dpia-risk">
@@ -171,7 +171,7 @@ export default function DpiaIndex({ dpias, stats, filters, canCreate, canExport,
                                     </Select>
                                 </Field>
                                 {isSuperAdmin && (
-                                    <Field className="md:w-56">
+                                    <Field className="w-full sm:w-56">
                                         <FieldLabel htmlFor="dpia-tenant">Organisation</FieldLabel>
                                         <Select
                                             value={filters.tenant_id ? String(filters.tenant_id) : 'all'}
@@ -202,7 +202,7 @@ export default function DpiaIndex({ dpias, stats, filters, canCreate, canExport,
 
                         {dpias.data.length ? (
                             <div className="overflow-x-auto">
-                                <Table>
+                                <Table data-hide-below-lg="6" data-hide-below-md="2 5">
                                     <TableHeader>
                                         <TableRow>
                                             <TableHead>Assessment</TableHead>
@@ -216,7 +216,7 @@ export default function DpiaIndex({ dpias, stats, filters, canCreate, canExport,
                                     <TableBody>
                                         {dpias.data.map((row) => (
                                             <TableRow key={row.id}>
-                                                <TableCell className="min-w-64">
+                                                <TableCell className="min-w-40">
                                                     <Link className="font-medium underline-offset-4 hover:underline" href={`/dpias/${row.id}`}>
                                                         {row.title}
                                                     </Link>

@@ -83,7 +83,7 @@ export default function UsersIndex({
                 tableDescription={isSuperAdmin ? 'Search by person or tenant, sort by account metadata, export the current scope, and impersonate when support access is required.' : 'Search and review user accounts inside the current tenant, then open profile or lifecycle actions as needed.'}
                 exportable
             >
-                <Table>
+                <Table data-hide-below-xl="6" data-hide-below-lg="3 4" data-hide-below-md="2 4">
                     <TableHeader>
                         <TableRow>
                             <SortableTableHead label="User" column="name" filters={filters} />
@@ -120,7 +120,7 @@ export default function UsersIndex({
                                 </TableCell>
                                 <TableCell>{formatLongDateTime(user.created_at)}</TableCell>
                                 <TableCell className="text-right">
-                                    <div className="flex items-center justify-end gap-2">
+                                    <div className="table-actions flex items-center justify-end gap-2">
                                         {user.abilities?.canImpersonate ? (
                                             <Button variant="outline" size="sm" onClick={() => router.post(route('impersonation.start', user.id))}>
                                                 <UserCog className="size-4" />

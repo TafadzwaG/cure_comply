@@ -272,7 +272,7 @@ function AdminTestsIndex({
                     </CardHeader>
                     <CardContent className="px-0 pb-0">
                         <div className="overflow-x-auto">
-                            <Table>
+                            <Table data-hide-below-xl="5" data-hide-below-lg="3" data-hide-below-md="2">
                                 <TableHeader>
                                     <TableRow>
                                         <SortableTableHead label="Test" column="title" filters={filters} />
@@ -296,7 +296,7 @@ function AdminTestsIndex({
                                             <TableCell><StatusPill value={test.status} /></TableCell>
                                             <TableCell>{test.pass_mark}%</TableCell>
                                             <TableCell className="text-right">
-                                                <div className="flex items-center justify-end gap-2">
+                                                <div className="table-actions flex items-center justify-end gap-2">
                                                     <Button asChild size="sm" variant="outline">
                                                         <Link href={route('tests.assignments.create', { test_id: test.id })}>
                                                             <UserCheck className="size-4" />
@@ -435,7 +435,7 @@ function EmployeeTestsIndex({ workspace }: { workspace: EmployeeWorkspace }) {
                 <CardContent>
                     {workspace.recentAttempts.length ? (
                         <div className="overflow-x-auto">
-                            <Table>
+                            <Table data-hide-below-lg="2" data-hide-below-md="5">
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead>Test</TableHead>
@@ -495,7 +495,7 @@ function EmployeeTestTable({
 
     return (
         <div className="overflow-x-auto">
-            <Table>
+            <Table data-hide-below-lg="3" data-hide-below-md="2">
                 <TableHeader>
                     <TableRow>
                         <TableHead>Assessment</TableHead>
@@ -533,7 +533,7 @@ function EmployeeTestTable({
                                     </div>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                    <div className="flex justify-end gap-2">
+                                    <div className="table-actions flex justify-end gap-2">
                                         {action ? (
                                             <Button asChild size="sm">
                                                 <Link href={action.href}>

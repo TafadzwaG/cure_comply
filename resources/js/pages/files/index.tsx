@@ -148,7 +148,7 @@ export default function LibraryFilesIndex({ files, filters, stats, categories, t
                 >
                     {files.data.length ? (
                         <div className="overflow-x-auto">
-                            <Table>
+                            <Table data-hide-below-xl="5 6" data-hide-below-lg="3 4" data-hide-below-md="2 7">
                                 <TableHeader>
                                     <TableRow>
                                         <SortableTableHead label="Title" column="title" filters={filters} />
@@ -195,7 +195,7 @@ export default function LibraryFilesIndex({ files, filters, stats, categories, t
                                                 </div>
                                             </TableCell>
                                             <TableCell className="text-right">
-                                                <div className="flex items-center justify-end gap-2">
+                                                <div className="table-actions flex items-center justify-end gap-2">
                                                     <Button asChild size="sm" variant="outline">
                                                         <a href={file.download_url}>
                                                             <Download className="size-4" />

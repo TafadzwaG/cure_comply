@@ -48,7 +48,7 @@ export function DataTableToolbar({
     };
 
     return (
-        <div className="flex flex-col gap-3 border-b border-border/70 px-6 py-5">
+        <div className="flex flex-col gap-3 border-b border-border/70 px-4 py-4 sm:px-6 sm:py-5">
             <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
                 <form onSubmit={submit} className="flex w-full max-w-xl items-center gap-2">
                     <div className="relative flex-1">
@@ -82,7 +82,7 @@ export function DataTableToolbar({
             <div className="flex flex-wrap gap-3">
                 {filterConfigs.map((config) => (
                     <Select key={config.key} value={String(filters[config.key] ?? '__all__')} onValueChange={(value) => setFilter(config.key, value)}>
-                        <SelectTrigger className="w-[180px]">
+                        <SelectTrigger className="w-full sm:w-[180px]">
                             <SelectValue placeholder={config.label} />
                         </SelectTrigger>
                         <SelectContent>
@@ -97,7 +97,7 @@ export function DataTableToolbar({
                 ))}
 
                 <Select value={String(filters.per_page ?? 12)} onValueChange={(value) => setFilter('per_page', value)}>
-                    <SelectTrigger className="w-[140px]">
+                    <SelectTrigger className="w-full sm:w-[140px]">
                         <SelectValue placeholder="Per page" />
                     </SelectTrigger>
                     <SelectContent>

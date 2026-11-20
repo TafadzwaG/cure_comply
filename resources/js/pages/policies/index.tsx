@@ -169,7 +169,7 @@ export default function PoliciesIndex({
                     exportable
                     tableToolbarAddon={
                         <Tabs value={tab} onValueChange={(value) => switchTab(value as PolicyTab, filters)}>
-                            <TabsList className="w-full justify-start">
+                            <TabsList className="h-auto w-full flex-wrap justify-start">
                                 {canManage || canAssign ? <TabsTrigger value="published">Published policies</TabsTrigger> : null}
                                 {canManage || canAssign ? <TabsTrigger value="assignments">Assignments</TabsTrigger> : null}
                                 <TabsTrigger value="my">My policies</TabsTrigger>
@@ -333,7 +333,7 @@ function renderPublishedTable(
 
     return (
         <div className="overflow-x-auto">
-            <Table>
+            <Table data-hide-below-lg="3 5" data-hide-below-md="2">
                 <TableHeader>
                     <TableRow>
                         <SortableTableHead label="Policy" column="title" filters={filters} />
@@ -403,7 +403,7 @@ function renderAssignmentsTable(assignments: Paginated<PolicyAssignmentSummary>,
 
     return (
         <div className="overflow-x-auto">
-            <Table>
+            <Table data-hide-below-lg="5 6" data-hide-below-md="3">
                 <TableHeader>
                     <TableRow>
                         <TableHead>Policy</TableHead>
@@ -471,7 +471,7 @@ function renderMyPoliciesTable(
 
     return (
         <div className="overflow-x-auto">
-            <Table>
+            <Table data-hide-below-md="4">
                 <TableHeader>
                     <TableRow>
                         <TableHead>Policy</TableHead>
@@ -506,7 +506,7 @@ function renderMyPoliciesTable(
                                 </div>
                             </TableCell>
                             <TableCell className="text-right">
-                                <div className="flex items-center justify-end gap-2">
+                                <div className="table-actions flex items-center justify-end gap-2">
                                     <Button asChild size="sm" variant="outline">
                                         <a href={assignment.open_url}>
                                             <Download className="size-4" />

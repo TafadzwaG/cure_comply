@@ -137,21 +137,23 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <section className="grid gap-4 xl:grid-cols-[1.8fr_1fr]">
-                    <Card className="border-border/70 bg-card shadow-none">
-                        <CardHeader className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                    <Card className="border-border/70 bg-card @container shadow-none">
+                        <CardHeader className="flex flex-col gap-6 @3xl:flex-row @3xl:items-end @3xl:justify-between">
                             <div className="space-y-2">
-                                <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.24em]">
+                                <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] tracking-[0.24em] uppercase">
                                     Personal work hub
                                 </Badge>
                                 <div className="space-y-2">
-                                    <CardTitle className="text-3xl font-semibold tracking-tight sm:text-4xl">Your learning and compliance work</CardTitle>
+                                    <CardTitle className="text-2xl font-semibold tracking-tight sm:text-3xl @3xl:text-4xl">
+                                        Your learning and compliance work
+                                    </CardTitle>
                                     <CardDescription className="max-w-2xl text-sm leading-6">
                                         Stay on top of training, assessments, evidence tasks, and compliance responses from one focused workspace.
                                     </CardDescription>
                                 </div>
                             </div>
 
-                            <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="grid gap-3 @md:grid-cols-2 @3xl:w-[26rem] @3xl:shrink-0">
                                 <DashboardQuickStat
                                     title="Training completion"
                                     value={`${Math.round(props.hero.trainingCompletion)}%`}
@@ -165,7 +167,7 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
                                 />
                             </div>
                         </CardHeader>
-                        <CardContent className="border-t border-border/70 pt-6">
+                        <CardContent className="border-border/70 border-t pt-6">
                             <DashboardHeroChart
                                 caption="Your rolling 6-month activity"
                                 points={props.monthlyTrend}
@@ -203,18 +205,10 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
 
                 <Tabs defaultValue="work" className="space-y-4">
                     <TabsList className="w-full justify-start">
-                        <TabsTrigger value="work">
-                            My work
-                        </TabsTrigger>
-                        <TabsTrigger value="training">
-                            Training
-                        </TabsTrigger>
-                        <TabsTrigger value="assessments">
-                            Assessments
-                        </TabsTrigger>
-                        <TabsTrigger value="compliance">
-                            Compliance
-                        </TabsTrigger>
+                        <TabsTrigger value="work">My work</TabsTrigger>
+                        <TabsTrigger value="training">Training</TabsTrigger>
+                        <TabsTrigger value="assessments">Assessments</TabsTrigger>
+                        <TabsTrigger value="compliance">Compliance</TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="work" className="space-y-4">
@@ -275,24 +269,24 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
                                             <TableHead className="text-right">Due</TableHead>
                                         </TableRow>
                                     </TableHeader>
-                                        <TableBody>
-                                            {props.currentCourses.map((course) => (
-                                                <TableRow key={course.id}>
-                                                    <TableCell className="font-medium">
-                                                        <Link
-                                                            href={route('assignments.show', course.id)}
-                                                            className="inline-flex items-center text-foreground transition-colors hover:text-primary hover:underline"
-                                                        >
-                                                            {course.course}
-                                                        </Link>
-                                                    </TableCell>
+                                    <TableBody>
+                                        {props.currentCourses.map((course) => (
+                                            <TableRow key={course.id}>
+                                                <TableCell className="font-medium">
+                                                    <Link
+                                                        href={route('assignments.show', course.id)}
+                                                        className="text-foreground hover:text-primary inline-flex items-center transition-colors hover:underline"
+                                                    >
+                                                        {course.course}
+                                                    </Link>
+                                                </TableCell>
                                                 <TableCell>
                                                     <Badge variant="outline" className="capitalize">
                                                         {course.status.replace('_', ' ')}
                                                     </Badge>
                                                 </TableCell>
                                                 <TableCell className="text-right font-medium tabular-nums">{Math.round(course.progress)}%</TableCell>
-                                                <TableCell className="text-right text-muted-foreground">{course.due_date ?? 'No due date'}</TableCell>
+                                                <TableCell className="text-muted-foreground text-right">{course.due_date ?? 'No due date'}</TableCell>
                                             </TableRow>
                                         ))}
                                     </TableBody>
@@ -361,7 +355,9 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
                                                     <TableCell className="text-right">
                                                         <DashboardInlineScore value={attempt.percentage} />
                                                     </TableCell>
-                                                    <TableCell className="text-right text-muted-foreground">{attempt.submitted_at ?? 'Recently'}</TableCell>
+                                                    <TableCell className="text-muted-foreground text-right">
+                                                        {attempt.submitted_at ?? 'Recently'}
+                                                    </TableCell>
                                                 </TableRow>
                                             ))}
                                         </TableBody>
@@ -413,8 +409,8 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
                                             <TableRow key={item.id}>
                                                 <TableCell>
                                                     <div className="space-y-1">
-                                                        <div className="font-medium line-clamp-2">{item.question}</div>
-                                                        <div className="text-xs text-muted-foreground">{item.submission}</div>
+                                                        <div className="line-clamp-2 font-medium">{item.question}</div>
+                                                        <div className="text-muted-foreground text-xs">{item.submission}</div>
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>{item.framework}</TableCell>
@@ -448,8 +444,8 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
 
 function QuickQueue({ label, value }: { label: string; value: number }) {
     return (
-        <div className="flex items-center justify-between rounded-lg border border-border/70 bg-background/80 px-4 py-3">
-            <span className="text-sm text-muted-foreground">{label}</span>
+        <div className="border-border/70 bg-background/80 flex items-center justify-between rounded-lg border px-4 py-3">
+            <span className="text-muted-foreground text-sm">{label}</span>
             <span className="text-xl font-semibold tabular-nums">{value}</span>
         </div>
     );

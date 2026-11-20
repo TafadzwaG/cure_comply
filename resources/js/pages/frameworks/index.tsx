@@ -2,34 +2,14 @@ import { DataIndexPage } from '@/components/data-index-page';
 import { SortableTableHead } from '@/components/sortable-table-head';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import PlatformLayout from '@/layouts/platform-layout';
 import { IndexStat, Paginated, TableFilters } from '@/types';
 import { Link, router } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
 import {
     BookMarked,
     Building2,
@@ -45,6 +25,7 @@ import {
     Trash2,
     UserCheck,
 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 interface AssignedTenant {
     id: number;
@@ -69,19 +50,13 @@ interface Framework {
 
 function StatusPill({ value }: { value: string }) {
     const styles: Record<string, string> = {
-        published:
-            'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300',
-        draft:
-            'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300',
-        archived:
-            'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300',
+        published: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300',
+        draft: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300',
+        archived: 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300',
     };
 
     return (
-        <Badge
-            variant="outline"
-            className={`capitalize font-medium ${styles[value.toLowerCase()] ?? 'border-border bg-background text-foreground'}`}
-        >
+        <Badge variant="outline" className={`font-medium capitalize ${styles[value.toLowerCase()] ?? 'border-border bg-background text-foreground'}`}>
             {value}
         </Badge>
     );
@@ -220,27 +195,20 @@ export default function FrameworksIndex({
                             <CardContent className="bg-gradient-to-r from-[#0F2E52] via-[#123867] to-[#14417A] p-6 text-white">
                                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                                     <div className="max-w-2xl space-y-2">
-                                        <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/10">
-                                            PrivacyCure Framework Hub
-                                        </Badge>
-                                        <h2 className="text-2xl font-semibold tracking-tight">
-                                            Manage compliance frameworks
-                                        </h2>
+                                        <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/10">PrivacyCure Framework Hub</Badge>
+                                        <h2 className="text-2xl font-semibold tracking-tight">Manage compliance frameworks</h2>
                                         <p className="text-sm text-white/80">
                                             Organize reusable framework versions and structure sections for submissions.
                                         </p>
 
                                         {assignedFrameworks.length > 0 && (
                                             <div className="space-y-2 pt-1">
-                                                <p className="text-xs font-medium uppercase tracking-wide text-white/70">
+                                                <p className="text-xs font-medium tracking-wide text-white/70 uppercase">
                                                     {isSuperAdmin ? 'Assigned to tenants' : 'Assigned to your workspace'}
                                                 </p>
                                                 <div className="flex flex-wrap gap-2">
                                                     {assignedFrameworks.map((framework) => (
-                                                        <Link
-                                                            key={framework.id}
-                                                            href={route('frameworks.show', framework.id, false)}
-                                                        >
+                                                        <Link key={framework.id} href={route('frameworks.show', framework.id, false)}>
                                                             <Badge className="border-white/25 bg-white/15 text-white hover:bg-white/20">
                                                                 <UserCheck className="mr-1.5 h-3 w-3" />
                                                                 {framework.name}
@@ -254,22 +222,14 @@ export default function FrameworksIndex({
                                     </div>
 
                                     <div className="flex flex-wrap gap-3">
-                                        <Button
-                                            asChild
-                                            size="sm"
-                                            className="bg-white text-[#0F2E52] hover:bg-white/90"
-                                        >
+                                        <Button asChild size="sm" className="bg-white text-[#0F2E52] hover:bg-white/90">
                                             <Link href={route('frameworks.create', undefined, false)}>
                                                 <Plus className="mr-2 h-4 w-4" />
                                                 Create Framework
                                             </Link>
                                         </Button>
 
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="border-white/20 bg-white/10 text-white hover:bg-white/15"
-                                        >
+                                        <Button variant="outline" size="sm" className="border-white/20 bg-white/10 text-white hover:bg-white/15">
                                             {frameworks.total ?? frameworks.data.length} Total Frameworks
                                         </Button>
 
@@ -289,15 +249,12 @@ export default function FrameworksIndex({
                         </Card>
 
                         <Card className="border-[#14417A]/15 shadow-none">
-                            <CardHeader className="border-b border-border/60 bg-gradient-to-r from-[#14417A]/[0.06] to-transparent">
+                            <CardHeader className="border-border/60 border-b bg-gradient-to-r from-[#14417A]/[0.06] to-transparent">
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="space-y-1">
-                                        <CardTitle className="text-base font-semibold text-[#0F2E52] dark:text-blue-200">
-                                            Framework Library
-                                        </CardTitle>
+                                        <CardTitle className="text-base font-semibold text-[#0F2E52] dark:text-blue-200">Framework Library</CardTitle>
                                         <CardDescription>
-                                            A brand-led view of reusable compliance frameworks, statuses, and
-                                            section coverage.
+                                            A brand-led view of reusable compliance frameworks, statuses, and section coverage.
                                         </CardDescription>
                                     </div>
 
@@ -311,7 +268,7 @@ export default function FrameworksIndex({
                             </CardHeader>
 
                             {canDelete && selectedCount > 0 ? (
-                                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-[#14417A]/[0.04] px-6 py-3">
+                                <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-b bg-[#14417A]/[0.04] px-6 py-3">
                                     <p className="text-sm font-medium text-[#0F2E52] dark:text-blue-200">
                                         {selectedCount} framework{selectedCount === 1 ? '' : 's'} selected
                                     </p>
@@ -322,11 +279,7 @@ export default function FrameworksIndex({
                                                 Export selected
                                             </a>
                                         </Button>
-                                        <Button
-                                            size="sm"
-                                            variant="destructive"
-                                            onClick={() => setBulkDeleteOpen(true)}
-                                        >
+                                        <Button size="sm" variant="destructive" onClick={() => setBulkDeleteOpen(true)}>
                                             <Trash2 className="mr-2 h-4 w-4" />
                                             Delete selected
                                         </Button>
@@ -338,7 +291,11 @@ export default function FrameworksIndex({
                             ) : null}
 
                             <CardContent className="px-0 pb-0">
-                                <Table>
+                                <Table
+                                    data-hide-below-xl={canDelete ? '5' : '4'}
+                                    data-hide-below-lg={canDelete ? '4' : '3'}
+                                    data-hide-below-sm={canDelete ? '3' : '2'}
+                                >
                                     <TableHeader>
                                         <TableRow className="border-border/60">
                                             {canDelete ? (
@@ -355,7 +312,7 @@ export default function FrameworksIndex({
                                             <TableHead>Sections</TableHead>
                                             <TableHead>Assignment</TableHead>
                                             <SortableTableHead label="Status" column="status" filters={filters} />
-                                            <TableHead className="w-[190px] text-right">Actions</TableHead>
+                                            <TableHead className="text-right">Actions</TableHead>
                                         </TableRow>
                                     </TableHeader>
 
@@ -366,7 +323,7 @@ export default function FrameworksIndex({
                                                 className="border-border/60 transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-900/40"
                                             >
                                                 {canDelete ? (
-                                                    <TableCell className="w-12 pl-6 py-4">
+                                                    <TableCell className="w-12 py-4 pl-6">
                                                         <Checkbox
                                                             checked={selectedIds.has(framework.id)}
                                                             onCheckedChange={(checked) => toggleRow(framework.id, checked === true)}
@@ -376,19 +333,27 @@ export default function FrameworksIndex({
                                                 ) : null}
                                                 <TableCell className="py-4">
                                                     <div className="flex items-start gap-3">
-                                                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#14417A]/10 text-[#14417A] dark:bg-blue-950/40 dark:text-blue-300">
+                                                        <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#14417A]/10 @min-[48rem]/table-wrap:flex text-[#14417A] dark:bg-blue-950/40 dark:text-blue-300">
                                                             <ShieldCheck className="h-4 w-4" />
                                                         </div>
 
-                                                        <div className="space-y-0.5">
+                                                        <div className="max-w-[22rem] min-w-[9rem] space-y-0.5 @min-[48rem]/table-wrap:min-w-[11rem]">
                                                             <Link
                                                                 href={route('frameworks.show', framework.id, false)}
                                                                 className="text-sm font-semibold text-[#0F2E52] hover:text-[#14417A] hover:underline dark:text-blue-200 dark:hover:text-blue-300"
                                                             >
                                                                 {framework.name}
                                                             </Link>
-                                                            <p className="text-xs text-muted-foreground">
-                                                                Framework #{framework.id}
+                                                            <p className="text-muted-foreground text-xs">Framework #{framework.id}</p>
+                                                            <p className="text-muted-foreground text-xs @min-[72rem]/table-wrap:hidden">
+                                                                <span className="@min-[60rem]/table-wrap:hidden">
+                                                                    {framework.sections_count ?? 0} sections ·{' '}
+                                                                </span>
+                                                                {framework.is_assigned
+                                                                    ? isSuperAdmin
+                                                                        ? `Assigned to ${(framework.assigned_tenants ?? []).length} ${(framework.assigned_tenants ?? []).length === 1 ? 'tenant' : 'tenants'}`
+                                                                        : 'Assigned'
+                                                                    : 'Not assigned'}
                                                             </p>
                                                         </div>
                                                     </div>
@@ -404,24 +369,22 @@ export default function FrameworksIndex({
                                                 </TableCell>
 
                                                 <TableCell className="py-4">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                                                    <div className="flex items-center gap-2 whitespace-nowrap">
+                                                        <div className="bg-muted text-muted-foreground hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg xl:flex">
                                                             <FolderKanban className="h-4 w-4" />
                                                         </div>
-                                                        <div className="space-y-0.5">
-                                                            <span className="text-sm text-[#3A3A3C] dark:text-slate-200">
-                                                                {framework.sections_count ?? 0}
-                                                            </span>
-                                                            <p className="text-xs text-muted-foreground">
-                                                                Sections defined
-                                                            </p>
-                                                        </div>
+                                                        <span className="text-sm text-[#3A3A3C] tabular-nums dark:text-slate-200">
+                                                            {framework.sections_count ?? 0}
+                                                        </span>
+                                                        <span className="text-muted-foreground text-xs">
+                                                            {(framework.sections_count ?? 0) === 1 ? 'section' : 'sections'}
+                                                        </span>
                                                     </div>
                                                 </TableCell>
 
                                                 <TableCell className="py-4">
                                                     {framework.is_assigned ? (
-                                                        <div className="flex flex-wrap gap-1.5">
+                                                        <div className="flex max-w-[18rem] flex-wrap gap-1.5">
                                                             {isSuperAdmin ? (
                                                                 (framework.assigned_tenants ?? []).map((tenant) => (
                                                                     <Badge
@@ -444,7 +407,7 @@ export default function FrameworksIndex({
                                                             )}
                                                         </div>
                                                     ) : (
-                                                        <span className="text-sm text-muted-foreground">—</span>
+                                                        <span className="text-muted-foreground text-sm">—</span>
                                                     )}
                                                 </TableCell>
 
@@ -453,12 +416,8 @@ export default function FrameworksIndex({
                                                 </TableCell>
 
                                                 <TableCell className="py-4">
-                                                    <div className="flex items-center justify-end gap-2">
-                                                        <Button
-                                                            asChild
-                                                            size="sm"
-                                                            className="bg-[#14417A] text-white hover:bg-[#0F2E52]"
-                                                        >
+                                                    <div className="table-actions flex items-center justify-end gap-2">
+                                                        <Button asChild size="sm" className="bg-[#14417A] text-white hover:bg-[#0F2E52]">
                                                             <Link href={route('frameworks.show', framework.id, false)}>
                                                                 <Eye className="mr-2 h-4 w-4" />
                                                                 View
@@ -479,13 +438,7 @@ export default function FrameworksIndex({
 
                                                             <DropdownMenuContent align="end" className="w-44">
                                                                 <DropdownMenuItem asChild>
-                                                                    <Link
-                                                                        href={route(
-                                                                            'frameworks.show',
-                                                                            framework.id,
-                                                                            false,
-                                                                        )}
-                                                                    >
+                                                                    <Link href={route('frameworks.show', framework.id, false)}>
                                                                         <Eye className="mr-2 h-4 w-4" />
                                                                         View framework
                                                                     </Link>
@@ -498,13 +451,7 @@ export default function FrameworksIndex({
                                                                         <DropdownMenuItem
                                                                             className="text-destructive focus:text-destructive"
                                                                             onClick={() =>
-                                                                                router.delete(
-                                                                                    route(
-                                                                                        'frameworks.destroy',
-                                                                                        framework.id,
-                                                                                        false,
-                                                                                    ),
-                                                                                )
+                                                                                router.delete(route('frameworks.destroy', framework.id, false))
                                                                             }
                                                                         >
                                                                             <Trash2 className="mr-2 h-4 w-4" />
@@ -521,10 +468,7 @@ export default function FrameworksIndex({
 
                                         {frameworks.data.length === 0 && (
                                             <TableRow>
-                                                <TableCell
-                                                    colSpan={canDelete ? 7 : 6}
-                                                    className="py-12 text-center text-sm text-muted-foreground"
-                                                >
+                                                <TableCell colSpan={canDelete ? 7 : 6} className="text-muted-foreground py-12 text-center text-sm">
                                                     No frameworks found for the current filters.
                                                 </TableCell>
                                             </TableRow>
@@ -571,8 +515,8 @@ function FrameworkBulkDeleteDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-muted-foreground">
-                    <p className="font-medium text-foreground">
+                <div className="border-destructive/20 bg-destructive/5 text-muted-foreground rounded-xl border p-4 text-sm">
+                    <p className="text-foreground font-medium">
                         {count} framework{count === 1 ? '' : 's'} selected for deletion
                     </p>
                     <p className="mt-1">Assigned submissions may lose their framework reference after deletion.</p>

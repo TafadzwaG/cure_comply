@@ -139,7 +139,7 @@ export default function TenantsIndex({
                     </div>
                 }
             >
-                <Table>
+                <Table data-hide-below-xl="3 4" data-hide-below-lg="2 6" data-hide-below-md="5">
                     <TableHeader>
                         <TableRow>
                             <SortableTableHead label="Name" column="name" filters={filters} />
@@ -174,7 +174,7 @@ export default function TenantsIndex({
                                     <StatusBadge value={tenant.status} />
                                 </TableCell>
                                 <TableCell className="text-right">
-                                    <div className="flex items-center justify-end gap-2">
+                                    <div className="table-actions flex items-center justify-end gap-2">
                                         {(tenant.status === 'pending' || tenant.status === 'inactive') && (
                                             <TenantStatusActionDialog tenantId={tenant.id} tenantName={tenant.name} action="activate" compact />
                                         )}

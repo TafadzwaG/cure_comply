@@ -124,7 +124,7 @@ export default function NotificationsIndex({
                     />
                     <CardContent className="p-0">
                         {notifications.data.length ? (
-                            <Table>
+                            <Table data-hide-below-lg="3" data-hide-below-md="2 5">
                                 <TableHeader>
                                     <TableRow>
                                         <SortableTableHead label="Notification" column="title" filters={filters} />

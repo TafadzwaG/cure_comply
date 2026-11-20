@@ -33,13 +33,13 @@ export function DataTablePagination({ paginated, filters }: Props) {
     const to = Math.min(paginated.current_page * paginated.per_page, paginated.total);
 
     return (
-        <nav aria-label="Pagination" className="flex flex-col gap-4 border-t border-border/70 px-6 py-4 md:flex-row md:items-center md:justify-between">
+        <nav aria-label="Pagination" className="flex flex-col gap-4 border-t border-border/70 px-4 py-4 sm:px-6 md:flex-row md:items-center md:justify-between">
             <p className="text-sm text-muted-foreground" aria-live="polite">
                 Showing <span className="font-medium text-foreground">{from}</span> to <span className="font-medium text-foreground">{to}</span> of{' '}
                 <span className="font-medium text-foreground">{paginated.total}</span> items
             </p>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
                 <Button
                     variant="outline"
                     size="sm"

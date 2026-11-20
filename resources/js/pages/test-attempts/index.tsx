@@ -133,7 +133,7 @@ export default function TestAttemptsIndex({
                         </CardHeader>
 
                         <CardContent className="px-0 pb-0">
-                            <Table>
+                            <Table data-hide-below-xl={isSuperAdmin ? '4 8' : '3 7'} data-hide-below-lg={isSuperAdmin ? '2 9' : '8'} data-hide-below-md={isSuperAdmin ? '6' : '5'}>
                                 <TableHeader>
                                     <TableRow className="border-border/60">
                                         <TableHead>User</TableHead>

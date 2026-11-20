@@ -163,7 +163,7 @@ export default function DocumentsIndex({ documents, filters, stats, categories, 
                     tableTitle="Document library"
                     tableDescription="Published documents appear on the public documents page in display order."
                 >
-                    <Table>
+                    <Table data-hide-below-lg="5 6" data-hide-below-md="2 4">
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Document</TableHead>

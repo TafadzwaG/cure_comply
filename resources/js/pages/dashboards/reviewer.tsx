@@ -123,14 +123,16 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <section className="grid gap-4 xl:grid-cols-[1.8fr_1fr]">
-                    <Card className="border-border/70 bg-card shadow-none">
-                        <CardHeader className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                    <Card className="border-border/70 bg-card @container shadow-none">
+                        <CardHeader className="flex flex-col gap-6 @3xl:flex-row @3xl:items-end @3xl:justify-between">
                             <div className="space-y-2">
-                                <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.24em]">
+                                <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] tracking-[0.24em] uppercase">
                                     Review command center
                                 </Badge>
                                 <div className="space-y-2">
-                                    <CardTitle className="text-3xl font-semibold tracking-tight sm:text-4xl">Reviewer queue overview</CardTitle>
+                                    <CardTitle className="text-2xl font-semibold tracking-tight sm:text-3xl @3xl:text-4xl">
+                                        Reviewer queue overview
+                                    </CardTitle>
                                     <CardDescription className="max-w-2xl text-sm leading-6">
                                         Prioritize pending evidence, inspect decision quality, and keep compliance scoring moving with a focused
                                         reviewer workspace.
@@ -138,7 +140,7 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
                                 </div>
                             </div>
 
-                            <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="grid gap-3 @md:grid-cols-2 @3xl:w-[26rem] @3xl:shrink-0">
                                 <DashboardQuickStat
                                     title="Pending evidence"
                                     value={`${props.hero.pendingEvidence}`}
@@ -151,7 +153,7 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
                                 />
                             </div>
                         </CardHeader>
-                        <CardContent className="border-t border-border/70 pt-6">
+                        <CardContent className="border-border/70 border-t pt-6">
                             <DashboardHeroChart
                                 caption="Rolling 6-week review throughput"
                                 points={props.weeklyTrend}
@@ -172,11 +174,11 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
                         </CardHeader>
                         <CardContent className="space-y-3">
                             {props.attentionItems.map((item) => (
-                                <div key={item.title} className="rounded-lg border border-border/70 bg-background/80 p-4">
+                                <div key={item.title} className="border-border/70 bg-background/80 rounded-lg border p-4">
                                     <div className="flex items-start justify-between gap-4">
                                         <div>
                                             <p className="text-sm font-medium">{item.title}</p>
-                                            <p className="mt-1 text-xs text-muted-foreground">{item.description}</p>
+                                            <p className="text-muted-foreground mt-1 text-xs">{item.description}</p>
                                         </div>
                                         <span className="text-2xl font-semibold tabular-nums">{item.value}</span>
                                     </div>
@@ -196,18 +198,10 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
 
                 <Tabs defaultValue="queue" className="space-y-4">
                     <TabsList className="w-full justify-start">
-                        <TabsTrigger value="queue">
-                            Queue
-                        </TabsTrigger>
-                        <TabsTrigger value="decisions">
-                            Decisions
-                        </TabsTrigger>
-                        <TabsTrigger value="submissions">
-                            Submissions
-                        </TabsTrigger>
-                        <TabsTrigger value="activity">
-                            Activity
-                        </TabsTrigger>
+                        <TabsTrigger value="queue">Queue</TabsTrigger>
+                        <TabsTrigger value="decisions">Decisions</TabsTrigger>
+                        <TabsTrigger value="submissions">Submissions</TabsTrigger>
+                        <TabsTrigger value="activity">Activity</TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="queue" className="space-y-4">
@@ -233,12 +227,14 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
                                                     <TableCell>
                                                         <div className="space-y-1">
                                                             <div className="font-medium">{item.file}</div>
-                                                            <div className="text-xs text-muted-foreground line-clamp-2">{item.question}</div>
+                                                            <div className="text-muted-foreground line-clamp-2 text-xs">{item.question}</div>
                                                         </div>
                                                     </TableCell>
                                                     <TableCell>{item.framework}</TableCell>
                                                     <TableCell>{item.uploader}</TableCell>
-                                                    <TableCell className="text-right text-muted-foreground">{item.waiting ?? 'Recently uploaded'}</TableCell>
+                                                    <TableCell className="text-muted-foreground text-right">
+                                                        {item.waiting ?? 'Recently uploaded'}
+                                                    </TableCell>
                                                 </TableRow>
                                             ))}
                                         </TableBody>
@@ -300,7 +296,7 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
                                                         <div className="space-y-1">
                                                             <div className="line-clamp-2">{decision.question}</div>
                                                             {decision.comment ? (
-                                                                <div className="text-xs text-muted-foreground line-clamp-2">{decision.comment}</div>
+                                                                <div className="text-muted-foreground line-clamp-2 text-xs">{decision.comment}</div>
                                                             ) : null}
                                                         </div>
                                                     </TableCell>
@@ -309,7 +305,9 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
                                                             {decision.review_status.replace('_', ' ')}
                                                         </Badge>
                                                     </TableCell>
-                                                    <TableCell className="text-right text-muted-foreground">{decision.reviewed_at ?? 'Recently'}</TableCell>
+                                                    <TableCell className="text-muted-foreground text-right">
+                                                        {decision.reviewed_at ?? 'Recently'}
+                                                    </TableCell>
                                                 </TableRow>
                                             ))}
                                         </TableBody>
@@ -342,7 +340,7 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
                                                     <TableCell>
                                                         <div className="space-y-1">
                                                             <div className="font-medium">{submission.title}</div>
-                                                            <div className="text-xs text-muted-foreground">{submission.framework ?? 'Framework'}</div>
+                                                            <div className="text-muted-foreground text-xs">{submission.framework ?? 'Framework'}</div>
                                                         </div>
                                                     </TableCell>
                                                     <TableCell>

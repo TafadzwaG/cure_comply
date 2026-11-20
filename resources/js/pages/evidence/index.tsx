@@ -226,7 +226,7 @@ export default function EvidenceIndex({
                             </CardHeader>
 
                             <CardContent className="px-0 pb-0">
-                                <Table>
+                                <Table data-hide-below-md="3">
                                     <TableHeader>
                                         <TableRow className="border-border/60">
                                             <TableHead>Question</TableHead>
@@ -302,7 +302,7 @@ export default function EvidenceIndex({
                                                 </TableCell>
 
                                                 <TableCell className="py-4">
-                                                    <div className="flex items-center justify-end gap-2">
+                                                    <div className="table-actions flex items-center justify-end gap-2">
                                                         <Button
                                                             asChild
                                                             size="sm"

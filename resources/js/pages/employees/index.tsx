@@ -98,7 +98,7 @@ export default function EmployeesIndex({
                     tableDescription="Search and sort employees by workforce profile, learning progress, assessment performance, and current compliance posture."
                     exportable
                 >
-                    <Table>
+                    <Table data-hide-below-xl="6" data-hide-below-lg="3 5" data-hide-below-md="2 4">
                         <TableHeader>
                             <TableRow>
                                 <SortableTableHead label="Employee" column="name" filters={filters} />

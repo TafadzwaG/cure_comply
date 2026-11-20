@@ -1,5 +1,5 @@
-import PendingItemsPanel from '@/components/pending-items-panel';
 import { DashboardHeroChart, DashboardInlineScore } from '@/components/dashboard-kit';
+import PendingItemsPanel from '@/components/pending-items-panel';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -136,22 +136,27 @@ export default function SuperAdminDashboard(props: Props) {
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <section className="grid gap-4 xl:grid-cols-[1.8fr_1fr]">
-                    <Card className="border-border/70 bg-card shadow-none">
-                        <CardHeader className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                    <Card className="border-border/70 bg-card @container shadow-none">
+                        <CardHeader className="flex flex-col gap-6 @3xl:flex-row @3xl:items-end @3xl:justify-between">
                             <div className="space-y-2">
-                                <Badge variant="outline" className="rounded-full border-primary/20 bg-primary/10 px-3 py-1 text-[11px] uppercase tracking-[0.24em] text-primary">
+                                <Badge
+                                    variant="outline"
+                                    className="border-primary/20 bg-primary/10 text-primary rounded-full px-3 py-1 text-[11px] tracking-[0.24em] uppercase"
+                                >
                                     Platform command center
                                 </Badge>
                                 <div className="space-y-2">
-                                    <CardTitle className="text-3xl font-semibold tracking-tight sm:text-4xl">Super Admin Overview</CardTitle>
-                                    <CardDescription className="max-w-2xl text-sm leading-6 text-muted-foreground">
+                                    <CardTitle className="text-2xl font-semibold tracking-tight sm:text-3xl @3xl:text-4xl">
+                                        Super Admin Overview
+                                    </CardTitle>
+                                    <CardDescription className="text-muted-foreground max-w-2xl text-sm leading-6">
                                         Monitor tenant growth, operational bottlenecks, evidence review queues, and compliance quality from one
                                         monochrome control surface.
                                     </CardDescription>
                                 </div>
                             </div>
 
-                            <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="grid gap-3 @md:grid-cols-2 @3xl:w-[26rem] @3xl:shrink-0">
                                 <QuickStat
                                     title="Average score"
                                     value={`${stats.averageComplianceScore}%`}
@@ -166,7 +171,7 @@ export default function SuperAdminDashboard(props: Props) {
                                 />
                             </div>
                         </CardHeader>
-                        <CardContent className="border-t border-border/70 pt-6">
+                        <CardContent className="border-border/70 border-t pt-6">
                             <DashboardHeroChart
                                 caption="Rolling 6-month platform momentum"
                                 points={props.monthlyTrend.map((point) => ({
@@ -188,15 +193,17 @@ export default function SuperAdminDashboard(props: Props) {
                     <Card className="border-border/70 bg-muted/30 shadow-none">
                         <CardHeader>
                             <CardTitle className="text-base font-medium">Attention Queue</CardTitle>
-                            <CardDescription className="text-muted-foreground">Fast operational signals that need platform action first.</CardDescription>
+                            <CardDescription className="text-muted-foreground">
+                                Fast operational signals that need platform action first.
+                            </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
                             {props.attentionItems.map((item) => (
-                                <div key={item.title} className="space-y-2 rounded-lg border border-border/70 bg-background/80 p-4">
+                                <div key={item.title} className="border-border/70 bg-background/80 space-y-2 rounded-lg border p-4">
                                     <div className="flex items-start justify-between gap-4">
                                         <div>
                                             <p className="text-sm font-medium">{item.title}</p>
-                                            <p className="mt-1 text-xs text-muted-foreground">{item.description}</p>
+                                            <p className="text-muted-foreground mt-1 text-xs">{item.description}</p>
                                         </div>
                                         <span className="text-2xl font-semibold tabular-nums">{item.value}</span>
                                     </div>
@@ -214,14 +221,14 @@ export default function SuperAdminDashboard(props: Props) {
                             <Card key={item.label} className="border-border/70 bg-card shadow-none">
                                 <CardHeader className="space-y-4">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-sm text-muted-foreground">{item.label}</span>
-                                        <div className="rounded-xl bg-primary/10 p-2 text-primary">
+                                        <span className="text-muted-foreground text-sm">{item.label}</span>
+                                        <div className="bg-primary/10 text-primary rounded-xl p-2">
                                             <Icon className="size-4" />
                                         </div>
                                     </div>
                                     <div>
                                         <div className="text-3xl font-semibold tracking-tight tabular-nums">{item.value}</div>
-                                        <p className="mt-1 text-xs leading-5 text-muted-foreground">{item.detail}</p>
+                                        <p className="text-muted-foreground mt-1 text-xs leading-5">{item.detail}</p>
                                     </div>
                                 </CardHeader>
                             </Card>
@@ -233,15 +240,9 @@ export default function SuperAdminDashboard(props: Props) {
 
                 <Tabs defaultValue="overview" className="space-y-4">
                     <TabsList className="w-full justify-start">
-                        <TabsTrigger value="overview">
-                            Overview
-                        </TabsTrigger>
-                        <TabsTrigger value="compliance">
-                            Compliance
-                        </TabsTrigger>
-                        <TabsTrigger value="operations">
-                            Operations
-                        </TabsTrigger>
+                        <TabsTrigger value="overview">Overview</TabsTrigger>
+                        <TabsTrigger value="compliance">Compliance</TabsTrigger>
+                        <TabsTrigger value="operations">Operations</TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="overview" className="space-y-4">
@@ -251,7 +252,9 @@ export default function SuperAdminDashboard(props: Props) {
                                     <div className="flex items-center justify-between gap-4">
                                         <div>
                                             <CardTitle className="text-base font-medium">Platform Growth</CardTitle>
-                                            <CardDescription>Six-month trend across tenant acquisition, identity growth, and submission volume.</CardDescription>
+                                            <CardDescription>
+                                                Six-month trend across tenant acquisition, identity growth, and submission volume.
+                                            </CardDescription>
                                         </div>
                                         <Badge variant="outline" className="rounded-full">
                                             <TrendingUp className="mr-1 size-3.5" />
@@ -314,9 +317,9 @@ export default function SuperAdminDashboard(props: Props) {
                                         <div key={item.label} className="space-y-2">
                                             <div className="flex items-center justify-between text-sm">
                                                 <span>{item.label}</span>
-                                                <span className="tabular-nums text-muted-foreground">{item.value}</span>
+                                                <span className="text-muted-foreground tabular-nums">{item.value}</span>
                                             </div>
-                                            <Progress className="h-2 bg-muted" value={toPercent(item.value, props.scoreDistribution)} />
+                                            <Progress className="bg-muted h-2" value={toPercent(item.value, props.scoreDistribution)} />
                                         </div>
                                     ))}
                                 </CardContent>
@@ -331,7 +334,7 @@ export default function SuperAdminDashboard(props: Props) {
                                         </div>
                                         <Link
                                             href="/tenants"
-                                            className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                                            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm transition-colors"
                                         >
                                             View tenants
                                             <ArrowRight className="size-4" />
@@ -356,7 +359,9 @@ export default function SuperAdminDashboard(props: Props) {
                                                     <TableCell>
                                                         <div className="space-y-1">
                                                             <div className="font-medium">{tenant.name}</div>
-                                                            <div className="text-xs text-muted-foreground">{tenant.industry || 'Unspecified industry'}</div>
+                                                            <div className="text-muted-foreground text-xs">
+                                                                {tenant.industry || 'Unspecified industry'}
+                                                            </div>
                                                         </div>
                                                     </TableCell>
                                                     <TableCell>
@@ -401,11 +406,13 @@ export default function SuperAdminDashboard(props: Props) {
                                     <div className="flex items-center justify-between gap-4">
                                         <div>
                                             <CardTitle className="text-base font-medium">Recent Audit Activity</CardTitle>
-                                            <CardDescription>Latest support, review, and administrative events recorded by the platform.</CardDescription>
+                                            <CardDescription>
+                                                Latest support, review, and administrative events recorded by the platform.
+                                            </CardDescription>
                                         </div>
                                         <Link
                                             href="/audit-logs"
-                                            className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                                            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm transition-colors"
                                         >
                                             Full log
                                             <ArrowRight className="size-4" />
@@ -416,7 +423,7 @@ export default function SuperAdminDashboard(props: Props) {
                                     {props.recentActivity.map((activity, index) => (
                                         <div key={activity.id}>
                                             <div className="flex items-start gap-3 py-1">
-                                                <div className="mt-0.5 rounded-md border border-border/70 p-2 text-muted-foreground">
+                                                <div className="border-border/70 text-muted-foreground mt-0.5 rounded-md border p-2">
                                                     <Activity className="size-4" />
                                                 </div>
                                                 <div className="min-w-0 flex-1">
@@ -426,11 +433,11 @@ export default function SuperAdminDashboard(props: Props) {
                                                             {activity.entity_type}
                                                         </Badge>
                                                     </div>
-                                                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                                                    <p className="text-muted-foreground mt-1 text-xs leading-5">
                                                         {activity.user} in {activity.tenant}
                                                     </p>
                                                 </div>
-                                                <div className="whitespace-nowrap text-xs text-muted-foreground">{activity.created_at}</div>
+                                                <div className="text-muted-foreground text-xs whitespace-nowrap">{activity.created_at}</div>
                                             </div>
                                             {index < props.recentActivity.length - 1 && <Separator />}
                                         </div>
@@ -466,26 +473,16 @@ export default function SuperAdminDashboard(props: Props) {
     );
 }
 
-function QuickStat({
-    title,
-    value,
-    hint,
-    donutValue,
-}: {
-    title: string;
-    value: string;
-    hint: string;
-    donutValue?: number;
-}) {
+function QuickStat({ title, value, hint, donutValue }: { title: string; value: string; hint: string; donutValue?: number }) {
     return (
-        <div className="rounded-lg border border-border/70 bg-card px-4 py-3">
+        <div className="border-border/70 bg-card rounded-lg border px-4 py-3">
             <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
-                    <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{title}</p>
-                    <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{value}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+                    <p className="text-muted-foreground text-xs tracking-[0.2em] uppercase">{title}</p>
+                    <p className="text-foreground mt-2 text-2xl font-semibold tracking-tight">{value}</p>
+                    <p className="text-muted-foreground mt-1 text-xs">{hint}</p>
                 </div>
-                {typeof donutValue === 'number' ? <DashboardInlineScore value={donutValue} size="sm" /> : null}
+                {typeof donutValue === 'number' ? <DashboardInlineScore value={donutValue} size="sm" showLabel={false} /> : null}
             </div>
         </div>
     );
@@ -493,8 +490,8 @@ function QuickStat({
 
 function LegendItem({ label, value }: { label: string; value: number }) {
     return (
-        <div className="rounded-lg border border-border/70 bg-muted/30 p-4">
-            <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</div>
+        <div className="border-border/70 bg-muted/30 rounded-lg border p-4">
+            <div className="text-muted-foreground text-xs tracking-[0.18em] uppercase">{label}</div>
             <div className="mt-2 text-xl font-semibold tabular-nums">{value}</div>
         </div>
     );
@@ -509,26 +506,16 @@ function MetricList({ items }: { items: BreakdownItem[] }) {
                 <div key={item.label} className="space-y-2">
                     <div className="flex items-center justify-between text-sm">
                         <span>{item.label}</span>
-                        <span className="tabular-nums text-muted-foreground">{item.value}</span>
+                        <span className="text-muted-foreground tabular-nums">{item.value}</span>
                     </div>
-                    <Progress className="h-2 bg-muted" value={(item.value / total) * 100} />
+                    <Progress className="bg-muted h-2" value={(item.value / total) * 100} />
                 </div>
             ))}
         </div>
     );
 }
 
-function BreakdownCard({
-    title,
-    description,
-    items,
-    icon,
-}: {
-    title: string;
-    description: string;
-    items: BreakdownItem[];
-    icon: React.ReactNode;
-}) {
+function BreakdownCard({ title, description, items, icon }: { title: string; description: string; items: BreakdownItem[]; icon: React.ReactNode }) {
     const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
 
     return (
@@ -539,7 +526,7 @@ function BreakdownCard({
                         <CardTitle className="text-base font-medium">{title}</CardTitle>
                         <CardDescription className="text-muted-foreground">{description}</CardDescription>
                     </div>
-                    <div className="rounded-xl bg-primary/10 p-2 text-primary">{icon}</div>
+                    <div className="bg-primary/10 text-primary rounded-xl p-2">{icon}</div>
                 </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -547,9 +534,9 @@ function BreakdownCard({
                     <div key={item.label} className="space-y-2">
                         <div className="flex items-center justify-between text-sm">
                             <span>{item.label}</span>
-                            <span className="tabular-nums text-muted-foreground">{item.value}</span>
+                            <span className="text-muted-foreground tabular-nums">{item.value}</span>
                         </div>
-                        <Progress className="h-2 bg-muted" value={(item.value / total) * 100} />
+                        <Progress className="bg-muted h-2" value={(item.value / total) * 100} />
                     </div>
                 ))}
             </CardContent>
@@ -559,9 +546,9 @@ function BreakdownCard({
 
 function QueueCard({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) {
     return (
-        <div className="flex items-center justify-between rounded-lg border border-border/70 bg-muted/30 p-4">
+        <div className="border-border/70 bg-muted/30 flex items-center justify-between rounded-lg border p-4">
             <div className="flex items-center gap-3">
-                <div className="rounded-xl bg-primary/10 p-2 text-primary">{icon}</div>
+                <div className="bg-primary/10 text-primary rounded-xl p-2">{icon}</div>
                 <span className="text-sm font-medium">{label}</span>
             </div>
             <span className="text-xl font-semibold tabular-nums">{value}</span>
@@ -569,24 +556,14 @@ function QueueCard({ label, value, icon }: { label: string; value: number; icon:
     );
 }
 
-function ActionCard({
-    title,
-    description,
-    href,
-    icon,
-}: {
-    title: string;
-    description: string;
-    href: string;
-    icon: React.ReactNode;
-}) {
+function ActionCard({ title, description, href, icon }: { title: string; description: string; href: string; icon: React.ReactNode }) {
     return (
         <Link href={href} className="block">
-            <Card className="h-full border-border/70 bg-card shadow-none transition-colors hover:bg-muted/40">
+            <Card className="border-border/70 bg-card hover:bg-muted/40 h-full shadow-none transition-colors">
                 <CardHeader>
                     <div className="flex items-center justify-between gap-4">
-                        <div className="rounded-xl bg-primary/10 p-2 text-primary">{icon}</div>
-                        <ArrowRight className="size-4 text-muted-foreground" />
+                        <div className="bg-primary/10 text-primary rounded-xl p-2">{icon}</div>
+                        <ArrowRight className="text-muted-foreground size-4" />
                     </div>
                     <div className="space-y-1">
                         <CardTitle className="text-base font-medium">{title}</CardTitle>
@@ -604,7 +581,7 @@ function TrendChart({ points }: { points: TrendPoint[] }) {
 
     return (
         <div className="space-y-4">
-            <div className="grid h-64 grid-cols-6 items-end gap-3 rounded-lg border border-border/70 bg-muted/30 p-4">
+            <div className="border-border/70 bg-muted/30 grid h-64 grid-cols-6 items-end gap-3 rounded-lg border p-4">
                 {points.map((point) => (
                     <div key={point.label} className="flex h-full flex-col justify-end gap-2">
                         <div className="flex h-full items-end justify-center gap-1.5">
@@ -612,21 +589,21 @@ function TrendChart({ points }: { points: TrendPoint[] }) {
                             <Bar value={point.users} max={max} />
                             <Bar value={point.submissions} max={max} />
                         </div>
-                        <div className="text-center text-xs text-muted-foreground">{point.label}</div>
+                        <div className="text-muted-foreground text-center text-xs">{point.label}</div>
                     </div>
                 ))}
             </div>
-            <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+            <div className="text-muted-foreground flex flex-wrap gap-4 text-xs">
                 <span className="inline-flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-primary" />
+                    <span className="bg-primary size-2 rounded-full" />
                     Tenants
                 </span>
                 <span className="inline-flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-primary/70" />
+                    <span className="bg-primary/70 size-2 rounded-full" />
                     Users
                 </span>
                 <span className="inline-flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-primary/40" />
+                    <span className="bg-primary/40 size-2 rounded-full" />
                     Submissions
                 </span>
             </div>
@@ -637,7 +614,7 @@ function TrendChart({ points }: { points: TrendPoint[] }) {
 function Bar({ value, max }: { value: number; max: number }) {
     const height = Math.max((value / max) * 100, value > 0 ? 8 : 2);
 
-    return <div className="w-3 rounded-sm bg-primary" style={{ height: `${height}%`, opacity: Math.max(0.32, value / max) }} />;
+    return <div className="bg-primary w-3 rounded-sm" style={{ height: `${height}%`, opacity: Math.max(0.32, value / max) }} />;
 }
 
 function sumTrend(points: TrendPoint[], key: 'tenants' | 'users' | 'submissions') {

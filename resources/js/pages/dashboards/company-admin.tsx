@@ -160,14 +160,16 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <section className="grid gap-4 xl:grid-cols-[1.8fr_1fr]">
-                    <Card className="border-border/70 bg-card shadow-none">
-                        <CardHeader className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                    <Card className="border-border/70 bg-card @container shadow-none">
+                        <CardHeader className="flex flex-col gap-6 @3xl:flex-row @3xl:items-end @3xl:justify-between">
                             <div className="space-y-2">
-                                <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.24em]">
+                                <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] tracking-[0.24em] uppercase">
                                     Tenant operations cockpit
                                 </Badge>
                                 <div className="space-y-2">
-                                    <CardTitle className="text-3xl font-semibold tracking-tight sm:text-4xl">Company operations overview</CardTitle>
+                                    <CardTitle className="text-2xl font-semibold tracking-tight sm:text-3xl @3xl:text-4xl">
+                                        Company operations overview
+                                    </CardTitle>
                                     <CardDescription className="max-w-2xl text-sm leading-6">
                                         Track compliance posture, training completion, workforce readiness, and deadlines from a single monochrome
                                         command surface for your company.
@@ -175,7 +177,7 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                                 </div>
                             </div>
 
-                            <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="grid gap-3 @md:grid-cols-2 @3xl:w-[26rem] @3xl:shrink-0">
                                 <DashboardQuickStat
                                     title="Compliance score"
                                     value={`${Math.round(props.hero.score)}%`}
@@ -189,7 +191,7 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                                 />
                             </div>
                         </CardHeader>
-                        <CardContent className="border-t border-border/70 pt-6">
+                        <CardContent className="border-border/70 border-t pt-6">
                             <DashboardHeroChart
                                 caption="Rolling 6-month company momentum"
                                 points={props.monthlyTrend}
@@ -259,18 +261,10 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
 
                 <Tabs defaultValue="operations" className="space-y-4">
                     <TabsList className="w-full justify-start">
-                        <TabsTrigger value="operations">
-                            Operations
-                        </TabsTrigger>
-                        <TabsTrigger value="compliance">
-                            Compliance
-                        </TabsTrigger>
-                        <TabsTrigger value="training">
-                            Training
-                        </TabsTrigger>
-                        <TabsTrigger value="people">
-                            People
-                        </TabsTrigger>
+                        <TabsTrigger value="operations">Operations</TabsTrigger>
+                        <TabsTrigger value="compliance">Compliance</TabsTrigger>
+                        <TabsTrigger value="training">Training</TabsTrigger>
+                        <TabsTrigger value="people">People</TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="operations" className="space-y-4">
@@ -319,7 +313,9 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                                                             {item.status.replace('_', ' ')}
                                                         </Badge>
                                                     </TableCell>
-                                                    <TableCell className="text-right text-muted-foreground">{item.due_date ?? 'No due date'}</TableCell>
+                                                    <TableCell className="text-muted-foreground text-right">
+                                                        {item.due_date ?? 'No due date'}
+                                                    </TableCell>
                                                 </TableRow>
                                             ))}
                                         </TableBody>
@@ -380,7 +376,9 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                                                     <TableCell>
                                                         <div className="space-y-1">
                                                             <div className="font-medium">{submission.title}</div>
-                                                            <div className="text-xs text-muted-foreground">{submission.submitted_at ?? 'Recently updated'}</div>
+                                                            <div className="text-muted-foreground text-xs">
+                                                                {submission.submitted_at ?? 'Recently updated'}
+                                                            </div>
                                                         </div>
                                                     </TableCell>
                                                     <TableCell>{submission.framework ?? 'Framework'}</TableCell>
@@ -440,7 +438,9 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                                                     <TableCell>
                                                         <div className="space-y-1">
                                                             <div>{attempt.test}</div>
-                                                            <div className="text-xs text-muted-foreground">{attempt.submitted_at ?? 'Recently submitted'}</div>
+                                                            <div className="text-muted-foreground text-xs">
+                                                                {attempt.submitted_at ?? 'Recently submitted'}
+                                                            </div>
                                                         </div>
                                                     </TableCell>
                                                     <TableCell>
@@ -465,18 +465,18 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     {props.departmentHealth.map((department) => (
-                                        <div key={department.id} className="space-y-2 rounded-lg border border-border/70 bg-muted/20 p-4">
+                                        <div key={department.id} className="border-border/70 bg-muted/20 space-y-2 rounded-lg border p-4">
                                             <div className="flex items-center justify-between gap-4">
                                                 <div>
                                                     <p className="text-sm font-medium">{department.name}</p>
-                                                    <p className="text-xs text-muted-foreground">
+                                                    <p className="text-muted-foreground text-xs">
                                                         {department.employee_count} employees · {department.overdue_assignments} overdue
                                                     </p>
                                                 </div>
                                                 <span className="text-sm font-medium tabular-nums">{Math.round(department.completion_rate)}%</span>
                                             </div>
-                                            <div className="h-2 rounded-full bg-muted">
-                                                <div className="h-2 rounded-full bg-foreground" style={{ width: `${department.completion_rate}%` }} />
+                                            <div className="bg-muted h-2 rounded-full">
+                                                <div className="bg-foreground h-2 rounded-full" style={{ width: `${department.completion_rate}%` }} />
                                             </div>
                                         </div>
                                     ))}
@@ -521,7 +521,7 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                                                     </Badge>
                                                 </TableCell>
                                                 <TableCell className="text-right tabular-nums">{person.overdue_assignments}</TableCell>
-                                                <TableCell className="text-right text-muted-foreground">{person.last_login_at}</TableCell>
+                                                <TableCell className="text-muted-foreground text-right">{person.last_login_at}</TableCell>
                                             </TableRow>
                                         ))}
                                     </TableBody>
@@ -558,8 +558,8 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
 
 function QuickQueue({ label, value }: { label: string; value: number }) {
     return (
-        <div className="flex items-center justify-between rounded-lg border border-border/70 bg-background/80 px-4 py-3">
-            <span className="text-sm text-muted-foreground">{label}</span>
+        <div className="border-border/70 bg-background/80 flex items-center justify-between rounded-lg border px-4 py-3">
+            <span className="text-muted-foreground text-sm">{label}</span>
             <span className="text-xl font-semibold tabular-nums">{value}</span>
         </div>
     );
@@ -590,13 +590,13 @@ function KpiCard({
     return (
         <Card className="border-border/70 bg-card shadow-none">
             <CardContent className="flex items-start gap-4 p-5">
-                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-muted ${accentMap[accent]}`}>
+                <div className={`bg-muted flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${accentMap[accent]}`}>
                     <Icon className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1 space-y-1">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-                    <p className="text-2xl font-semibold tabular-nums text-foreground">{value}</p>
-                    {hint && <p className="truncate text-xs text-muted-foreground">{hint}</p>}
+                    <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{label}</p>
+                    <p className="text-foreground text-2xl font-semibold tabular-nums">{value}</p>
+                    {hint && <p className="text-muted-foreground truncate text-xs">{hint}</p>}
                 </div>
                 {donutValue !== undefined && (
                     <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">

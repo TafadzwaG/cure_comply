@@ -80,7 +80,7 @@ export default function ExportsIndex({
                 tableDescription="Completed files remain downloadable here even after the initial ready notification has been dismissed."
             >
                 {exports.data.length ? (
-                    <Table>
+                    <Table data-hide-below-lg="5" data-hide-below-md="2 4">
                         <TableHeader>
                             <TableRow>
                                 <SortableTableHead label="Export" column="source" filters={filters} />

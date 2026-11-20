@@ -285,7 +285,7 @@ export default function AssignmentsIndex({
                             </CardHeader>
 
                             <CardContent className="px-0 pb-0">
-                                <Table>
+                                <Table data-hide-below-lg={isSuperAdmin ? '2' : undefined} data-hide-below-md={isSuperAdmin ? '4' : '3'} data-hide-below-sm={isSuperAdmin ? '3' : '2'}>
                                     <TableHeader>
                                         <TableRow className="border-border/60">
                                             <TableHead>Employee</TableHead>
@@ -361,7 +361,7 @@ export default function AssignmentsIndex({
                                                 </TableCell>
 
                                                 <TableCell className="py-4">
-                                                    <div className="flex items-center justify-end gap-2">
+                                                    <div className="table-actions flex items-center justify-end gap-2">
                                                         <Button
                                                             asChild
                                                             size="sm"
