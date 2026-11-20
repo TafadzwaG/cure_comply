@@ -22,6 +22,7 @@ class RolesAndPermissionsSeeder extends Seeder
         Role::findOrCreate('company_admin', 'web')->syncPermissions([
             Permissions::MANAGE_DP1_APPLICATIONS,
             Permissions::REVIEW_DP1_APPLICATIONS,
+            Permissions::MANAGE_DPIAS,
             Permissions::MANAGE_USERS,
             Permissions::INVITE_EMPLOYEES,
             Permissions::MANAGE_DEPARTMENTS,
@@ -52,6 +53,7 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
         Role::findOrCreate('reviewer', 'web')->syncPermissions([
             Permissions::REVIEW_DP1_APPLICATIONS,
+            Permissions::REVIEW_DPIAS,
             Permissions::REVIEW_EVIDENCE,
             Permissions::VIEW_REPORTS,
             Permissions::VIEW_FILE_LIBRARY,

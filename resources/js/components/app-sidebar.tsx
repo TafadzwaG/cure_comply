@@ -17,6 +17,7 @@ import {
     GraduationCap,
     Library,
     LayoutGrid,
+    ScanSearch,
     ShieldCheck,
     SquareKanban,
     UserRound,
@@ -121,6 +122,10 @@ export function AppSidebar() {
 
     if (can('manage dp1 applications') || can('review dp1 applications') || hasRole('super_admin')) {
         mainNavItems.push({ title: 'DP1 Applications', url: '/dp1', icon: FileCheck2 });
+    }
+
+    if (can('manage dpias') || can('review dpias') || hasRole('super_admin')) {
+        mainNavItems.push({ title: 'DPIAs', url: '/dpias', icon: ScanSearch });
     }
 
     const accountFooterItems: NavItem[] = makeNav([

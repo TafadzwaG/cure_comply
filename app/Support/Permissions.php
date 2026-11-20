@@ -6,6 +6,8 @@ final class Permissions
 {
     public const MANAGE_DP1_APPLICATIONS = 'manage dp1 applications';
     public const REVIEW_DP1_APPLICATIONS = 'review dp1 applications';
+    public const MANAGE_DPIAS = 'manage dpias';
+    public const REVIEW_DPIAS = 'review dpias';
     public const MANAGE_TENANTS = 'manage tenants';
     public const MANAGE_USERS = 'manage users';
     public const INVITE_EMPLOYEES = 'invite employees';
@@ -38,6 +40,8 @@ final class Permissions
         return [
             self::MANAGE_DP1_APPLICATIONS,
             self::REVIEW_DP1_APPLICATIONS,
+            self::MANAGE_DPIAS,
+            self::REVIEW_DPIAS,
             self::MANAGE_TENANTS,
             self::MANAGE_USERS,
             self::INVITE_EMPLOYEES,

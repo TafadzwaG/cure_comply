@@ -72,6 +72,21 @@ Route::middleware(['auth', 'throttle:api', 'tenant', 'impersonation.audit'])->gr
             Route::post('dp1/{dp1}/attachments', [\App\Http\Controllers\Dp1ApplicationController::class, 'upload'])->middleware('throttle:uploads')->name('dp1.upload');
             Route::get('dp1/{dp1}/attachments/{attachment}', [\App\Http\Controllers\Dp1ApplicationController::class, 'download'])->name('dp1.download');
             Route::get('dp1/{dp1}/export/{format}', [\App\Http\Controllers\Dp1ApplicationController::class, 'export'])->name('dp1.export');
+            Route::controller(\App\Http\Controllers\DpiaController::class)->prefix('dpias')->name('dpias.')->scopeBindings()->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::get('{dpia}', 'show')->name('show');
+                Route::patch('{dpia}', 'update')->name('update');
+                Route::delete('{dpia}', 'destroy')->name('destroy');
+                Route::post('{dpia}/screening', 'screen')->name('screen');
+                Route::post('{dpia}/transition', 'transition')->name('transition');
+                Route::post('{dpia}/risks', 'storeRisk')->name('risks.store');
+                Route::patch('{dpia}/risks/{risk}', 'updateRisk')->name('risks.update');
+                Route::delete('{dpia}/risks/{risk}', 'destroyRisk')->name('risks.destroy');
+                Route::post('{dpia}/attachments', 'upload')->middleware('throttle:uploads')->name('attachments.store');
+                Route::get('{dpia}/attachments/{attachment}', 'download')->name('attachments.download');
+                Route::get('{dpia}/pdf', 'exportPdf')->name('pdf');
+            });
             Route::get('certificates', [EmployeeCertificateController::class, 'index'])->name('certificates.index');
             Route::get('certificates/course/{assignment}', [EmployeeCertificateController::class, 'showCourse'])->name('certificates.course.show');
             Route::get('certificates/test/{testAttempt}', [EmployeeCertificateController::class, 'showTest'])->name('certificates.test.show');

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ComplianceFramework;
 use App\Models\ComplianceSubmission;
+use App\Models\Dpia;
 use App\Models\ExportRequest;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
@@ -52,6 +53,7 @@ class ExportFileBuilderService
         $binary = match ($exportRequest->source) {
             'frameworks.pdf' => $this->frameworkPdf((int) ($payload['framework_id'] ?? 0)),
             'submissions.pdf' => $this->submissionPdf((int) ($payload['submission_id'] ?? 0)),
+            'dpias.pdf' => $this->dpiaPdf((int) ($payload['dpia_id'] ?? 0)),
             default => $this->genericPdf($payload),
         };
 
@@ -108,6 +110,25 @@ class ExportFileBuilderService
         $dompdf = Pdf::loadView('pdf.submission', [
             'submission' => $submission,
             'responsesByQuestion' => $submission->responses->keyBy('compliance_question_id'),
+        ])->setPaper('a4', 'landscape')->getDomPDF();
+
+        $dompdf->render();
+        $this->stampPageNumbers($dompdf);
+
+        return $dompdf->output();
+    }
+
+    protected function dpiaPdf(int $dpiaId): string
+    {
+        $dpia = Dpia::query()
+            ->with(['tenant:id,name', 'owner:id,name', 'reviewer:id,name', 'risks', 'attachments'])
+            ->findOrFail($dpiaId);
+
+        $dompdf = Pdf::loadView('pdf.dpia', [
+            'dpia' => $dpia,
+            'sections' => config('dpia.sections'),
+            'screeningQuestions' => config('dpia.screening'),
+            'forms' => app(DpiaFormService::class),
         ])->setPaper('a4', 'landscape')->getDomPDF();
 
         $dompdf->render();
