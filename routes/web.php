@@ -72,6 +72,16 @@ Route::middleware(['auth', 'throttle:api', 'tenant', 'impersonation.audit'])->gr
             Route::post('dp1/{dp1}/attachments', [\App\Http\Controllers\Dp1ApplicationController::class, 'upload'])->middleware('throttle:uploads')->name('dp1.upload');
             Route::get('dp1/{dp1}/attachments/{attachment}', [\App\Http\Controllers\Dp1ApplicationController::class, 'download'])->name('dp1.download');
             Route::get('dp1/{dp1}/export/{format}', [\App\Http\Controllers\Dp1ApplicationController::class, 'export'])->name('dp1.export');
+            Route::controller(\App\Http\Controllers\PotrazAssessmentController::class)->prefix('potraz-assessments')->name('potraz-assessments.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::get('{potrazAssessment}', 'show')->name('show');
+                Route::put('{potrazAssessment}', 'update')->name('update');
+                Route::delete('{potrazAssessment}', 'destroy')->name('destroy');
+                Route::post('{potrazAssessment}/complete', 'complete')->name('complete');
+                Route::post('{potrazAssessment}/reopen', 'reopen')->name('reopen');
+                Route::get('{potrazAssessment}/pdf', 'pdf')->name('pdf');
+            });
             Route::controller(\App\Http\Controllers\DpiaController::class)->prefix('dpias')->name('dpias.')->scopeBindings()->group(function () {
                 Route::get('/', 'index')->name('index');
                 Route::post('/', 'store')->name('store');

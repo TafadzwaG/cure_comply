@@ -128,6 +128,10 @@ export function AppSidebar() {
         mainNavItems.push({ title: 'DPIAs', url: '/dpias', icon: ScanSearch });
     }
 
+    if (can('manage potraz assessments') || hasRole('super_admin')) {
+        mainNavItems.push({ title: 'POTRAZ Assessments', url: '/potraz-assessments', icon: ClipboardCheck });
+    }
+
     const accountFooterItems: NavItem[] = makeNav([
         { title: 'Help / Support', url: '/help', icon: CircleHelp },
         { title: 'Profile', url: '/settings/profile', icon: UserRound },

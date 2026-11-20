@@ -8,6 +8,7 @@ final class Permissions
     public const REVIEW_DP1_APPLICATIONS = 'review dp1 applications';
     public const MANAGE_DPIAS = 'manage dpias';
     public const REVIEW_DPIAS = 'review dpias';
+    public const MANAGE_POTRAZ_ASSESSMENTS = 'manage potraz assessments';
     public const MANAGE_TENANTS = 'manage tenants';
     public const MANAGE_USERS = 'manage users';
     public const INVITE_EMPLOYEES = 'invite employees';
@@ -42,6 +43,7 @@ final class Permissions
             self::REVIEW_DP1_APPLICATIONS,
             self::MANAGE_DPIAS,
             self::REVIEW_DPIAS,
+            self::MANAGE_POTRAZ_ASSESSMENTS,
             self::MANAGE_TENANTS,
             self::MANAGE_USERS,
             self::INVITE_EMPLOYEES,
