@@ -17,11 +17,6 @@ export default function MarketingShell({ title, description, current, children }
         <>
             <Head title={title}>
                 <meta name="description" content={description} />
-                <link rel="preconnect" href="https://fonts.bunny.net" />
-                <link
-                    href="https://fonts.bunny.net/css?family=fraunces:300,400,500,600,700|instrument-sans:400,500,600|jetbrains-mono:400,500"
-                    rel="stylesheet"
-                />
                 <style>{`
                     .public-marketing-shell {
                         --public-ink: #002753;
@@ -29,8 +24,8 @@ export default function MarketingShell({ title, description, current, children }
                         --public-cyan: #00daf3;
                         --public-paper: #f5f7fb;
                         --public-soft: #eaf0f9;
-                        font-family: 'Instrument Sans', Arial, Helvetica, sans-serif;
-                        font-feature-settings: 'ss01', 'ss02', 'cv11';
+                        font-family: var(--font-sans);
+                        font-feature-settings: normal;
                         background: var(--public-paper);
                     }
 
@@ -42,14 +37,14 @@ export default function MarketingShell({ title, description, current, children }
                     .public-marketing-shell h2,
                     .public-marketing-shell h3,
                     .public-marketing-display {
-                        font-family: 'Fraunces', Georgia, serif;
-                        font-weight: 400;
+                        font-family: var(--font-sans);
+                        font-weight: 600;
                         letter-spacing: 0;
                     }
 
                     .public-marketing-label,
                     .public-marketing-shell main [class*='uppercase'] {
-                        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+                        font-family: var(--font-sans);
                         letter-spacing: 0.16em;
                         text-transform: uppercase;
                     }
@@ -66,7 +61,7 @@ export default function MarketingShell({ title, description, current, children }
                     .public-marketing-shell button[class*='bg-[#002753]'] {
                         border-radius: 4px !important;
                         box-shadow: none !important;
-                        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+                        font-family: var(--font-sans);
                         font-size: 11px;
                         font-weight: 500;
                         letter-spacing: 0.14em;
@@ -82,7 +77,7 @@ export default function MarketingShell({ title, description, current, children }
                     .public-marketing-shell button[class*='bg-primary'],
                     .public-marketing-shell a[class*='border'],
                     .public-marketing-shell button[class*='border'] {
-                        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+                        font-family: var(--font-sans);
                         font-size: 11px;
                         font-weight: 500;
                         letter-spacing: 0.12em;
@@ -98,7 +93,7 @@ export default function MarketingShell({ title, description, current, children }
                     .public-marketing-shell main > section:first-child h1 {
                         font-size: clamp(2.9rem, 7vw, 6.75rem);
                         line-height: 0.94;
-                        font-weight: 300;
+                        font-weight: 600;
                         max-width: 980px;
                     }
 
@@ -140,12 +135,12 @@ export default function MarketingShell({ title, description, current, children }
                     }
 
                     .public-marketing-shell main > section h2 {
-                        font-weight: 300;
+                        font-weight: 600;
                         line-height: 1;
                     }
 
                     .public-marketing-shell main > section h3 {
-                        font-weight: 400;
+                        font-weight: 600;
                     }
 
                     .public-marketing-shell::before {

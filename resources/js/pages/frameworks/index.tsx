@@ -9,6 +9,15 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -20,17 +29,33 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import PlatformLayout from '@/layouts/platform-layout';
 import { IndexStat, Paginated, TableFilters } from '@/types';
 import { Link, router } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
 import {
     BookMarked,
+    Building2,
+    Download,
     Eye,
     Files,
     FolderKanban,
+    LoaderCircle,
     MoreHorizontal,
     PenSquare,
     Plus,
     ShieldCheck,
     Trash2,
+    UserCheck,
 } from 'lucide-react';
+
+interface AssignedTenant {
+    id: number;
+    name: string;
+}
+
+interface AssignedFrameworkSummary {
+    id: number;
+    name: string;
+    version?: string | null;
+}
 
 interface Framework {
     id: number;
@@ -38,6 +63,8 @@ interface Framework {
     version?: string | null;
     status: string;
     sections_count?: number;
+    is_assigned?: boolean;
+    assigned_tenants?: AssignedTenant[];
 }
 
 function StatusPill({ value }: { value: string }) {
@@ -64,11 +91,72 @@ export default function FrameworksIndex({
     frameworks,
     filters,
     stats,
+    assignedFrameworks = [],
+    isSuperAdmin = false,
+    canDelete = false,
 }: {
     frameworks: Paginated<Framework>;
     filters: TableFilters;
     stats: Record<string, number>;
+    assignedFrameworks?: AssignedFrameworkSummary[];
+    isSuperAdmin?: boolean;
+    canDelete?: boolean;
 }) {
+    const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+    const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+
+    const pageIds = useMemo(() => frameworks.data.map((framework) => framework.id), [frameworks.data]);
+    const selectedCount = selectedIds.size;
+    const allPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
+    const somePageSelected = pageIds.some((id) => selectedIds.has(id));
+
+    const toggleRow = (id: number, checked: boolean) => {
+        setSelectedIds((current) => {
+            const next = new Set(current);
+
+            if (checked) {
+                next.add(id);
+            } else {
+                next.delete(id);
+            }
+
+            return next;
+        });
+    };
+
+    const togglePage = (checked: boolean) => {
+        setSelectedIds((current) => {
+            const next = new Set(current);
+
+            pageIds.forEach((id) => {
+                if (checked) {
+                    next.add(id);
+                } else {
+                    next.delete(id);
+                }
+            });
+
+            return next;
+        });
+    };
+
+    const clearSelection = () => setSelectedIds(new Set());
+
+    const confirmBulkDelete = () => {
+        setDeleting(true);
+
+        router.delete(route('frameworks.bulk-destroy', undefined, false), {
+            data: { ids: Array.from(selectedIds) },
+            preserveScroll: true,
+            onFinish: () => {
+                setDeleting(false);
+                setBulkDeleteOpen(false);
+                clearSelection();
+            },
+        });
+    };
+
     const statItems: IndexStat[] = [
         {
             label: 'Frameworks',
@@ -141,6 +229,28 @@ export default function FrameworksIndex({
                                         <p className="text-sm text-white/80">
                                             Organize reusable framework versions and structure sections for submissions.
                                         </p>
+
+                                        {assignedFrameworks.length > 0 && (
+                                            <div className="space-y-2 pt-1">
+                                                <p className="text-xs font-medium uppercase tracking-wide text-white/70">
+                                                    {isSuperAdmin ? 'Assigned to tenants' : 'Assigned to your workspace'}
+                                                </p>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {assignedFrameworks.map((framework) => (
+                                                        <Link
+                                                            key={framework.id}
+                                                            href={route('frameworks.show', framework.id, false)}
+                                                        >
+                                                            <Badge className="border-white/25 bg-white/15 text-white hover:bg-white/20">
+                                                                <UserCheck className="mr-1.5 h-3 w-3" />
+                                                                {framework.name}
+                                                                {framework.version ? ` v${framework.version}` : ''}
+                                                            </Badge>
+                                                        </Link>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
 
                                     <div className="flex flex-wrap gap-3">
@@ -162,6 +272,17 @@ export default function FrameworksIndex({
                                         >
                                             {frameworks.total ?? frameworks.data.length} Total Frameworks
                                         </Button>
+
+                                        {assignedFrameworks.length > 0 && (
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="border-emerald-300/40 bg-emerald-500/15 text-white hover:bg-emerald-500/25"
+                                            >
+                                                <UserCheck className="mr-2 h-4 w-4" />
+                                                {assignedFrameworks.length} Assigned
+                                            </Button>
+                                        )}
                                     </div>
                                 </div>
                             </CardContent>
@@ -189,13 +310,50 @@ export default function FrameworksIndex({
                                 </div>
                             </CardHeader>
 
+                            {canDelete && selectedCount > 0 ? (
+                                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-[#14417A]/[0.04] px-6 py-3">
+                                    <p className="text-sm font-medium text-[#0F2E52] dark:text-blue-200">
+                                        {selectedCount} framework{selectedCount === 1 ? '' : 's'} selected
+                                    </p>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <Button asChild size="sm" variant="outline">
+                                            <a href={buildSelectedExportUrl(filters, Array.from(selectedIds))}>
+                                                <Download className="mr-2 h-4 w-4" />
+                                                Export selected
+                                            </a>
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="destructive"
+                                            onClick={() => setBulkDeleteOpen(true)}
+                                        >
+                                            <Trash2 className="mr-2 h-4 w-4" />
+                                            Delete selected
+                                        </Button>
+                                        <Button size="sm" variant="ghost" onClick={clearSelection}>
+                                            Clear selection
+                                        </Button>
+                                    </div>
+                                </div>
+                            ) : null}
+
                             <CardContent className="px-0 pb-0">
                                 <Table>
                                     <TableHeader>
                                         <TableRow className="border-border/60">
+                                            {canDelete ? (
+                                                <TableHead className="w-12 pl-6">
+                                                    <Checkbox
+                                                        checked={allPageSelected ? true : somePageSelected ? 'indeterminate' : false}
+                                                        onCheckedChange={(checked) => togglePage(checked === true)}
+                                                        aria-label="Select all frameworks on this page"
+                                                    />
+                                                </TableHead>
+                                            ) : null}
                                             <SortableTableHead label="Name" column="name" filters={filters} />
                                             <SortableTableHead label="Version" column="version" filters={filters} />
                                             <TableHead>Sections</TableHead>
+                                            <TableHead>Assignment</TableHead>
                                             <SortableTableHead label="Status" column="status" filters={filters} />
                                             <TableHead className="w-[190px] text-right">Actions</TableHead>
                                         </TableRow>
@@ -207,6 +365,15 @@ export default function FrameworksIndex({
                                                 key={framework.id}
                                                 className="border-border/60 transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-900/40"
                                             >
+                                                {canDelete ? (
+                                                    <TableCell className="w-12 pl-6 py-4">
+                                                        <Checkbox
+                                                            checked={selectedIds.has(framework.id)}
+                                                            onCheckedChange={(checked) => toggleRow(framework.id, checked === true)}
+                                                            aria-label={`Select ${framework.name}`}
+                                                        />
+                                                    </TableCell>
+                                                ) : null}
                                                 <TableCell className="py-4">
                                                     <div className="flex items-start gap-3">
                                                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#14417A]/10 text-[#14417A] dark:bg-blue-950/40 dark:text-blue-300">
@@ -253,6 +420,35 @@ export default function FrameworksIndex({
                                                 </TableCell>
 
                                                 <TableCell className="py-4">
+                                                    {framework.is_assigned ? (
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {isSuperAdmin ? (
+                                                                (framework.assigned_tenants ?? []).map((tenant) => (
+                                                                    <Badge
+                                                                        key={tenant.id}
+                                                                        variant="outline"
+                                                                        className="border-[#14417A]/15 bg-[#14417A]/5 text-[#14417A] dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300"
+                                                                    >
+                                                                        <Building2 className="mr-1 h-3 w-3" />
+                                                                        {tenant.name}
+                                                                    </Badge>
+                                                                ))
+                                                            ) : (
+                                                                <Badge
+                                                                    variant="outline"
+                                                                    className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300"
+                                                                >
+                                                                    <UserCheck className="mr-1 h-3 w-3" />
+                                                                    Assigned
+                                                                </Badge>
+                                                            )}
+                                                        </div>
+                                                    ) : (
+                                                        <span className="text-sm text-muted-foreground">—</span>
+                                                    )}
+                                                </TableCell>
+
+                                                <TableCell className="py-4">
                                                     <StatusPill value={framework.status} />
                                                 </TableCell>
 
@@ -295,23 +491,27 @@ export default function FrameworksIndex({
                                                                     </Link>
                                                                 </DropdownMenuItem>
 
-                                                                <DropdownMenuSeparator />
+                                                                {canDelete ? (
+                                                                    <>
+                                                                        <DropdownMenuSeparator />
 
-                                                                <DropdownMenuItem
-                                                                    className="text-destructive focus:text-destructive"
-                                                                    onClick={() =>
-                                                                        router.delete(
-                                                                            route(
-                                                                                'frameworks.destroy',
-                                                                                framework.id,
-                                                                                false,
-                                                                            ),
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <Trash2 className="mr-2 h-4 w-4" />
-                                                                    Delete
-                                                                </DropdownMenuItem>
+                                                                        <DropdownMenuItem
+                                                                            className="text-destructive focus:text-destructive"
+                                                                            onClick={() =>
+                                                                                router.delete(
+                                                                                    route(
+                                                                                        'frameworks.destroy',
+                                                                                        framework.id,
+                                                                                        false,
+                                                                                    ),
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            <Trash2 className="mr-2 h-4 w-4" />
+                                                                            Delete
+                                                                        </DropdownMenuItem>
+                                                                    </>
+                                                                ) : null}
                                                             </DropdownMenuContent>
                                                         </DropdownMenu>
                                                     </div>
@@ -322,7 +522,7 @@ export default function FrameworksIndex({
                                         {frameworks.data.length === 0 && (
                                             <TableRow>
                                                 <TableCell
-                                                    colSpan={5}
+                                                    colSpan={canDelete ? 7 : 6}
                                                     className="py-12 text-center text-sm text-muted-foreground"
                                                 >
                                                     No frameworks found for the current filters.
@@ -335,7 +535,83 @@ export default function FrameworksIndex({
                         </Card>
                     </div>
                 </DataIndexPage>
+
+                <FrameworkBulkDeleteDialog
+                    count={selectedCount}
+                    open={bulkDeleteOpen}
+                    processing={deleting}
+                    onOpenChange={setBulkDeleteOpen}
+                    onConfirm={confirmBulkDelete}
+                />
             </div>
         </PlatformLayout>
     );
+}
+
+function FrameworkBulkDeleteDialog({
+    count,
+    open,
+    processing,
+    onOpenChange,
+    onConfirm,
+}: {
+    count: number;
+    open: boolean;
+    processing: boolean;
+    onOpenChange: (open: boolean) => void;
+    onConfirm: () => void;
+}) {
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Delete selected frameworks</DialogTitle>
+                    <DialogDescription>
+                        This will permanently remove the selected frameworks and their related structure from the library.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-muted-foreground">
+                    <p className="font-medium text-foreground">
+                        {count} framework{count === 1 ? '' : 's'} selected for deletion
+                    </p>
+                    <p className="mt-1">Assigned submissions may lose their framework reference after deletion.</p>
+                </div>
+
+                <DialogFooter>
+                    <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={processing}>
+                        Cancel
+                    </Button>
+                    <Button type="button" variant="destructive" onClick={onConfirm} disabled={processing}>
+                        {processing ? (
+                            <>
+                                <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                                Deleting
+                            </>
+                        ) : (
+                            <>
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete selected
+                            </>
+                        )}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function buildSelectedExportUrl(filters: TableFilters, ids: number[]): string {
+    const params = new URLSearchParams();
+
+    Object.entries(filters).forEach(([key, value]) => {
+        if (value !== '' && value !== null && value !== undefined) {
+            params.set(key, String(value));
+        }
+    });
+
+    params.set('export', 'xlsx');
+    ids.forEach((id) => params.append('ids[]', String(id)));
+
+    return `${route('frameworks.index', undefined, false)}?${params.toString()}`;
 }

@@ -5,12 +5,14 @@ namespace App\Providers;
 use App\Models\User;
 use App\Models\Lesson;
 use App\Models\CourseModule;
+use App\Models\Document;
 use App\Models\ExportRequest;
 use App\Models\LibraryFile;
 use App\Models\PolicyAssignment;
 use App\Models\TestAssignment;
 use App\Policies\LessonPolicy;
 use App\Policies\CourseModulePolicy;
+use App\Policies\DocumentPolicy;
 use App\Policies\ExportRequestPolicy;
 use App\Policies\LibraryFilePolicy;
 use App\Policies\PolicyAssignmentPolicy;
@@ -54,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(TestAssignment::class, TestAssignmentPolicy::class);
         Gate::policy(LibraryFile::class, LibraryFilePolicy::class);
         Gate::policy(PolicyAssignment::class, PolicyAssignmentPolicy::class);
+        Gate::policy(Document::class, DocumentPolicy::class);
 
         RateLimiter::for('login', function (Request $request) {
             $key = strtolower($request->string('email')).'|'.$request->ip();

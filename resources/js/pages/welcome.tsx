@@ -34,13 +34,14 @@ import { useEffect, useState } from 'react';
 
 type WelcomeNavItem =
     | { label: string; key: string; hash: string }
-    | { label: string; key: string; route: 'pricing' | 'resources' | 'training.index' };
+    | { label: string; key: string; route: 'pricing' | 'resources' | 'documents.public' | 'training.index' };
 
 const welcomeNavItems: WelcomeNavItem[] = [
     { label: 'Product', key: 'product', hash: '#product' },
     { label: 'Solutions', key: 'solutions', hash: '#solutions' },
     { label: 'Pricing', key: 'pricing', route: 'pricing' },
     { label: 'Resources', key: 'resources', route: 'resources' },
+    { label: 'Documents', key: 'documents', route: 'documents.public' },
     { label: 'Training', key: 'training', route: 'training.index' },
 ];
 
@@ -55,6 +56,10 @@ function welcomeNavHref(item: WelcomeNavItem): string {
 
     if (item.route === 'resources') {
         return route('resources');
+    }
+
+    if (item.route === 'documents.public') {
+        return route('documents.public');
     }
 
     return route('training.index');
@@ -188,7 +193,7 @@ function WelcomeFooter() {
                                 </span>
                                 <span>
                                     <strong>Hotline</strong>
-                                    <a href="tel:+263782903276">+263 782 903 276</a>
+                                    <a href="tel:+263790367591">+263 790367591</a>
                                 </span>
                             </li>
                             <li>
@@ -206,7 +211,7 @@ function WelcomeFooter() {
                                 </span>
                                 <span>
                                     <strong>Address</strong>
-                                    <span>6th Floor Batanai Gardens, Cnr Jason Moyo Avenue / First Street, Harare</span>
+                                    <a href="https://maps.google.com/?q=Wealthsmith,+1+Manzil+Road,+Mt+Pleasant,+Harare,+Zimbabwe">Wealthsmith, 1 Manzil Road, Mt Pleasant, Harare, Zimbabwe</a>
                                 </span>
                             </li>
                         </ul>
@@ -219,6 +224,7 @@ function WelcomeFooter() {
                             <Link href={route('terms-and-conditions')}>Terms of Service</Link>
                             <Link href={route('pricing')}>Pricing</Link>
                             <Link href={route('resources')}>Resources</Link>
+                            <Link href={route('documents.public')}>Documents</Link>
                             <Link href={route('training.index')}>Training</Link>
                         </nav>
                     </div>
@@ -275,11 +281,6 @@ export default function Welcome() {
     return (
         <>
             <Head title="Privacy Cure Compliance — Compliance, measured with care">
-                <link rel="preconnect" href="https://fonts.bunny.net" />
-                <link
-                    href="https://fonts.bunny.net/css?family=fraunces:300,400,500,600,700|instrument-sans:400,500,600|jetbrains-mono:400,500"
-                    rel="stylesheet"
-                />
                 <style>{`
                     /* ────────────────────────────────────────────────────────────
                        Cure — editorial welcome (navy palette derived from logo)
@@ -301,8 +302,8 @@ export default function Welcome() {
 
                         background: var(--paper);
                         color: var(--ink);
-                        font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-                        font-feature-settings: 'ss01','cv11';
+                        font-family: var(--font-sans);
+                        font-feature-settings: normal;
                         position: relative;
                         overflow-x: hidden;
                     }
@@ -314,14 +315,14 @@ export default function Welcome() {
                     .cure-welcome h3,
                     .cure-welcome h4,
                     .cure-display {
-                        font-family: 'Fraunces', 'Cormorant Garamond', ui-serif, Georgia, serif;
+                        font-family: var(--font-sans);
                         letter-spacing: -0.01em;
                         color: var(--ink);
                     }
                     .cure-mono,
                     .cure-kicker,
                     .cure-eyebrow {
-                        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+                        font-family: var(--font-sans);
                     }
 
                     /* paper texture — very subtle navy grain */
@@ -391,7 +392,7 @@ export default function Welcome() {
                     }
                     .welcome-header-nav-link {
                         color: var(--stone);
-                        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+                        font-family: var(--font-sans);
                         font-size: 11px;
                         font-weight: 500;
                         letter-spacing: 0.14em;
@@ -445,7 +446,7 @@ export default function Welcome() {
                     .header-cta-link {
                         display: none;
                         color: var(--stone);
-                        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+                        font-family: var(--font-sans);
                         font-size: 11px;
                         font-weight: 500;
                         letter-spacing: 0.14em;
@@ -465,7 +466,7 @@ export default function Welcome() {
                         justify-content: center;
                         gap: 8px;
                         padding: 0 16px;
-                        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+                        font-family: var(--font-sans);
                         font-size: 11px;
                         font-weight: 500;
                         letter-spacing: 0.14em;
@@ -544,7 +545,7 @@ export default function Welcome() {
                     .welcome-footer-panel h3,
                     .welcome-footer-contact-list strong,
                     .welcome-footer-bottom span {
-                        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+                        font-family: var(--font-sans);
                         text-transform: uppercase;
                     }
                     .welcome-footer-kicker {
@@ -567,14 +568,14 @@ export default function Welcome() {
                         max-width: 760px;
                         margin: 0;
                         color: var(--footer-ink);
-                        font-family: 'Fraunces', Georgia, serif;
-                        font-size: clamp(2rem, 3.5vw, 3.75rem);
-                        font-weight: 300;
+                        font-family: var(--font-sans);
+                        font-size: clamp(1.6rem, 2.6vw, 2.6rem);
+                        font-weight: 600;
                         line-height: 1;
                     }
                     .welcome-footer-title em {
                         color: var(--footer-accent);
-                        font-style: italic;
+                        font-style: normal;
                     }
                     .welcome-footer-lede p,
                     .welcome-footer-brand p {
@@ -619,7 +620,7 @@ export default function Welcome() {
                         margin: 0 0 18px;
                         color: var(--footer-accent);
                         font-size: 10px;
-                        font-weight: 700;
+                        font-weight: 600;
                         letter-spacing: 0.18em;
                     }
                     .welcome-footer-contact-list {
@@ -821,7 +822,7 @@ export default function Welcome() {
                         background: var(--pine) !important;
                         color: var(--paper) !important;
                         border-radius: 999px !important;
-                        font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+                        font-family: var(--font-sans);
                         letter-spacing: 0.14em;
                         font-size: 11px !important;
                         text-transform: uppercase;
@@ -891,8 +892,8 @@ export default function Welcome() {
                     .cure-eyebrow .dash { width: 28px; height: 1px; background: var(--ink); display:inline-block; }
 
                     .cure-italic {
-                        font-style: italic;
-                        font-family: 'Fraunces', Georgia, serif;
+                        font-style: normal;
+                        font-family: var(--font-sans);
                         color: var(--sand);
                         font-weight: 400;
                     }
@@ -905,7 +906,7 @@ export default function Welcome() {
                         border: 1px solid var(--ink);
                         border-radius: 999px;
                         color: var(--ink);
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 11px;
                         letter-spacing: 0.12em;
                         text-transform: uppercase;
@@ -919,7 +920,7 @@ export default function Welcome() {
                         display: inline-flex;
                         align-items: center;
                         gap: 8px;
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 11px;
                         letter-spacing: 0.16em;
                         text-transform: uppercase;
@@ -1010,13 +1011,13 @@ export default function Welcome() {
                     }
 
                     .cure-hero-h1 {
-                        font-size: clamp(54px, 9vw, 132px);
+                        font-size: clamp(38px, 6vw, 84px);
                         line-height: 0.92;
-                        font-weight: 300;
+                        font-weight: 600;
                         letter-spacing: -0.025em;
                     }
-                    .cure-hero-h1 em { font-style: italic; color: var(--sand); font-weight: 400; }
-                    .cure-hero-h1 strong { font-weight: 500; }
+                    .cure-hero-h1 em { font-style: normal; color: var(--sand); font-weight: 600; }
+                    .cure-hero-h1 strong { font-weight: 600; }
 
                     .cure-hero-sub {
                         font-size: 18px;
@@ -1027,11 +1028,11 @@ export default function Welcome() {
                     }
 
                     .cure-hero-quote {
-                        font-family: 'Fraunces', Georgia, serif;
-                        font-style: italic;
-                        font-weight: 300;
-                        font-size: 22px;
-                        line-height: 1.45;
+                        font-family: var(--font-sans);
+                        font-style: normal;
+                        font-weight: 400;
+                        font-size: 18px;
+                        line-height: 1.5;
                         color: var(--ink);
                         border-left: 1px solid var(--ink);
                         padding: 8px 0 8px 22px;
@@ -1041,7 +1042,7 @@ export default function Welcome() {
                         margin-top: 14px;
                         font-style: normal;
                         font-size: 11px;
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         letter-spacing: 0.18em;
                         text-transform: uppercase;
                         color: var(--stone);
@@ -1059,17 +1060,17 @@ export default function Welcome() {
                         .cure-hero-metrics { grid-template-columns: repeat(2,1fr); }
                     }
                     .cure-metric .num {
-                        font-family: 'Fraunces', Georgia, serif;
-                        font-weight: 400;
-                        font-size: 44px;
+                        font-family: var(--font-sans);
+                        font-weight: 600;
+                        font-size: 34px;
                         line-height: 1;
                         color: var(--ink);
                         letter-spacing: -0.02em;
                     }
-                    .cure-metric .num em { font-style: italic; color: var(--sand); font-weight: 400; }
+                    .cure-metric .num em { font-style: normal; color: var(--sand); font-weight: 600; }
                     .cure-metric .label {
                         margin-top: 12px;
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 11px;
                         letter-spacing: 0.16em;
                         text-transform: uppercase;
@@ -1082,7 +1083,7 @@ export default function Welcome() {
                         position: absolute;
                         left: 18px;
                         top: 72px;
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.24em;
                         text-transform: uppercase;
@@ -1110,9 +1111,9 @@ export default function Welcome() {
                         position: absolute;
                         top: -0.12em;
                         right: -0.04em;
-                        font-family: 'Fraunces', Georgia, serif;
-                        font-size: clamp(9rem, 18vw, 16rem);
-                        font-weight: 300;
+                        font-family: var(--font-sans);
+                        font-size: clamp(6rem, 12vw, 11rem);
+                        font-weight: 400;
                         line-height: 1;
                         letter-spacing: -0.04em;
                         color: rgba(14,42,94,0.04);
@@ -1195,12 +1196,12 @@ export default function Welcome() {
                         box-shadow: 0 0 0 4px rgba(168,193,237,0.15);
                     }
                     .cure-section-title {
-                        font-size: clamp(36px, 5vw, 68px);
+                        font-size: clamp(27px, 3.6vw, 46px);
                         line-height: 0.98;
-                        font-weight: 300;
+                        font-weight: 600;
                         letter-spacing: -0.02em;
                     }
-                    .cure-section-title em { font-style: italic; color: var(--sand); font-weight: 400; }
+                    .cure-section-title em { font-style: normal; color: var(--sand); font-weight: 600; }
 
                     .cure-manifesto-cards {
                         display: flex;
@@ -1265,9 +1266,9 @@ export default function Welcome() {
                         z-index: 1;
                     }
                     .cure-commit-card-num {
-                        font-family: 'Fraunces', Georgia, serif;
-                        font-style: italic;
-                        font-size: 22px;
+                        font-family: var(--font-sans);
+                        font-style: normal;
+                        font-size: 18px;
                         line-height: 1;
                         color: var(--sand);
                     }
@@ -1283,8 +1284,8 @@ export default function Welcome() {
                         margin-bottom: 10px;
                     }
                     .cure-commit-card-head h3 {
-                        font-size: clamp(1.35rem, 2vw, 1.65rem);
-                        font-weight: 400;
+                        font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+                        font-weight: 600;
                         line-height: 1.15;
                         margin: 0;
                         letter-spacing: -0.01em;
@@ -1297,7 +1298,7 @@ export default function Welcome() {
                         border-radius: 999px;
                         border: 1px solid rgba(31,70,148,0.14);
                         background: rgba(31,70,148,0.06);
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         font-weight: 500;
                         letter-spacing: 0.14em;
@@ -1319,7 +1320,7 @@ export default function Welcome() {
                         margin-top: 16px;
                         padding-top: 14px;
                         border-top: 1px solid rgba(14,42,94,0.08);
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.16em;
                         text-transform: uppercase;
@@ -1353,9 +1354,9 @@ export default function Welcome() {
                         position: absolute;
                         top: -0.08em;
                         left: -0.02em;
-                        font-family: 'Fraunces', Georgia, serif;
-                        font-size: clamp(9rem, 18vw, 16rem);
-                        font-weight: 300;
+                        font-family: var(--font-sans);
+                        font-size: clamp(6rem, 12vw, 11rem);
+                        font-weight: 400;
                         line-height: 1;
                         letter-spacing: -0.04em;
                         color: rgba(14,42,94,0.035);
@@ -1394,7 +1395,7 @@ export default function Welcome() {
                         border-radius: 999px;
                         border: 1px solid rgba(14,42,94,0.1);
                         background: rgba(31,70,148,0.05);
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.14em;
                         text-transform: uppercase;
@@ -1446,8 +1447,8 @@ export default function Welcome() {
                         display: flex;
                         align-items: center;
                         justify-content: center;
-                        font-family: 'Fraunces', Georgia, serif;
-                        font-style: italic;
+                        font-family: var(--font-sans);
+                        font-style: normal;
                         font-size: 14px;
                         color: var(--sand);
                         position: relative;
@@ -1459,7 +1460,7 @@ export default function Welcome() {
                         box-shadow: 0 0 0 6px var(--paper);
                     }
                     .cure-method-node-label {
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 9px;
                         letter-spacing: 0.16em;
                         text-transform: uppercase;
@@ -1532,7 +1533,7 @@ export default function Welcome() {
                         border-radius: 999px;
                         border: 1px solid rgba(31,70,148,0.12);
                         background: rgba(31,70,148,0.05);
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.14em;
                         text-transform: uppercase;
@@ -1543,9 +1544,9 @@ export default function Welcome() {
                         background: rgba(168,193,237,0.07);
                     }
                     .cure-method-step-index {
-                        font-family: 'Fraunces', Georgia, serif;
-                        font-style: italic;
-                        font-size: 2rem;
+                        font-family: var(--font-sans);
+                        font-style: normal;
+                        font-size: 1.5rem;
                         line-height: 1;
                         color: rgba(31,70,148,0.14);
                     }
@@ -1553,8 +1554,8 @@ export default function Welcome() {
                         color: rgba(168,193,237,0.18);
                     }
                     .cure-method-step h3 {
-                        font-size: clamp(1.35rem, 2vw, 1.55rem);
-                        font-weight: 400;
+                        font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+                        font-weight: 600;
                         line-height: 1.1;
                         margin: 0;
                         letter-spacing: -0.01em;
@@ -1574,7 +1575,7 @@ export default function Welcome() {
                         align-items: center;
                         justify-content: space-between;
                         gap: 12px;
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.14em;
                         text-transform: uppercase;
@@ -1600,8 +1601,8 @@ export default function Welcome() {
                             margin-bottom: 4px;
                         }
                         .cure-method-step-index-mobile {
-                            font-family: 'Fraunces', Georgia, serif;
-                            font-style: italic;
+                            font-family: var(--font-sans);
+                            font-style: normal;
                             font-size: 1.25rem;
                             color: var(--sand);
                         }
@@ -1638,9 +1639,9 @@ export default function Welcome() {
                         position: absolute;
                         top: -0.08em;
                         right: -0.02em;
-                        font-family: 'Fraunces', Georgia, serif;
-                        font-size: clamp(9rem, 18vw, 16rem);
-                        font-weight: 300;
+                        font-family: var(--font-sans);
+                        font-size: clamp(6rem, 12vw, 11rem);
+                        font-weight: 400;
                         line-height: 1;
                         letter-spacing: -0.04em;
                         color: rgba(255,255,255,0.04);
@@ -1683,7 +1684,7 @@ export default function Welcome() {
                         border-radius: 999px;
                         border: 1px solid rgba(0,218,243,0.18);
                         background: rgba(0,218,243,0.06);
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.14em;
                         text-transform: uppercase;
@@ -1745,7 +1746,7 @@ export default function Welcome() {
                         gap: 12px;
                     }
                     .cure-lens-card-mark {
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.18em;
                         text-transform: uppercase;
@@ -1764,8 +1765,8 @@ export default function Welcome() {
                         flex-shrink: 0;
                     }
                     .cure-lens-card h3 {
-                        font-size: clamp(1.25rem, 2vw, 1.45rem);
-                        font-weight: 400;
+                        font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+                        font-weight: 600;
                         line-height: 1.12;
                         margin: 0;
                         letter-spacing: -0.01em;
@@ -1781,7 +1782,7 @@ export default function Welcome() {
                         margin-top: auto;
                         padding-top: 14px;
                         border-top: 1px solid rgba(168,193,237,0.12);
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.14em;
                         text-transform: uppercase;
@@ -1805,7 +1806,7 @@ export default function Welcome() {
                         display: inline-flex;
                         align-items: center;
                         gap: 10px;
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.16em;
                         text-transform: uppercase;
@@ -1823,7 +1824,7 @@ export default function Welcome() {
                         display: flex;
                         flex-wrap: wrap;
                         gap: 8px 14px;
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.14em;
                         text-transform: uppercase;
@@ -1868,21 +1869,21 @@ export default function Welcome() {
                         padding: 14px;
                     }
                     .cure-ledger-stat .label {
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 9.5px;
                         letter-spacing: 0.18em;
                         text-transform: uppercase;
                         color: var(--stone);
                     }
                     .cure-ledger-stat .value {
-                        font-family: 'Fraunces', Georgia, serif;
-                        font-size: 28px;
-                        font-weight: 400;
+                        font-family: var(--font-sans);
+                        font-size: 23px;
+                        font-weight: 600;
                         line-height: 1;
                         margin-top: 6px;
                         color: var(--ink);
                     }
-                    .cure-ledger-stat .value em { font-style: italic; color: var(--sand); font-weight: 400; }
+                    .cure-ledger-stat .value em { font-style: normal; color: var(--sand); font-weight: 600; }
 
                     .cure-rows {
                         margin-top: 22px;
@@ -1900,15 +1901,15 @@ export default function Welcome() {
                         border-bottom: 1px dashed rgba(37,38,39,0.10);
                     }
                     .cure-row:last-child { border-bottom: none; }
-                    .cure-row .ent { font-family: 'Fraunces', Georgia, serif; font-size: 16px; }
+                    .cure-row .ent { font-family: var(--font-sans); font-size: 16px; }
                     .cure-row .st {
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 11px;
                         letter-spacing: 0.12em;
                         text-transform: uppercase;
                         color: var(--stone);
                     }
-                    .cure-row .sc { text-align: right; font-family: 'Fraunces', Georgia, serif; font-weight: 500; }
+                    .cure-row .sc { text-align: right; font-family: var(--font-sans); font-weight: 500; }
 
                     .cure-report-list .item {
                         padding: 22px 0;
@@ -1920,14 +1921,14 @@ export default function Welcome() {
                     }
                     .cure-report-list .item:first-child { border-top: 1px solid rgba(37,38,39,0.14); }
                     .cure-report-list .item .num {
-                        font-family: 'Fraunces', Georgia, serif;
-                        font-style: italic;
-                        font-size: 26px;
+                        font-family: var(--font-sans);
+                        font-style: normal;
+                        font-size: 21px;
                         color: var(--sand);
                     }
                     .cure-report-list .item h4 {
-                        font-size: 22px;
-                        font-weight: 400;
+                        font-size: 18px;
+                        font-weight: 600;
                         line-height: 1.15;
                         margin-bottom: 4px;
                     }
@@ -1953,13 +1954,13 @@ export default function Welcome() {
                     .cure-continuum-inner {
                         display: flex;
                         gap: 56px;
-                        font-family: 'Fraunces', Georgia, serif;
-                        font-style: italic;
-                        font-size: 32px;
+                        font-family: var(--font-sans);
+                        font-style: normal;
+                        font-size: 25px;
                         color: var(--ink);
                         animation: cureTicker 50s linear infinite;
                         white-space: nowrap;
-                        font-weight: 300;
+                        font-weight: 400;
                     }
                     .cure-continuum-inner span { color: var(--sand); margin-left: 56px; }
                     @keyframes cureTicker { from { transform: translateX(0);} to { transform: translateX(-50%);} }
@@ -1969,13 +1970,13 @@ export default function Welcome() {
                         text-align: left;
                     }
                     .cure-invite-h {
-                        font-size: clamp(48px, 8vw, 120px);
+                        font-size: clamp(32px, 5vw, 72px);
                         line-height: 0.95;
-                        font-weight: 300;
+                        font-weight: 600;
                         letter-spacing: -0.025em;
                         max-width: 980px;
                     }
-                    .cure-invite-h em { font-style: italic; color: var(--sand); font-weight: 400; }
+                    .cure-invite-h em { font-style: normal; color: var(--sand); font-weight: 600; }
                     .cure-invite-grid {
                         margin-top: 56px;
                         display: grid;
@@ -2001,7 +2002,7 @@ export default function Welcome() {
                         gap: 6px 14px;
                     }
                     .cure-trust span {
-                        font-family: 'JetBrains Mono', monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         text-transform: uppercase;
                         letter-spacing: 0.16em;
@@ -2570,7 +2571,7 @@ export default function Welcome() {
                                         </span>
                                         <span
                                             style={{
-                                                fontFamily: 'JetBrains Mono, monospace',
+                                                fontFamily: 'var(--font-sans)',
                                                 fontSize: 11,
                                                 letterSpacing: '0.18em',
                                                 textTransform: 'uppercase',
@@ -2618,8 +2619,8 @@ export default function Welcome() {
                                                     {sc}
                                                     <em
                                                         style={{
-                                                            fontFamily: 'Fraunces',
-                                                            fontStyle: 'italic',
+                                                            fontFamily: 'var(--font-sans)',
+                                                            fontStyle: 'normal',
                                                             color: 'var(--sand)',
                                                         }}
                                                     >

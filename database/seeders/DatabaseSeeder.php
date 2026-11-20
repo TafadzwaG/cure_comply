@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             FrameworkLibrarySeeder::class,
             PrivacyCureAssessmentFrameworkSeeder::class,
             TrainingLibrarySeeder::class,
+            DocumentLibrarySeeder::class,
             DemoDataSeeder::class,
         ]);
     }

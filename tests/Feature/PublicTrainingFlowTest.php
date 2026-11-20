@@ -50,6 +50,29 @@ class PublicTrainingFlowTest extends TestCase
         $response->assertDontSee('Archived Awareness');
     }
 
+    public function test_public_training_index_can_search_published_courses(): void
+    {
+        $matching = Course::factory()->create([
+            'title' => 'Remote Work Security',
+            'description' => 'Device care and lost asset response',
+            'status' => 'published',
+        ]);
+        $other = Course::factory()->create([
+            'title' => 'POPIA Awareness',
+            'description' => 'Privacy fundamentals for teams',
+            'status' => 'published',
+        ]);
+
+        $this->addLesson($matching, 'Remote lesson');
+        $this->addLesson($other, 'Privacy lesson');
+
+        $response = $this->get(route('training.index', ['search' => 'remote']));
+
+        $response->assertOk();
+        $response->assertSee('Remote Work Security');
+        $response->assertDontSee('POPIA Awareness');
+    }
+
     public function test_landing_page_header_links_to_public_training(): void
     {
         $welcomeSource = file_get_contents(resource_path('js/pages/welcome.tsx'));
@@ -59,20 +82,20 @@ class PublicTrainingFlowTest extends TestCase
         $this->assertStringContainsString('Training', $welcomeSource);
     }
 
-    public function test_public_training_show_displays_published_lessons_and_active_tenants_only(): void
+    public function test_public_training_show_displays_course_lessons_and_active_tenants_only(): void
     {
         $activeTenant = Tenant::factory()->create(['name' => 'Active Company', 'status' => 'active']);
         $inactiveTenant = Tenant::factory()->create(['name' => 'Inactive Company', 'status' => 'inactive']);
         $course = Course::factory()->create(['title' => 'Shareable Training', 'status' => 'published']);
         $this->addLesson($course, 'Visible lesson');
-        $this->addLesson($course, 'Hidden draft lesson', 'draft');
+        $this->addLesson($course, 'Draft lesson in published course', 'draft');
 
         $response = $this->get(route('training.show', $course->slug));
 
         $response->assertOk();
         $response->assertSee('Shareable Training');
         $response->assertSee('Visible lesson');
-        $response->assertDontSee('Hidden draft lesson');
+        $response->assertSee('Draft lesson in published course');
         $response->assertSee($activeTenant->name);
         $response->assertDontSee($inactiveTenant->name);
     }

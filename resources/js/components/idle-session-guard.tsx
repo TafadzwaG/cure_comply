@@ -156,59 +156,59 @@ export default function IdleSessionGuard() {
     return (
         <Dialog open={warningOpen}>
             <DialogContent
-                className="max-w-md overflow-hidden rounded-[28px] border-[#14417A]/15 p-0 shadow-2xl [&>button]:hidden"
+                className="max-w-md overflow-hidden rounded-2xl border-0 p-0 shadow-2xl [&>button]:hidden"
                 onEscapeKeyDown={(event) => event.preventDefault()}
                 onInteractOutside={(event) => event.preventDefault()}
             >
-                <div className="bg-gradient-to-br from-[#001A3A] via-[#002753] to-[#0A3E78] p-6 text-white">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/90">
+                <div className="bg-background p-7 text-foreground sm:p-8">
+                    <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                         <Clock3 className="size-3.5" />
                         Session timeout
                     </div>
 
                     <DialogHeader className="mt-4 text-left">
                         <div className="flex items-start gap-3">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10">
-                                <ShieldAlert className="size-5 text-white" />
+                            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                                <ShieldAlert className="size-5 text-primary" />
                             </div>
                             <div className="space-y-2">
-                                <DialogTitle className="text-xl font-semibold tracking-tight text-white">
+                                <DialogTitle className="text-xl font-semibold tracking-tight text-foreground">
                                     You&apos;ll be logged out soon
                                 </DialogTitle>
-                                <DialogDescription className="text-sm leading-6 text-white/75">
-                                    No activity has been detected. Stay signed in to keep working, or the system will end this session automatically.
+                                <DialogDescription className="text-sm leading-6 text-muted-foreground">
+                                    Your session has been idle. Stay signed in to continue working.
                                 </DialogDescription>
                             </div>
                         </div>
                     </DialogHeader>
 
-                    <div className="mt-6 rounded-[24px] border border-white/10 bg-white/10 p-5">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70">
+                    <div className="mt-7 rounded-xl bg-muted/60 p-5">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                             Automatic logout in
                         </p>
-                        <p className="mt-2 text-4xl font-semibold tracking-tight text-white">
+                        <p role="timer" aria-label="Time remaining before automatic logout" className="mt-2 text-5xl font-semibold tracking-tight tabular-nums text-foreground">
                             {formatCountdown(countdownSeconds)}
                         </p>
-                        <p className="mt-2 text-sm leading-6 text-white/70">
-                            The inactivity policy is set to 3 minutes total, with this final 60-second warning before logout.
+                        <p className="mt-3 text-xs leading-5 text-muted-foreground">
+                            For your account&apos;s security, inactive sessions end after 3 minutes.
                         </p>
                     </div>
 
-                    <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                    <div className="mt-7 flex flex-col gap-2 sm:flex-row">
                         <Button
                             type="button"
-                            className="flex-1 rounded-xl bg-white text-[#002753] hover:bg-white/90"
+                            className="flex-1"
                             onClick={resetIdleTimers}
                         >
                             Stay signed in
                         </Button>
                         <Button
                             type="button"
-                            variant="outline"
-                            className="flex-1 rounded-xl border-white/20 bg-white/10 text-white hover:bg-white/15 hover:text-white"
+                            variant="ghost"
+                            className="flex-1"
                             onClick={logoutNow}
                         >
-                            <LogOut className="mr-2 size-4" />
+                            <LogOut data-icon="inline-start" />
                             Log out now
                         </Button>
                     </div>

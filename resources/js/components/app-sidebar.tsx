@@ -15,6 +15,7 @@ import {
     FileSearch,
     FileText,
     GraduationCap,
+    Library,
     LayoutGrid,
     ShieldCheck,
     SquareKanban,
@@ -60,6 +61,7 @@ export function AppSidebar() {
               { title: 'Frameworks Evidence', url: '/evidence', icon: FileSearch, visible: can('review evidence') || can('upload evidence') },
               { title: 'Policies', url: '/policies', icon: FileCheck2, visible: can('view policies') || can('manage policies') || can('assign policies') },
               { title: 'Files', url: '/files', icon: FileText, visible: can('view file library') || can('manage file library') },
+              { title: 'Documents', url: '/admin/documents', icon: Library, visible: can('manage documents') },
           ])
         : hasRole('company_admin')
           ? makeNav([
@@ -116,6 +118,10 @@ export function AppSidebar() {
                   { title: 'Files', url: '/files', icon: FileText, visible: can('view file library') || can('manage file library') },
                   { title: 'Certificates', url: '/certificates', icon: Award, visible: can('take tests') },
               ]);
+
+    if (can('manage dp1 applications') || can('review dp1 applications') || hasRole('super_admin')) {
+        mainNavItems.push({ title: 'DP1 Applications', url: '/dp1', icon: FileCheck2 });
+    }
 
     const accountFooterItems: NavItem[] = makeNav([
         { title: 'Help / Support', url: '/help', icon: CircleHelp },

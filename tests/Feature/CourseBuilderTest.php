@@ -150,4 +150,30 @@ class CourseBuilderTest extends TestCase
         $response->assertSeeInOrder(['Module A', 'Module B']);
         $response->assertSeeInOrder(['Lesson 1', 'Lesson 2']);
     }
+
+    public function test_publishing_a_course_publishes_all_module_lessons(): void
+    {
+        $user = $this->actingAsCourseManager();
+        $course = Course::factory()->create(['status' => 'draft']);
+        $module = CourseModule::query()->create([
+            'course_id' => $course->id,
+            'title' => 'Main module',
+            'sort_order' => 1,
+        ]);
+
+        $lesson = Lesson::query()->create([
+            'course_module_id' => $module->id,
+            'title' => 'Draft lesson',
+            'content_type' => 'text',
+            'content_body' => 'Lesson body',
+            'sort_order' => 1,
+            'status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($user)->post(route('courses.publish', $course));
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('courses', ['id' => $course->id, 'status' => 'published']);
+        $this->assertDatabaseHas('lessons', ['id' => $lesson->id, 'status' => 'published']);
+    }
 }

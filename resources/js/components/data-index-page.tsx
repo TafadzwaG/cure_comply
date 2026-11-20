@@ -10,6 +10,7 @@ import { Link } from '@inertiajs/react';
 interface Props {
     title: string;
     description: string;
+    headerTone?: 'default' | 'soft';
     stats: IndexStat[];
     actions?: IndexAction[];
     filters: TableFilters;
@@ -26,6 +27,7 @@ interface Props {
 export function DataIndexPage({
     title,
     description,
+    headerTone = 'default',
     stats,
     actions = [],
     filters,
@@ -40,8 +42,7 @@ export function DataIndexPage({
 }: Props) {
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-                <PageHeader title={title} description={description} />
+            <PageHeader title={title} description={description} tone={headerTone}>
                 <div className="flex flex-wrap items-center gap-2">
                     {actions.map((action) =>
                         action.href ? (
@@ -67,7 +68,7 @@ export function DataIndexPage({
                     )}
                     
                 </div>
-            </div>
+            </PageHeader>
 
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 {stats.map((stat) => (

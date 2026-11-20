@@ -30,7 +30,7 @@ class UserManagementController extends Controller
     ) {
     }
 
-    public function index(UserIndexRequest $request): Response|StreamedResponse
+    public function index(UserIndexRequest $request): Response|RedirectResponse|StreamedResponse
     {
         $this->authorize('viewAny', User::class);
 

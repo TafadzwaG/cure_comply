@@ -94,13 +94,7 @@ export default function CompleteProfile({
     return (
         <>
             <Head title="Complete Profile">
-                <link
-                    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
-                    rel="stylesheet"
-                />
                 <style>{`
-                    body { font-family: 'Inter', sans-serif; }
-                    h1, h2, h3, h4, h5 { font-family: 'Plus Jakarta Sans', sans-serif; }
                     .complete-profile-root { background: #f7f9fb; color: #191c1e; }
                     .dark .complete-profile-root { background: #020817; color: #f8fafc; }
                     .dark .complete-profile-root .complete-profile-shell {
@@ -149,23 +143,23 @@ export default function CompleteProfile({
                         <div className="complete-profile-topbar flex flex-col items-center justify-between gap-6 border-b border-[#c3c6d1]/15 bg-[#f2f4f6]/70 px-8 py-6 md:flex-row">
                             <Link href={route('home')} className="flex items-center gap-3">
                                 <img src={privacyCureLogo} alt="Privacy Cure" className="h-9 w-auto" />
-                                <span className="complete-profile-brand text-lg font-extrabold tracking-tight text-[#002753]">Privacy Cure</span>
+                                <span className="complete-profile-brand text-lg font-semibold tracking-tight text-[#002753]">Privacy Cure</span>
                             </Link>
 
                             <div className="flex w-full items-center gap-2 overflow-x-auto pb-2 md:w-auto md:pb-0">
                                 <div className="flex shrink-0 items-center gap-2 rounded-full bg-[#002753]/10 px-3 py-1">
                                     <span className="h-2 w-2 rounded-full bg-[#002753]" />
-                                    <span className="complete-profile-step text-[10px] font-bold uppercase tracking-widest text-[#002753]">1. Identity</span>
+                                    <span className="complete-profile-step text-[10px] font-semibold uppercase tracking-widest text-[#002753]">1. Identity</span>
                                 </div>
                                 <div className="h-px w-4 bg-[#c3c6d1]/40" />
                                 <div className="flex shrink-0 items-center gap-2 rounded-full bg-[#002753]/10 px-3 py-1">
                                     <span className="h-2 w-2 rounded-full bg-[#002753]" />
-                                    <span className="complete-profile-step text-[10px] font-bold uppercase tracking-widest text-[#002753]">2. Profile</span>
+                                    <span className="complete-profile-step text-[10px] font-semibold uppercase tracking-widest text-[#002753]">2. Profile</span>
                                 </div>
                                 <div className="h-px w-4 bg-[#c3c6d1]/40" />
                                 <div className="flex shrink-0 items-center gap-2 px-3 py-1">
                                     <span className="h-2 w-2 rounded-full bg-[#c3c6d1]" />
-                                    <span className="complete-profile-muted text-[10px] font-bold uppercase tracking-widest text-[#434750]">3. Workspace</span>
+                                    <span className="complete-profile-muted text-[10px] font-semibold uppercase tracking-widest text-[#434750]">3. Workspace</span>
                                 </div>
                             </div>
                         </div>
@@ -173,10 +167,10 @@ export default function CompleteProfile({
                         <div className="grid grid-cols-1 lg:grid-cols-12">
                             <div className="border-r border-[#c3c6d1]/15 p-8 md:p-12 lg:col-span-8">
                                 <header className="mb-12">
-                                    <span className="mb-4 inline-flex items-center rounded-full bg-[#00444d] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#00b9ce]">
+                                    <span className="mb-4 inline-flex items-center rounded-full bg-[#00444d] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#00b9ce]">
                                         Profile completion
                                     </span>
-                                    <h1 className="mb-4 text-3xl leading-tight font-bold text-[#002753] md:text-5xl">
+                                    <h1 className="mb-4 text-3xl leading-tight font-semibold text-[#002753] md:text-5xl">
                                         Complete Your Workspace <br />
                                         <span className="text-[#194781]">Identity Layer</span>
                                     </h1>
@@ -188,7 +182,7 @@ export default function CompleteProfile({
 
                                 <form onSubmit={submit} noValidate className="space-y-12">
                                     <section className="space-y-8">
-                                        <h3 className="flex items-center gap-3 text-xl font-bold text-[#002753]">
+                                        <h3 className="flex items-center gap-3 text-xl font-semibold text-[#002753]">
                                             <span className="h-6 w-1.5 rounded-full bg-[#00daf3]" />
                                             Identity Profile
                                         </h3>
@@ -296,7 +290,7 @@ export default function CompleteProfile({
                                         <Button
                                             type="submit"
                                             disabled={form.processing}
-                                            className="rounded-full bg-[#002753] px-8 py-6 text-base font-bold text-white shadow-lg shadow-[#002753]/20 hover:bg-[#00444d] hover:text-[#00b9ce]"
+                                            className="rounded-full bg-[#002753] px-8 py-6 text-base font-semibold text-white shadow-lg shadow-[#002753]/20 hover:bg-[#00444d] hover:text-[#00b9ce]"
                                         >
                                             <BadgeCheck className="size-4" />
                                             Complete profile and continue
@@ -315,7 +309,7 @@ export default function CompleteProfile({
                                         />
                                         <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#002753]/90 via-[#002753]/40 to-transparent p-6">
                                             <ShieldCheck className="mb-3 size-8 text-[#00daf3]" />
-                                            <h4 className="mb-2 text-lg font-bold text-white">Profile before access</h4>
+                                            <h4 className="mb-2 text-lg font-semibold text-white">Profile before access</h4>
                                             <p className="text-xs leading-relaxed text-[#83a9ea]">
                                                 This final identity pass ensures dashboards, reporting, and workflow assignment stay accurate from your first login.
                                             </p>
@@ -324,7 +318,7 @@ export default function CompleteProfile({
                                 </div>
 
                                 <div className="complete-profile-card space-y-6 rounded-2xl border border-[#c3c6d1]/15 bg-white p-6">
-                                    <h5 className="border-b border-[#c3c6d1]/30 pb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#002753]">
+                                    <h5 className="border-b border-[#c3c6d1]/30 pb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#002753]">
                                         Activation milestones
                                     </h5>
                                     <ul className="space-y-5">
@@ -361,11 +355,11 @@ export default function CompleteProfile({
                                 <div className="flex flex-col gap-4 pt-4">
                                     <div className="complete-profile-support-link flex cursor-pointer items-center gap-3 text-[#434750] transition-colors hover:text-[#002753]">
                                         <ContactRound className="size-4" />
-                                        <span className="text-[10px] font-bold uppercase tracking-widest">Support</span>
+                                        <span className="text-[10px] font-semibold uppercase tracking-widest">Support</span>
                                     </div>
                                     <div className="complete-profile-support-link flex cursor-pointer items-center gap-3 text-[#434750] transition-colors hover:text-[#002753]">
                                         <ShieldCheck className="size-4" />
-                                        <span className="text-[10px] font-bold uppercase tracking-widest">Access policy</span>
+                                        <span className="text-[10px] font-semibold uppercase tracking-widest">Access policy</span>
                                     </div>
                                 </div>
                             </div>
@@ -394,7 +388,7 @@ function Milestone({
         <li className={`flex items-start gap-3 ${dim ? 'opacity-40' : ''}`}>
             <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${iconClass}`}>{icon}</div>
             <div>
-                <p className="text-xs font-bold text-[#002753]">{title}</p>
+                <p className="text-xs font-semibold text-[#002753]">{title}</p>
                 <p className="mt-1 text-[10px] leading-relaxed text-[#434750]">{description}</p>
             </div>
         </li>

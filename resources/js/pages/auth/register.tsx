@@ -180,11 +180,6 @@ export default function Register() {
     return (
         <>
             <Head title="Create Your Company Workspace | Privacy Cure">
-                <link rel="preconnect" href="https://fonts.bunny.net" />
-                <link
-                    href="https://fonts.bunny.net/css?family=fraunces:300,400,500,600,700|instrument-sans:400,500,600|jetbrains-mono:400,500"
-                    rel="stylesheet"
-                />
                 <style>{`
                     .register-page {
                         --reg-paper: #f5f7fb;
@@ -200,7 +195,7 @@ export default function Register() {
                         min-height: 100vh;
                         background: var(--reg-paper);
                         color: var(--reg-ink);
-                        font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+                        font-family: var(--font-sans);
                         scrollbar-width: thin;
                         scrollbar-color: var(--reg-scroll-thumb) var(--reg-scroll-track);
                     }
@@ -279,7 +274,7 @@ export default function Register() {
                     .register-page h1,
                     .register-page h2,
                     .register-page h3 {
-                        font-family: 'Fraunces', Georgia, serif;
+                        font-family: var(--font-sans);
                         letter-spacing: -0.01em;
                     }
                     .register-topbar {
@@ -323,7 +318,7 @@ export default function Register() {
                         border-radius: 999px;
                         border: 1px solid transparent;
                         white-space: nowrap;
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.14em;
                         text-transform: uppercase;
@@ -339,9 +334,9 @@ export default function Register() {
                         opacity: 0.75;
                     }
                     .register-step-num {
-                        font-family: 'Fraunces', Georgia, serif;
+                        font-family: var(--font-sans);
                         font-size: 11px;
-                        font-style: italic;
+                        font-style: normal;
                         opacity: 0.85;
                     }
                     .register-step-sep {
@@ -370,7 +365,7 @@ export default function Register() {
                         display: inline-flex;
                         align-items: center;
                         gap: 10px;
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.22em;
                         text-transform: uppercase;
@@ -384,12 +379,12 @@ export default function Register() {
                     .register-title {
                         margin-top: 16px;
                         font-size: clamp(2rem, 4vw, 3rem);
-                        font-weight: 400;
+                        font-weight: 600;
                         line-height: 1.08;
                         color: var(--reg-ink);
                     }
                     .register-title em {
-                        font-style: italic;
+                        font-style: normal;
                         color: var(--reg-accent);
                     }
                     .dark .register-title em { color: var(--reg-cyan); }
@@ -411,7 +406,7 @@ export default function Register() {
                         align-items: center;
                         gap: 12px;
                         font-size: 1.25rem;
-                        font-weight: 400;
+                        font-weight: 600;
                         color: var(--reg-ink);
                     }
                     .register-section-mark {
@@ -437,7 +432,7 @@ export default function Register() {
                         display: inline-flex;
                         align-items: center;
                         gap: 8px;
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.14em;
                         text-transform: uppercase;
@@ -456,7 +451,7 @@ export default function Register() {
                         border: none;
                         background: var(--reg-accent);
                         color: #fff;
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 11px;
                         letter-spacing: 0.12em;
                         text-transform: uppercase;
@@ -522,21 +517,21 @@ export default function Register() {
                         display: inline-flex;
                         align-items: center;
                         gap: 8px;
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.2em;
                         text-transform: uppercase;
                         color: rgba(168, 193, 237, 0.85);
                     }
                     .register-aside-headline {
-                        font-family: 'Fraunces', Georgia, serif;
+                        font-family: var(--font-sans);
                         font-size: 1.5rem;
-                        font-weight: 400;
+                        font-weight: 600;
                         line-height: 1.2;
                         color: #f5f7fb;
                     }
                     .register-aside-headline em {
-                        font-style: italic;
+                        font-style: normal;
                         color: var(--reg-cyan);
                     }
                     .register-aside-copy {
@@ -556,7 +551,7 @@ export default function Register() {
                         padding-bottom: 12px;
                         margin-bottom: 16px;
                         border-bottom: 1px solid rgba(168, 193, 237, 0.14);
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.18em;
                         text-transform: uppercase;
@@ -589,7 +584,7 @@ export default function Register() {
                         border: 1px solid rgba(168, 193, 237, 0.35);
                     }
                     .register-milestone-label {
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.12em;
                         text-transform: uppercase;
@@ -616,7 +611,7 @@ export default function Register() {
                     }
                     .register-footer-copy,
                     .register-footer-link {
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.16em;
                         text-transform: uppercase;

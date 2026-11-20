@@ -24,7 +24,7 @@ class CourseAssignmentController extends Controller
 {
     use InteractsWithIndexTables;
 
-    public function index(Request $request, EmployeeCourseWorkspaceService $workspaceService): Response|StreamedResponse
+    public function index(Request $request, EmployeeCourseWorkspaceService $workspaceService): Response|RedirectResponse|StreamedResponse
     {
         $this->authorize('viewAny', CourseAssignment::class);
 

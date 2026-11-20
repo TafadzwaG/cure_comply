@@ -2,6 +2,7 @@ import {
     ActivityItem,
     DashboardActionCard,
     DashboardActivityFeed,
+    DashboardHeroChart,
     DashboardInlineScore,
     DashboardMetricCard,
     DashboardQuickStat,
@@ -164,6 +165,18 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
                                 />
                             </div>
                         </CardHeader>
+                        <CardContent className="border-t border-border/70 pt-6">
+                            <DashboardHeroChart
+                                caption="Your rolling 6-month activity"
+                                points={props.monthlyTrend}
+                                series={[
+                                    { key: 'primary', label: 'Lessons completed', tone: 'text-primary' },
+                                    { key: 'secondary', label: 'Test attempts', tone: 'text-primary/70' },
+                                    { key: 'tertiary', label: 'Responses answered', tone: 'text-primary/40' },
+                                ]}
+                                emptyMessage="You have no recorded learning or compliance activity in the last six months."
+                            />
+                        </CardContent>
                     </Card>
 
                     <Card className="border-border/70 bg-muted/30 shadow-none">

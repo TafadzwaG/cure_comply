@@ -6,15 +6,16 @@ import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight, Mail, MapPin, Menu, Moon, Phone, Sun, X } from 'lucide-react';
 import { useState } from 'react';
 
-export type MarketingCurrent = 'home' | 'pricing' | 'resources' | 'training' | 'privacy' | 'terms';
+export type MarketingCurrent = 'home' | 'pricing' | 'resources' | 'documents' | 'training' | 'privacy' | 'terms';
 
-type NavItem = { label: string; key: string; hash: string } | { label: string; key: string; route: 'pricing' | 'resources' | 'training.index' };
+type NavItem = { label: string; key: string; hash: string } | { label: string; key: string; route: 'pricing' | 'resources' | 'documents.public' | 'training.index' };
 
 const navItems: NavItem[] = [
     { label: 'Product', key: 'product', hash: '#product' },
     { label: 'Solutions', key: 'solutions', hash: '#solutions' },
     { label: 'Pricing', key: 'pricing', route: 'pricing' },
     { label: 'Resources', key: 'resources', route: 'resources' },
+    { label: 'Documents', key: 'documents', route: 'documents.public' },
     { label: 'Training', key: 'training', route: 'training.index' },
 ];
 
@@ -118,7 +119,7 @@ export const marketingChromeHeaderStyles = `
     }
 
     .welcome-header-nav-link {
-        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-sans);
         font-size: 11px;
         font-weight: 500;
         letter-spacing: 0.14em;
@@ -193,7 +194,7 @@ export const marketingChromeHeaderStyles = `
 
     .header-cta-link {
         display: none !important;
-        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-sans);
         font-size: 11px;
         font-weight: 500;
         letter-spacing: 0.16em;
@@ -215,7 +216,7 @@ export const marketingChromeHeaderStyles = `
     .header-cta-link:hover { color: #0e2a5e; }
 
     .header-cta-ghost {
-        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-sans);
         font-size: 11px;
         font-weight: 500;
         letter-spacing: 0.14em;
@@ -242,7 +243,7 @@ export const marketingChromeHeaderStyles = `
     }
 
     .header-cta-primary {
-        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-sans);
         font-size: 11px;
         font-weight: 500;
         letter-spacing: 0.14em;
@@ -380,7 +381,7 @@ export const marketingChromeHeaderStyles = `
     .btn-primary {
         background: #0e2a5e;
         color: #f5f7fb;
-        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-sans);
         font-size: 11px;
         font-weight: 500;
         letter-spacing: 0.14em;
@@ -488,7 +489,7 @@ export const marketingFooterStyles = `
     }
 
     .welcome-footer-eyebrow {
-        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-sans);
         font-size: 10px;
         font-weight: 500;
         letter-spacing: 0.2em;
@@ -508,9 +509,9 @@ export const marketingFooterStyles = `
     }
 
     .welcome-footer-title {
-        font-family: 'Fraunces', Georgia, serif;
+        font-family: var(--font-sans);
         font-size: clamp(1.75rem, 3.2vw, 2.625rem);
-        font-weight: 400;
+        font-weight: 600;
         line-height: 1.08;
         letter-spacing: -0.02em;
         color: #002753;
@@ -518,12 +519,12 @@ export const marketingFooterStyles = `
     }
 
     .welcome-footer-title em {
-        font-style: italic;
+        font-style: normal;
         color: #083d77;
     }
 
     .welcome-footer-intro-note {
-        font-family: 'Instrument Sans', Arial, Helvetica, sans-serif;
+        font-family: var(--font-sans);
         font-size: 14px;
         line-height: 1.7;
         color: #434750;
@@ -578,7 +579,7 @@ export const marketingFooterStyles = `
     }
 
     .welcome-footer-mission {
-        font-family: 'Instrument Sans', Arial, Helvetica, sans-serif;
+        font-family: var(--font-sans);
         font-size: 14px;
         line-height: 1.75;
         color: #434750;
@@ -587,7 +588,7 @@ export const marketingFooterStyles = `
     }
 
     .welcome-footer-heading {
-        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-sans);
         font-size: 10px;
         font-weight: 600;
         letter-spacing: 0.18em;
@@ -622,7 +623,7 @@ export const marketingFooterStyles = `
     }
 
     .welcome-footer-contact-label {
-        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-sans);
         font-size: 9px;
         font-weight: 500;
         letter-spacing: 0.14em;
@@ -632,7 +633,7 @@ export const marketingFooterStyles = `
     }
 
     .welcome-footer-contact-value {
-        font-family: 'Instrument Sans', Arial, Helvetica, sans-serif;
+        font-family: var(--font-sans);
         font-size: 14px;
         line-height: 1.5;
         color: #002753;
@@ -656,7 +657,7 @@ export const marketingFooterStyles = `
     }
 
     .welcome-footer-nav-list a {
-        font-family: 'Instrument Sans', Arial, Helvetica, sans-serif;
+        font-family: var(--font-sans);
         font-size: 14px;
         font-weight: 500;
         color: #434750;
@@ -679,14 +680,14 @@ export const marketingFooterStyles = `
     }
 
     .welcome-footer-bar p {
-        font-family: 'Instrument Sans', Arial, Helvetica, sans-serif;
+        font-family: var(--font-sans);
         font-size: 12px;
         color: #434750;
         margin: 0;
     }
 
     .welcome-footer-bar-note {
-        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-sans);
         font-size: 10px;
         letter-spacing: 0.1em;
         color: rgba(0,39,83,0.45);
@@ -840,7 +841,7 @@ export const marketingFooterStyles = `
     .public-marketing-shell .welcome-footer-eyebrow,
     .public-marketing-shell .welcome-footer-heading {
         color: var(--footer-accent) !important;
-        font-weight: 700 !important;
+        font-weight: 600;
     }
 
     .public-marketing-shell .welcome-footer-eyebrow::before {
@@ -849,8 +850,8 @@ export const marketingFooterStyles = `
 
     .public-marketing-shell .welcome-footer-title {
         color: var(--footer-ink) !important;
-        font-size: clamp(2rem, 3.6vw, 3.5rem) !important;
-        font-weight: 300 !important;
+        font-size: clamp(1.6rem, 2.6vw, 2.6rem) !important;
+        font-weight: 600;
         letter-spacing: 0 !important;
         line-height: 1 !important;
     }
@@ -973,6 +974,10 @@ function resolveNavHref(item: NavItem, onHomePage: boolean): string {
         return route('resources');
     }
 
+    if (item.route === 'documents.public') {
+        return route('documents.public');
+    }
+
     return route('training.index');
 }
 
@@ -983,6 +988,10 @@ function isNavActive(item: NavItem, current?: MarketingCurrent): boolean {
 
     if (item.key === 'resources') {
         return current === 'resources';
+    }
+
+    if (item.key === 'documents') {
+        return current === 'documents';
     }
 
     if (item.key === 'training') {
@@ -1150,7 +1159,7 @@ export function MarketingFooter() {
                                 <div>
                                     <div className="welcome-footer-contact-label">Hotline</div>
                                     <div className="welcome-footer-contact-value">
-                                        <a href="tel:+263782903276">+263 782 903 276</a>
+                                        <a href="tel:+263790367591">+263 790367591</a>
                                     </div>
                                 </div>
                             </div>
@@ -1172,7 +1181,7 @@ export function MarketingFooter() {
                                 <div>
                                     <div className="welcome-footer-contact-label">Address</div>
                                     <div className="welcome-footer-contact-value">
-                                        6th Floor Batanai Gardens, Cnr Jason Moyo Avenue / First Street, Harare
+                                        <a href="https://maps.google.com/?q=Wealthsmith,+1+Manzil+Road,+Mt+Pleasant,+Harare,+Zimbabwe">Wealthsmith, 1 Manzil Road, Mt Pleasant, Harare, Zimbabwe</a>
                                     </div>
                                 </div>
                             </div>
@@ -1186,6 +1195,7 @@ export function MarketingFooter() {
                             <Link href={route('terms-and-conditions')}>Terms of Service</Link>
                             <Link href={route('pricing')}>Pricing</Link>
                             <Link href={route('resources')}>Resources</Link>
+                            <Link href={route('documents.public')}>Documents</Link>
                             <Link href={route('training.index')}>Training</Link>
                         </nav>
                     </div>

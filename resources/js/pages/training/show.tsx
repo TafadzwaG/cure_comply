@@ -1,4 +1,5 @@
 import MarketingShell from '@/components/marketing-shell';
+import { ShareLinkButton } from '@/components/share-link-button';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -73,7 +74,14 @@ export default function TrainingShow({ course, tenants }: { course: PublicCourse
                             </Link>
                         </Button>
                         <div className="space-y-4">
-                            <Badge className="w-fit bg-[#002753] text-white hover:bg-[#002753]">Shareable training link</Badge>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <Badge className="w-fit bg-[#002753] text-white hover:bg-[#002753]">Shareable training link</Badge>
+                                <ShareLinkButton
+                                    url={route('training.show', course.slug, true)}
+                                    title={course.title}
+                                    className="border-[#c3c6d1]/60 text-[#002753] hover:bg-[#f7f9fb] dark:border-white/15 dark:text-white dark:hover:bg-white/10"
+                                />
+                            </div>
                             <h1 className="text-4xl font-semibold tracking-tight text-[#002753] md:text-5xl dark:text-white">{course.title}</h1>
                             <p className="max-w-3xl text-base leading-7 text-[#434750] dark:text-white/70">
                                 {course.description ??
@@ -135,7 +143,7 @@ export default function TrainingShow({ course, tenants }: { course: PublicCourse
                                         ))
                                     ) : (
                                         <div className="rounded-xl border border-dashed border-[#c3c6d1]/60 p-8 text-sm text-[#434750] dark:text-white/70">
-                                            No published lessons are available in this module yet.
+                                            No lessons are available in this module yet.
                                         </div>
                                     )}
                                 </CardContent>
@@ -186,10 +194,10 @@ function AcknowledgementForm({ course, tenants }: { course: PublicCourse; tenant
                 });
             }}
         >
-            <Field label="Tenant" error={form.errors.tenant_id}>
+            <Field label="Company" error={form.errors.tenant_id}>
                 <Select value={form.data.tenant_id} onValueChange={(value) => form.setData('tenant_id', value)}>
                     <SelectTrigger>
-                        <SelectValue placeholder="Select tenant" />
+                        <SelectValue placeholder="Select company" />
                     </SelectTrigger>
                     <SelectContent>
                         {tenants.map((tenant) => (

@@ -5,13 +5,43 @@ import { StatusBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PlatformLayout from '@/layouts/platform-layout';
 import { IndexStat, Paginated, TableFilters } from '@/types';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import moment from 'moment';
-import { ClipboardCheck, Eye, FolderKanban, GraduationCap, History, PenSquare, PlayCircle, ShieldCheck, TimerReset, UserCheck } from 'lucide-react';
+import { useState } from 'react';
+import {
+    ClipboardCheck,
+    Eye,
+    FolderKanban,
+    GraduationCap,
+    History,
+    LoaderCircle,
+    MoreHorizontal,
+    PenSquare,
+    PlayCircle,
+    ShieldCheck,
+    TimerReset,
+    Trash2,
+    UserCheck,
+} from 'lucide-react';
 
 interface TestRecord {
     id: number;
@@ -80,12 +110,14 @@ export default function TestsIndex({
     filters,
     stats,
     employeeWorkspace,
+    canManage,
 }: {
     tests?: Paginated<TestRecord>;
     courses?: Array<{ id: number; title: string }>;
     filters?: TableFilters;
     stats?: Record<string, number>;
     employeeWorkspace?: EmployeeWorkspace;
+    canManage?: boolean;
 }) {
     return (
         <PlatformLayout>
@@ -98,9 +130,80 @@ export default function TestsIndex({
                     courses={courses ?? []}
                     filters={filters!}
                     stats={stats!}
+                    canManage={canManage ?? false}
                 />
             )}
         </PlatformLayout>
+    );
+}
+
+function TestDeleteDialog({
+    test,
+    open,
+    onOpenChange,
+}: {
+    test: TestRecord | null;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+}) {
+    const [processing, setProcessing] = useState(false);
+
+    const confirmDelete = () => {
+        if (!test) {
+            return;
+        }
+
+        setProcessing(true);
+
+        router.delete(route('tests.destroy', test.id), {
+            preserveScroll: true,
+            onFinish: () => {
+                setProcessing(false);
+                onOpenChange(false);
+            },
+        });
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Delete assessment</DialogTitle>
+                    <DialogDescription>
+                        This will permanently remove the assessment, its questions, assignments, and attempt history from the
+                        question bank.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-muted-foreground">
+                    <p className="font-medium text-foreground">{test?.title}</p>
+                    <p className="mt-1">
+                        Assessment #{test?.id}
+                        {test?.course?.title ? ` · ${test.course.title}` : ' · Standalone'}
+                        {test?.questions_count !== undefined ? ` · ${test.questions_count} questions` : ''}
+                    </p>
+                </div>
+
+                <DialogFooter>
+                    <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={processing}>
+                        Cancel
+                    </Button>
+                    <Button type="button" variant="destructive" onClick={confirmDelete} disabled={processing}>
+                        {processing ? (
+                            <>
+                                <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                                Deleting
+                            </>
+                        ) : (
+                            <>
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete assessment
+                            </>
+                        )}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     );
 }
 
@@ -109,12 +212,15 @@ function AdminTestsIndex({
     courses,
     filters,
     stats,
+    canManage,
 }: {
     tests: Paginated<TestRecord>;
     courses: Array<{ id: number; title: string }>;
     filters: TableFilters;
     stats: Record<string, number>;
+    canManage: boolean;
 }) {
+    const [deletingTest, setDeletingTest] = useState<TestRecord | null>(null);
     const statItems: IndexStat[] = [
         { label: 'Tests', value: stats.total, detail: 'Assessments in the question bank.', icon: ClipboardCheck },
         { label: 'Published', value: stats.published, detail: 'Ready for employee attempts.', icon: GraduationCap },
@@ -190,12 +296,44 @@ function AdminTestsIndex({
                                             <TableCell><StatusPill value={test.status} /></TableCell>
                                             <TableCell>{test.pass_mark}%</TableCell>
                                             <TableCell className="text-right">
-                                                <Button asChild size="sm" variant="outline">
-                                                    <Link href={route('tests.assignments.create', { test_id: test.id })}>
-                                                        <UserCheck className="size-4" />
-                                                        Assign
-                                                    </Link>
-                                                </Button>
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <Button asChild size="sm" variant="outline">
+                                                        <Link href={route('tests.assignments.create', { test_id: test.id })}>
+                                                            <UserCheck className="size-4" />
+                                                            Assign
+                                                        </Link>
+                                                    </Button>
+
+                                                    {canManage && (
+                                                        <DropdownMenu>
+                                                            <DropdownMenuTrigger asChild>
+                                                                <Button variant="outline" size="icon">
+                                                                    <MoreHorizontal className="h-4 w-4" />
+                                                                    <span className="sr-only">Open actions</span>
+                                                                </Button>
+                                                            </DropdownMenuTrigger>
+
+                                                            <DropdownMenuContent align="end" className="w-44">
+                                                                <DropdownMenuItem asChild>
+                                                                    <Link href={route('tests.show', test.id)}>
+                                                                        <Eye className="mr-2 h-4 w-4" />
+                                                                        View assessment
+                                                                    </Link>
+                                                                </DropdownMenuItem>
+
+                                                                <DropdownMenuSeparator />
+
+                                                                <DropdownMenuItem
+                                                                    className="text-destructive focus:text-destructive"
+                                                                    onClick={() => setDeletingTest(test)}
+                                                                >
+                                                                    <Trash2 className="mr-2 h-4 w-4" />
+                                                                    Delete assessment
+                                                                </DropdownMenuItem>
+                                                            </DropdownMenuContent>
+                                                        </DropdownMenu>
+                                                    )}
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -205,6 +343,16 @@ function AdminTestsIndex({
                     </CardContent>
                 </Card>
             </DataIndexPage>
+
+            <TestDeleteDialog
+                test={deletingTest}
+                open={deletingTest !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setDeletingTest(null);
+                    }
+                }}
+            />
         </div>
     );
 }

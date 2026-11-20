@@ -11,6 +11,10 @@ class ComplianceSubmissionRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        if ($this->route('complianceSubmission')) {
+            return (bool) $this->user()?->isSuperAdmin();
+        }
+
         return (bool) $this->user()?->can(Permissions::MANAGE_COMPLIANCE_SUBMISSIONS);
     }
 

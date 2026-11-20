@@ -111,13 +111,25 @@ class TestAttemptController extends Controller
 
     public function store(Request $request, Test $test): RedirectResponse
     {
+        $user = $request->user();
+
+        abort_unless(
+            $user?->can('take tests') || $user?->hasRole('company_admin') || $user?->can('manage tests'),
+            403,
+        );
+
         $request->validate([
             'answers' => ['required', 'array'],
             'started_at' => ['nullable', 'date'],
             'time_spent_seconds' => ['nullable', 'integer', 'min:0'],
         ]);
 
-        $attempt = DB::transaction(function () use ($request, $test) {
+        $test->load([
+            'questions' => fn ($query) => $query->where('is_active', true)->orderBy('sort_order'),
+            'questions.options' => fn ($query) => $query->orderBy('sort_order'),
+        ]);
+
+        $attempt = DB::transaction(function () use ($request, $test, $user) {
             $startedAt = $request->input('started_at') ? \Carbon\Carbon::parse($request->input('started_at')) : now();
             $submittedAt = now();
             $timeSpent = $request->input('time_spent_seconds');
@@ -126,10 +138,10 @@ class TestAttemptController extends Controller
             }
 
             $attempt = TestAttempt::query()->create([
-                'tenant_id' => $request->user()?->tenant_id,
+                'tenant_id' => $user?->tenant_id,
                 'test_id' => $test->id,
-                'user_id' => $request->user()?->id,
-                'attempt_number' => TestAttempt::query()->where('test_id', $test->id)->where('user_id', $request->user()?->id)->count() + 1,
+                'user_id' => $user?->id,
+                'attempt_number' => TestAttempt::query()->where('test_id', $test->id)->where('user_id', $user?->id)->count() + 1,
                 'started_at' => $startedAt,
                 'submitted_at' => $submittedAt,
                 'time_spent_seconds' => $timeSpent,

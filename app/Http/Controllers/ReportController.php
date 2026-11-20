@@ -26,7 +26,7 @@ class ReportController extends Controller
     {
         $filters = $request->validated();
         $user = $request->user();
-        $selectedTenantId = (int) ($filters['tenant_id'] ?? $user?->tenant_id ?? 0);
+        $selectedTenantId = (int) ($filters['tenant_id'] ?? ($user?->isSuperAdmin() ? 0 : $user?->tenant_id));
 
         $tenants = Tenant::query()
             ->when(! $user?->isSuperAdmin(), fn ($query) => $query->whereKey($user?->tenant_id))
@@ -40,7 +40,7 @@ class ReportController extends Controller
 
         $departments = Department::query()
             ->when($selectedTenantId > 0, fn ($query) => $query->where('tenant_id', $selectedTenantId))
-            ->when($selectedTenantId === 0 && ! $user?->isSuperAdmin(), fn ($query) => $query->where('tenant_id', $user?->tenant_id))
+            ->when(! $user?->isSuperAdmin(), fn ($query) => $query->where('tenant_id', $user?->tenant_id))
             ->orderBy('name')
             ->get(['id', 'name', 'tenant_id'])
             ->map(fn (Department $department) => [
@@ -53,7 +53,7 @@ class ReportController extends Controller
         $employees = User::query()
             ->with(['employeeProfile:id,user_id,department_id', 'tenant:id,name'])
             ->when($selectedTenantId > 0, fn ($query) => $query->where('tenant_id', $selectedTenantId))
-            ->when($selectedTenantId === 0 && ! $user?->isSuperAdmin(), fn ($query) => $query->where('tenant_id', $user?->tenant_id))
+            ->when(! $user?->isSuperAdmin(), fn ($query) => $query->where('tenant_id', $user?->tenant_id))
             ->orderBy('name')
             ->get(['id', 'name', 'tenant_id'])
             ->map(fn (User $employee) => [
@@ -76,11 +76,11 @@ class ReportController extends Controller
         return Inertia::render('reports/index', [
             'filters' => $filters,
             'reports' => [
-                'employeeTraining' => $this->reportService->employeeTraining($filters),
+                'employeeTraining' => $this->reportService->employeeTraining($filters, $user),
                 'publicTrainingAcknowledgements' => $this->reportService->publicTrainingAcknowledgements($filters, $user),
-                'testPerformance' => $this->reportService->testPerformance($filters),
-                'complianceSummary' => $this->reportService->complianceSummary($filters),
-                'evidenceStatus' => $this->reportService->evidenceStatus($filters),
+                'testPerformance' => $this->reportService->testPerformance($filters, $user),
+                'complianceSummary' => $this->reportService->complianceSummary($filters, $user),
+                'evidenceStatus' => $this->reportService->evidenceStatus($filters, $user),
             ],
             'filterOptions' => [
                 'tenants' => $tenants,
@@ -93,7 +93,7 @@ class ReportController extends Controller
 
     public function employeeTraining(ReportFilterRequest $request): RedirectResponse
     {
-        return $this->respond($request, 'employee-training', new EmployeeTrainingExport($this->reportService->employeeTraining($request->validated())));
+        return $this->respond($request, 'employee-training', new EmployeeTrainingExport($this->reportService->employeeTraining($request->validated(), $request->user())));
     }
 
     public function publicTrainingAcknowledgements(ReportFilterRequest $request): RedirectResponse
@@ -107,21 +107,24 @@ class ReportController extends Controller
 
     public function testPerformance(ReportFilterRequest $request): RedirectResponse
     {
-        return $this->respond($request, 'test-performance', new TestPerformanceExport($this->reportService->testPerformance($request->validated())));
+        return $this->respond($request, 'test-performance', new TestPerformanceExport($this->reportService->testPerformance($request->validated(), $request->user())));
     }
 
     public function complianceSummary(ReportFilterRequest $request): RedirectResponse
     {
-        return $this->respond($request, 'compliance-summary', new ComplianceSummaryExport($this->reportService->complianceSummary($request->validated())));
+        return $this->respond($request, 'compliance-summary', new ComplianceSummaryExport($this->reportService->complianceSummary($request->validated(), $request->user())));
     }
 
     public function evidenceStatus(ReportFilterRequest $request): RedirectResponse
     {
-        return $this->respond($request, 'evidence-status', new EvidenceStatusExport($this->reportService->evidenceStatus($request->validated())));
+        return $this->respond($request, 'evidence-status', new EvidenceStatusExport($this->reportService->evidenceStatus($request->validated(), $request->user())));
     }
 
     protected function respond(ReportFilterRequest $request, string $name, mixed $export): RedirectResponse
     {
+        // Finished files are only downloadable from the Exports page, which requires this permission.
+        abort_unless($request->user()?->can(\App\Support\Permissions::EXPORT_REPORTS), 403);
+
         $format = $request->string('format')->lower()->value() === 'pdf' ? 'pdf' : 'xlsx';
 
         app(ExportRequestService::class)->queue(
@@ -129,16 +132,11 @@ class ReportController extends Controller
             'reports.'.$name,
             $format,
             $request->validated(),
-            $format === 'xlsx'
-                ? [
-                    'title' => str($name)->headline()->value(),
-                    'headings' => $export->headings(),
-                    'rows' => $export->rows(),
-                ]
-                : [
-                    'title' => str($name)->headline()->value(),
-                    'rows' => $export->rows(),
-                ]
+            [
+                'title' => str($name)->headline()->value(),
+                'headings' => $export->headings(),
+                'rows' => $export->rows(),
+            ]
         );
 
         return back()->with('success', 'Report export queued. You will be notified when it is ready, and it will appear on the Exports page.');

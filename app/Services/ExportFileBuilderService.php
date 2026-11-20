@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
+use RuntimeException;
 
 class ExportFileBuilderService
 {
@@ -26,7 +27,7 @@ class ExportFileBuilderService
             mkdir(dirname($absolutePath), 0777, true);
         }
 
-        $writer = new Writer();
+        $writer = new Writer;
         $writer->openToFile($absolutePath);
         $writer->addRow(new Row(array_map(fn ($heading) => Cell::fromValue($heading), $headings)));
 
@@ -35,6 +36,10 @@ class ExportFileBuilderService
         }
 
         $writer->close();
+
+        if (! Storage::disk('private')->exists($relativePath)) {
+            throw new RuntimeException("Unable to write export to [{$relativePath}].");
+        }
 
         return $relativePath;
     }
@@ -50,17 +55,29 @@ class ExportFileBuilderService
             default => $this->genericPdf($payload),
         };
 
-        Storage::disk('private')->put($relativePath, $binary);
+        $written = Storage::disk('private')->put($relativePath, $binary);
+
+        if (! $written || ! Storage::disk('private')->exists($relativePath)) {
+            throw new RuntimeException("Unable to write export to [{$relativePath}].");
+        }
 
         return $relativePath;
     }
 
     protected function genericPdf(array $payload): string
     {
+        $rows = array_map(fn ($row) => array_values((array) $row), $payload['rows'] ?? []);
+        $headings = $payload['headings'] ?? [];
+
+        if ($headings === [] && ! empty($payload['rows'][0]) && is_array($payload['rows'][0]) && ! array_is_list($payload['rows'][0])) {
+            $headings = array_map(fn ($key) => \Illuminate\Support\Str::headline((string) $key), array_keys($payload['rows'][0]));
+        }
+
         return Pdf::loadView('reports.generic', [
-            'rows' => $payload['rows'] ?? [],
+            'headings' => $headings,
+            'rows' => $rows,
             'title' => $payload['title'] ?? 'Export',
-        ])->output();
+        ])->setPaper('a4', count($headings) > 5 ? 'landscape' : 'portrait')->output();
     }
 
     protected function frameworkPdf(int $frameworkId): string
@@ -79,13 +96,39 @@ class ExportFileBuilderService
     {
         $submission = ComplianceSubmission::query()
             ->with([
+                'framework.sections' => fn ($q) => $q->orderBy('sort_order'),
                 'framework.sections.questions' => fn ($q) => $q->orderBy('sort_order'),
                 'responses.evidenceFiles.reviews',
                 'score',
                 'sectionScores.section',
+                'tenant:id,name',
             ])
             ->findOrFail($submissionId);
 
-        return Pdf::loadView('pdf.submission', ['submission' => $submission])->setPaper('a4')->output();
+        $dompdf = Pdf::loadView('pdf.submission', [
+            'submission' => $submission,
+            'responsesByQuestion' => $submission->responses->keyBy('compliance_question_id'),
+        ])->setPaper('a4', 'landscape')->getDomPDF();
+
+        $dompdf->render();
+        $this->stampPageNumbers($dompdf);
+
+        return $dompdf->output();
+    }
+
+    /**
+     * CSS counter(pages) is not supported by dompdf, so draw "Page X of Y" in the footer after layout.
+     */
+    protected function stampPageNumbers(\Dompdf\Dompdf $dompdf): void
+    {
+        $canvas = $dompdf->getCanvas();
+        $metrics = $dompdf->getFontMetrics();
+        $font = $metrics->getFont('DejaVu Sans');
+        $size = 5;
+        $text = 'Page {PAGE_NUM} of {PAGE_COUNT}';
+        $width = $metrics->getTextWidth('Page 00 of 00', $font, $size);
+
+        // Right-aligned with the 28px (21pt) side margin, on the footer line.
+        $canvas->page_text($canvas->get_width() - 21 - $width, $canvas->get_height() - 18.5, $text, $font, $size, [0.39, 0.45, 0.55]);
     }
 }

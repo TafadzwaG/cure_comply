@@ -324,6 +324,7 @@ export interface LibraryFileSummary {
     created_at?: string | null;
     updated_at?: string | null;
     download_url: string;
+    public_download_url?: string | null;
     policy: {
         is_policy: boolean;
         state?: string | null;

@@ -35,6 +35,47 @@ class LibraryFileFlowTest extends TestCase
         return $user;
     }
 
+    public function test_public_links_allow_guests_on_any_domain_and_can_be_revoked(): void
+    {
+        $admin = $this->superAdmin();
+        $file = $this->makeStoredLibraryFile(null, $admin);
+        $this->actingAs($admin)->post('/files/'.$file->id.'/public-link')->assertRedirect();
+        $token = $file->fresh()->public_token;
+        $this->assertSame(64, strlen($token));
+        $this->get('/files')->assertInertia(fn (Assert $page) => $page
+            ->where('files.data.0.public_download_url', '/shared-files/'.$token));
+        auth()->forgetGuards();
+        $this->get('http://another-domain.test/shared-files/'.$token)->assertOk();
+        $this->get('/shared-files/'.str_repeat('a', 64))->assertNotFound();
+        $this->actingAs($admin)->delete('/files/'.$file->id.'/public-link')->assertRedirect();
+        auth()->forgetGuards();
+        $this->get('/shared-files/'.$token)->assertNotFound();
+    }
+
+    public function test_public_sharing_requires_management_authorization(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $otherTenant = Tenant::factory()->create();
+        $admin = $this->tenantUser($tenant, 'company_admin');
+        $file = $this->makeStoredLibraryFile($otherTenant);
+        $this->actingAs($admin)->post('/files/'.$file->id.'/public-link')->assertForbidden();
+        $this->assertNull($file->fresh()->public_token);
+    }
+
+    public function test_public_catalog_lists_only_explicitly_shared_platform_files(): void
+    {
+        $shared = $this->makeStoredLibraryFile(null, null, ['title' => 'Public reference']);
+        $shared->forceFill(['public_token' => Str::random(64)])->save();
+        $this->makeStoredLibraryFile(null, null, ['title' => 'Private reference']);
+        $tenantFile = $this->makeStoredLibraryFile(Tenant::factory()->create());
+        $tenantFile->forceFill(['public_token' => Str::random(64)])->save();
+        $this->get('/documents')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->has('documents', 1)->where('documents.0.title', 'Public reference')->where('totalCount', 1));
+        $this->get('/documents?search=absent')->assertInertia(fn (Assert $page) => $page->has('documents', 0));
+        $shared->forceFill(['public_token' => null])->save();
+        $this->get('/documents')->assertInertia(fn (Assert $page) => $page->has('documents', 0));
+    }
+
     protected function tenantUser(Tenant $tenant, string $role): User
     {
         $department = Department::factory()->create([

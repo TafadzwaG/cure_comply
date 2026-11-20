@@ -4,6 +4,7 @@ import {
     DashboardActionCard,
     DashboardActivityFeed,
     DashboardBreakdownCard,
+    DashboardHeroChart,
     DashboardInlineScore,
     DashboardMetricCard,
     DashboardQuickStat,
@@ -188,6 +189,18 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                                 />
                             </div>
                         </CardHeader>
+                        <CardContent className="border-t border-border/70 pt-6">
+                            <DashboardHeroChart
+                                caption="Rolling 6-month company momentum"
+                                points={props.monthlyTrend}
+                                series={[
+                                    { key: 'primary', label: 'Courses completed', tone: 'text-primary' },
+                                    { key: 'secondary', label: 'Test attempts', tone: 'text-primary/70' },
+                                    { key: 'tertiary', label: 'Submissions', tone: 'text-primary/40' },
+                                ]}
+                                emptyMessage="No training or submission activity recorded in the last six months."
+                            />
+                        </CardContent>
                     </Card>
 
                     <Card className="border-border/70 bg-muted/30 shadow-none">

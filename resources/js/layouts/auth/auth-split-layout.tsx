@@ -1,5 +1,5 @@
 import { type SharedData } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { BookOpen, ClipboardCheck, ShieldCheck } from 'lucide-react';
 import privacyCureLogo from '@/images/privacycure-logo.png';
 import privacyCureLogoWhite from '@/images/privacycure-logo-white.png';
@@ -27,14 +27,6 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
 
     return (
         <>
-            <Head>
-                <link rel="preconnect" href="https://fonts.bunny.net" />
-                <link
-                    href="https://fonts.bunny.net/css?family=fraunces:300,400,500,600,700|instrument-sans:400,500,600|jetbrains-mono:400,500"
-                    rel="stylesheet"
-                />
-            </Head>
-
             <div className="auth-split-root relative grid h-dvh grid-cols-1 px-8 sm:px-0 lg:grid-cols-2 lg:px-0">
                 <style>{`
                     .auth-split-root {
@@ -109,7 +101,7 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                         position: absolute;
                         right: -0.08em;
                         bottom: -0.12em;
-                        font-family: 'Fraunces', Georgia, serif;
+                        font-family: var(--font-sans);
                         font-size: clamp(9rem, 22vw, 16rem);
                         font-weight: 400;
                         line-height: 0.82;
@@ -125,7 +117,7 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                         top: 50%;
                         transform: translateY(-50%) rotate(180deg);
                         writing-mode: vertical-rl;
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.24em;
                         text-transform: uppercase;
@@ -146,7 +138,7 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                         display: inline-flex;
                         align-items: center;
                         gap: 0.75rem;
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         font-weight: 500;
                         letter-spacing: 0.22em;
@@ -164,23 +156,23 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                     .auth-split-headline {
                         margin-top: 1.25rem;
                         max-width: 28rem;
-                        font-family: 'Fraunces', Georgia, serif;
+                        font-family: var(--font-sans);
                         font-size: clamp(2rem, 3.2vw, 2.75rem);
-                        font-weight: 400;
+                        font-weight: 600;
                         line-height: 1.08;
                         letter-spacing: -0.02em;
                         color: var(--auth-ink);
                     }
 
                     .auth-split-headline em {
-                        font-style: italic;
+                        font-style: normal;
                         color: var(--auth-cyan);
                     }
 
                     .auth-split-copy {
                         margin-top: 1rem;
                         max-width: 26rem;
-                        font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+                        font-family: var(--font-sans);
                         font-size: 0.9375rem;
                         line-height: 1.75;
                         color: rgba(245, 247, 251, 0.78);
@@ -216,7 +208,7 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                     }
 
                     .auth-split-highlight-label {
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.16em;
                         text-transform: uppercase;
@@ -225,14 +217,14 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
 
                     .auth-split-highlight-detail {
                         margin-top: 0.25rem;
-                        font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+                        font-family: var(--font-sans);
                         font-size: 0.8125rem;
                         line-height: 1.5;
                         color: rgba(245, 247, 251, 0.72);
                     }
 
                     .auth-split-form-kicker {
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         font-weight: 500;
                         letter-spacing: 0.22em;
@@ -302,7 +294,7 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                         display: inline-flex;
                         align-items: center;
                         gap: 0.625rem;
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 10px;
                         letter-spacing: 0.2em;
                         text-transform: uppercase;
@@ -356,7 +348,7 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                         background: rgba(255, 255, 255, 0.04);
                     }
                     .auth-split-form-stat-value {
-                        font-family: 'Fraunces', Georgia, serif;
+                        font-family: var(--font-sans);
                         font-size: 1.125rem;
                         line-height: 1;
                         color: #1a2540;
@@ -364,7 +356,7 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                     .dark .auth-split-form-stat-value { color: #f5f7fb; }
                     .auth-split-form-stat-label {
                         margin-top: 0.375rem;
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 9px;
                         letter-spacing: 0.12em;
                         text-transform: uppercase;
@@ -374,7 +366,7 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                     .dark .auth-split-form-stat-label { color: #9ca3af; }
                     .auth-split-form-legal {
                         text-align: center;
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 9px;
                         letter-spacing: 0.14em;
                         text-transform: uppercase;
@@ -389,7 +381,7 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                         gap: 1rem;
                     }
                     .auth-split-form-link {
-                        font-family: 'JetBrains Mono', ui-monospace, monospace;
+                        font-family: var(--font-sans);
                         font-size: 9px;
                         letter-spacing: 0.14em;
                         text-transform: uppercase;
@@ -469,7 +461,7 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                         <div className="auth-split-form-main">
                             <div className="auth-split-form-intro">
                                 <p className="auth-split-form-kicker">Privacy Cure Compliance</p>
-                                <h1 className="font-[Fraunces] text-xl font-medium tracking-tight text-[#1a2540] dark:text-[#f5f7fb]">{title}</h1>
+                                <h1 className="font-sans text-xl font-semibold tracking-tight text-[#1a2540] dark:text-[#f5f7fb]">{title}</h1>
                                 <p className="text-muted-foreground text-sm text-balance">{description}</p>
                             </div>
                             {children}

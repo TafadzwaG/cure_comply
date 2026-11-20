@@ -35,7 +35,11 @@ class Course extends Model
 
     public function getImageUrlAttribute(): ?string
     {
-        return $this->image_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->image_path) : null;
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+
+        return $this->image_path && $disk->exists($this->image_path)
+            ? $disk->url($this->image_path)
+            : null;
     }
 
     public function creator(): BelongsTo

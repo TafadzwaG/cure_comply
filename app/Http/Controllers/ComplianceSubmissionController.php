@@ -36,7 +36,7 @@ class ComplianceSubmissionController extends Controller
     {
     }
 
-    public function index(Request $request): Response|StreamedResponse
+    public function index(Request $request): Response|RedirectResponse|StreamedResponse
     {
         $this->authorize('viewAny', ComplianceSubmission::class);
 
@@ -72,6 +72,8 @@ class ComplianceSubmissionController extends Controller
         ], $filters['sort'] ?? null, $filters['direction'] ?? null);
 
         if ($this->wantsExport($filters)) {
+            abort_unless($request->user()?->can(Permissions::EXPORT_REPORTS), 403);
+
             $rows = $query->get()->map(fn (ComplianceSubmission $submission) => [
                 $submission->title,
                 $submission->tenant?->name ?: 'Platform',
@@ -176,6 +178,8 @@ class ComplianceSubmissionController extends Controller
 
     public function update(ComplianceSubmissionRequest $request, ComplianceSubmission $complianceSubmission): RedirectResponse
     {
+        abort_unless($request->user()?->isSuperAdmin(), 403);
+
         $this->authorize('update', $complianceSubmission);
         $validated = $request->validated();
         $syncAssignments = array_key_exists('assigned_to_user_ids', $validated);
@@ -200,6 +204,19 @@ class ComplianceSubmissionController extends Controller
         $this->notifyAssignedUsers($complianceSubmission, $newlyAssignedUsers, $request->user());
 
         return back()->with('success', 'Submission updated.');
+    }
+
+    public function destroy(Request $request, ComplianceSubmission $complianceSubmission): RedirectResponse
+    {
+        abort_unless($request->user()?->isSuperAdmin(), 403);
+
+        $this->authorize('delete', $complianceSubmission);
+
+        $oldValues = $complianceSubmission->toArray();
+        $complianceSubmission->delete();
+        app(\App\Services\AuditLogService::class)->logModelDeleted('submission_deleted', $complianceSubmission, $oldValues);
+
+        return redirect()->route('submissions.index')->with('success', 'Submission deleted.');
     }
 
     public function saveResponses(ComplianceResponseRequest $request, ComplianceSubmission $complianceSubmission): RedirectResponse
@@ -326,6 +343,8 @@ class ComplianceSubmissionController extends Controller
     public function exportPdf(Request $request, ComplianceSubmission $complianceSubmission): RedirectResponse
     {
         $this->authorize('view', $complianceSubmission);
+        // The finished file is only downloadable from the Exports page, which requires this permission.
+        abort_unless($request->user()?->can(Permissions::EXPORT_REPORTS), 403);
         app(\App\Services\AuditLogService::class)->logModel('submission_pdf_requested', $complianceSubmission);
 
         return $this->queuePdfExport($request, 'submissions.pdf', ['submission_id' => $complianceSubmission->id], [
@@ -518,6 +537,7 @@ class ComplianceSubmissionController extends Controller
             'title' => $submission->title,
             'status' => $submission->status->value,
             'reporting_period' => $submission->reporting_period,
+            'compliance_framework_id' => $submission->compliance_framework_id,
             'framework' => $submission->framework ? [
                 'id' => $submission->framework->id,
                 'name' => $submission->framework->name,
@@ -529,6 +549,8 @@ class ComplianceSubmissionController extends Controller
                 'id' => $submission->tenant->id,
                 'name' => $submission->tenant->name,
             ] : null,
+            'can_update' => $abilities['canUpdate'] ?? false,
+            'can_delete' => $abilities['canDelete'] ?? false,
             'can_respond' => $abilities['canRespond'],
             'can_recalculate' => $abilities['canRecalculate'],
             'is_assigned_to_current_user' => $abilities['isAssignedToCurrentUser'],
@@ -567,6 +589,8 @@ class ComplianceSubmissionController extends Controller
             : $submission->assignments()->get(['assigned_to_user_id']);
 
         return [
+            'canUpdate' => (bool) $user?->isSuperAdmin(),
+            'canDelete' => (bool) $user?->isSuperAdmin(),
             'canRespond' => (bool) $user?->can('respond', $submission),
             'canSubmit' => $canManage && $submission->status === ComplianceSubmissionStatus::Draft,
             'canRecalculate' => $canManage && $progress['isComplete'],

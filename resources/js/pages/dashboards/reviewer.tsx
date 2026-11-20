@@ -4,6 +4,7 @@ import {
     DashboardActionCard,
     DashboardActivityFeed,
     DashboardBreakdownCard,
+    DashboardHeroChart,
     DashboardMetricCard,
     DashboardQuickStat,
     DashboardTrendChart,
@@ -150,6 +151,18 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
                                 />
                             </div>
                         </CardHeader>
+                        <CardContent className="border-t border-border/70 pt-6">
+                            <DashboardHeroChart
+                                caption="Rolling 6-week review throughput"
+                                points={props.weeklyTrend}
+                                series={[
+                                    { key: 'primary', label: 'Approved', tone: 'text-primary' },
+                                    { key: 'secondary', label: 'Rejected', tone: 'text-primary/70' },
+                                    { key: 'tertiary', label: 'New pending', tone: 'text-primary/40' },
+                                ]}
+                                emptyMessage="No review decisions recorded in the last six weeks."
+                            />
+                        </CardContent>
                     </Card>
 
                     <Card className="border-border/70 bg-muted/30 shadow-none">

@@ -11,6 +11,7 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseModuleController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeCertificateController;
 use App\Http\Controllers\EmployeeProfileCompletionController;
 use App\Http\Controllers\EmployeeProfileController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\LessonProgressController;
 use App\Http\Controllers\LibraryFileController;
 use App\Http\Controllers\PolicyAssignmentController;
 use App\Http\Controllers\PolicyController;
+use App\Http\Controllers\PublicDocumentController;
 use App\Http\Controllers\PublicTrainingController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\ReportController;
@@ -40,6 +42,10 @@ use Inertia\Inertia;
 Route::get('/', fn () => Inertia::render('welcome'))->name('home');
 Route::get('pricing', fn () => Inertia::render('pricing'))->name('pricing');
 Route::get('resources', fn () => Inertia::render('resources'))->name('resources');
+Route::get('documents', [PublicDocumentController::class, 'index'])->name('documents.public');
+Route::get('shared-files/{token}', [LibraryFileController::class, 'publicDownload'])
+    ->where('token', '[A-Za-z0-9]{64}')->middleware('throttle:api')->name('files.public.download');
+Route::get('documents/{document:slug}/download', [PublicDocumentController::class, 'download'])->name('documents.download');
 Route::get('training', [PublicTrainingController::class, 'index'])->name('training.index');
 Route::get('training/{course:slug}', [PublicTrainingController::class, 'show'])->name('training.show');
 Route::post('training/{course:slug}/acknowledgements', [PublicTrainingController::class, 'acknowledge'])->name('training.acknowledgements.store');
@@ -58,6 +64,14 @@ Route::middleware(['auth', 'throttle:api', 'tenant', 'impersonation.audit'])->gr
 
         Route::middleware('employee.profile.complete')->group(function () {
             Route::get('dashboard', DashboardController::class)->name('dashboard');
+            Route::get('dp1', [\App\Http\Controllers\Dp1ApplicationController::class, 'index'])->name('dp1.index');
+            Route::post('dp1', [\App\Http\Controllers\Dp1ApplicationController::class, 'store'])->name('dp1.store');
+            Route::get('dp1/{dp1}', [\App\Http\Controllers\Dp1ApplicationController::class, 'show'])->name('dp1.show');
+            Route::patch('dp1/{dp1}', [\App\Http\Controllers\Dp1ApplicationController::class, 'update'])->name('dp1.update');
+            Route::post('dp1/{dp1}/transition', [\App\Http\Controllers\Dp1ApplicationController::class, 'transition'])->name('dp1.transition');
+            Route::post('dp1/{dp1}/attachments', [\App\Http\Controllers\Dp1ApplicationController::class, 'upload'])->middleware('throttle:uploads')->name('dp1.upload');
+            Route::get('dp1/{dp1}/attachments/{attachment}', [\App\Http\Controllers\Dp1ApplicationController::class, 'download'])->name('dp1.download');
+            Route::get('dp1/{dp1}/export/{format}', [\App\Http\Controllers\Dp1ApplicationController::class, 'export'])->name('dp1.export');
             Route::get('certificates', [EmployeeCertificateController::class, 'index'])->name('certificates.index');
             Route::get('certificates/course/{assignment}', [EmployeeCertificateController::class, 'showCourse'])->name('certificates.course.show');
             Route::get('certificates/test/{testAttempt}', [EmployeeCertificateController::class, 'showTest'])->name('certificates.test.show');
@@ -67,6 +81,8 @@ Route::middleware(['auth', 'throttle:api', 'tenant', 'impersonation.audit'])->gr
             Route::patch('files/{libraryFile}', [LibraryFileController::class, 'update'])->middleware('throttle:uploads')->name('files.update');
             Route::delete('files/{libraryFile}', [LibraryFileController::class, 'destroy'])->name('files.destroy');
             Route::get('files/{libraryFile}/download', [LibraryFileController::class, 'download'])->name('files.download');
+            Route::post('files/{libraryFile}/public-link', [LibraryFileController::class, 'enablePublicLink'])->name('files.public.enable');
+            Route::delete('files/{libraryFile}/public-link', [LibraryFileController::class, 'disablePublicLink'])->name('files.public.disable');
             Route::post('files/{libraryFile}/policy/publish', [LibraryFileController::class, 'publishPolicy'])->name('files.policy.publish');
             Route::post('files/{libraryFile}/policy/republish', [LibraryFileController::class, 'republishPolicy'])->name('files.policy.republish');
             Route::post('files/{libraryFile}/policy/archive', [LibraryFileController::class, 'archivePolicy'])->name('files.policy.archive');
@@ -74,6 +90,11 @@ Route::middleware(['auth', 'throttle:api', 'tenant', 'impersonation.audit'])->gr
             Route::post('policy-assignments', [PolicyAssignmentController::class, 'store'])->name('policy-assignments.store');
             Route::get('policy-assignments/{policyAssignment}/open', [PolicyAssignmentController::class, 'open'])->name('policy-assignments.open');
             Route::post('policy-assignments/{policyAssignment}/acknowledge', [PolicyAssignmentController::class, 'acknowledge'])->name('policy-assignments.acknowledge');
+
+            Route::get('admin/documents', [DocumentController::class, 'index'])->name('documents.index');
+            Route::post('admin/documents', [DocumentController::class, 'store'])->middleware('throttle:uploads')->name('documents.store');
+            Route::post('admin/documents/{document}', [DocumentController::class, 'update'])->middleware('throttle:uploads')->name('documents.update');
+            Route::delete('admin/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
 
             Route::resource('tenants', TenantController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy']);
             Route::post('tenants/{tenant}/activate', [TenantController::class, 'activate'])->name('tenants.activate');
@@ -118,6 +139,7 @@ Route::middleware(['auth', 'throttle:api', 'tenant', 'impersonation.audit'])->gr
             Route::post('tests/{test}/attempts', [TestAttemptController::class, 'store'])->name('tests.attempts.store');
             Route::get('tests/{test}/attempts/{testAttempt}', [TestAttemptController::class, 'show'])->name('tests.attempts.show');
 
+            Route::delete('frameworks/bulk', [ComplianceFrameworkController::class, 'bulkDestroy'])->name('frameworks.bulk-destroy');
             Route::resource('frameworks', ComplianceFrameworkController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy']);
             Route::get('frameworks/{framework}/pdf', [ComplianceFrameworkController::class, 'exportPdf'])->name('frameworks.pdf');
             Route::get('frameworks/{framework}/heatmap', [ComplianceFrameworkController::class, 'heatmap'])->name('frameworks.heatmap');
@@ -129,7 +151,7 @@ Route::middleware(['auth', 'throttle:api', 'tenant', 'impersonation.audit'])->gr
             Route::delete('sections/{section}/questions/{question}', [ComplianceQuestionController::class, 'destroy'])->name('sections.questions.destroy');
             Route::resource('submissions', ComplianceSubmissionController::class)
                 ->parameters(['submissions' => 'complianceSubmission'])
-                ->only(['index', 'create', 'store', 'show', 'update']);
+                ->only(['index', 'create', 'store', 'show', 'update', 'destroy']);
             Route::post('submissions/{complianceSubmission}/responses', [ComplianceSubmissionController::class, 'saveResponses'])->name('submissions.responses.store');
             Route::post('submissions/{complianceSubmission}/submit', [ComplianceSubmissionController::class, 'submit'])->name('submissions.submit');
             Route::post('submissions/{complianceSubmission}/recalculate', [ComplianceSubmissionController::class, 'recalculate'])->name('submissions.recalculate');

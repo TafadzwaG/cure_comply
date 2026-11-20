@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\InteractsWithIndexTables;
 use App\Http\Requests\CourseRequest;
 use App\Enums\CourseAssignmentStatus;
 use App\Enums\CourseStatus;
+use App\Enums\LessonStatus;
 use App\Models\Course;
 use App\Models\CourseAssignment;
 use App\Models\User;
@@ -23,7 +24,7 @@ class CourseController extends Controller
 {
     use InteractsWithIndexTables;
 
-    public function index(Request $request, EmployeeCourseWorkspaceService $workspaceService): Response|StreamedResponse
+    public function index(Request $request, EmployeeCourseWorkspaceService $workspaceService): Response|RedirectResponse|StreamedResponse
     {
         $this->authorize('viewAny', Course::class);
 
@@ -153,6 +154,15 @@ class CourseController extends Controller
         $course->update([
             'status' => CourseStatus::Published,
         ]);
+
+        $course->load('modules.lessons')->modules
+            ->flatMap(fn ($module) => $module->lessons)
+            ->each(function ($lesson) {
+                if ($lesson->status !== LessonStatus::Published) {
+                    $lesson->update(['status' => LessonStatus::Published]);
+                }
+            });
+
         app(\App\Services\AuditLogService::class)->logModelUpdated('course_published', $course, $oldValues);
 
         return back()->with('success', 'Course published successfully.');

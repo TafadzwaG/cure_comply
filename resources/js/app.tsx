@@ -31,5 +31,6 @@ createInertiaApp({
     },
 });
 
-// This will set light / dark mode on load...
+// The blade template applies the theme before first paint; this re-syncs state
+// and registers the system-preference listener.
 initializeTheme();

@@ -4,6 +4,8 @@ namespace App\Support;
 
 final class Permissions
 {
+    public const MANAGE_DP1_APPLICATIONS = 'manage dp1 applications';
+    public const REVIEW_DP1_APPLICATIONS = 'review dp1 applications';
     public const MANAGE_TENANTS = 'manage tenants';
     public const MANAGE_USERS = 'manage users';
     public const INVITE_EMPLOYEES = 'invite employees';
@@ -29,10 +31,13 @@ final class Permissions
     public const ACKNOWLEDGE_POLICIES = 'acknowledge policies';
     public const IMPERSONATE_USERS = 'impersonate users';
     public const VIEW_AUDIT_LOGS = 'view audit logs';
+    public const MANAGE_DOCUMENTS = 'manage documents';
 
     public static function all(): array
     {
         return [
+            self::MANAGE_DP1_APPLICATIONS,
+            self::REVIEW_DP1_APPLICATIONS,
             self::MANAGE_TENANTS,
             self::MANAGE_USERS,
             self::INVITE_EMPLOYEES,
@@ -58,6 +63,7 @@ final class Permissions
             self::ACKNOWLEDGE_POLICIES,
             self::IMPERSONATE_USERS,
             self::VIEW_AUDIT_LOGS,
+            self::MANAGE_DOCUMENTS,
         ];
     }
 }

@@ -22,7 +22,7 @@ class TenantController extends Controller
 {
     use InteractsWithIndexTables;
 
-    public function index(Request $request): Response|StreamedResponse
+    public function index(Request $request): Response|RedirectResponse|StreamedResponse
     {
         $this->authorize('viewAny', Tenant::class);
 

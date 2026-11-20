@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -83,7 +83,8 @@ const reportMeta: Record<
     employeeTraining: {
         value: 'training',
         title: 'Employee Training Report',
-        description: 'Assignment coverage, completion visibility, and due-date readiness for workforce training.',
+        description:
+            'Training assignments filtered by assignee, department, assignment status, and assignment date. Framework matches tests linked to the course.',
         icon: GraduationCap,
         excelRoute: 'reports.employee-training',
         pdfRoute: 'reports.employee-training',
@@ -93,7 +94,8 @@ const reportMeta: Record<
     publicTrainingAcknowledgements: {
         value: 'public-training',
         title: 'Public Training Acknowledgements',
-        description: 'Names, tenants, courses, and acknowledgement dates submitted from shareable public training links.',
+        description:
+            'Public learning records filtered by tenant and acknowledgement date. Framework matches tests linked to the course. Employee, department, and status filters do not apply.',
         icon: CheckCircle2,
         excelRoute: 'reports.public-training-acknowledgements',
         pdfRoute: 'reports.public-training-acknowledgements',
@@ -103,7 +105,8 @@ const reportMeta: Record<
     testPerformance: {
         value: 'tests',
         title: 'Test Performance Report',
-        description: 'Attempts, best score, latest score, and pass or fail outcomes across assessments.',
+        description:
+            'Attempts and scores filtered by employee, department, test framework, result status, and submission date. Summaries use only matching attempts.',
         icon: ClipboardCheck,
         excelRoute: 'reports.test-performance',
         pdfRoute: 'reports.test-performance',
@@ -113,7 +116,8 @@ const reportMeta: Record<
     complianceSummary: {
         value: 'compliance',
         title: 'Compliance Summary Report',
-        description: 'Framework-level submission performance with score and rating visibility.',
+        description:
+            'Submission scores filtered by framework, submitter, submitter department, and submission status. Dates use submission creation, including drafts.',
         icon: ShieldCheck,
         excelRoute: 'reports.compliance-summary',
         pdfRoute: 'reports.compliance-summary',
@@ -123,7 +127,8 @@ const reportMeta: Record<
     evidenceStatus: {
         value: 'evidence',
         title: 'Evidence Status Report',
-        description: 'Evidence counts, review states, and reviewer commentary across compliance responses.',
+        description:
+            'Evidence filtered by uploader, uploader department, submission framework, review status, and upload date. Counts and comments use only matching files.',
         icon: BarChart3,
         excelRoute: 'reports.evidence-status',
         pdfRoute: 'reports.evidence-status',
@@ -294,7 +299,7 @@ export default function ReportsIndex({ reports, filters, filterOptions }: Props)
                             <ReportInsight
                                 icon={CheckCircle2}
                                 title="Shared filter state"
-                                description="The same filters feed every tab so your previews and downloads stay aligned."
+                                description="Apply filters to refresh previews and downloads together. Each report explains which filters and dates apply."
                             />
                             <Separator />
                             <ReportInsight
@@ -383,15 +388,36 @@ export default function ReportsIndex({ reports, filters, filterOptions }: Props)
                                             <SelectValue placeholder="Any status" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="__all__">Any status</SelectItem>
-                                            <SelectItem value="draft">Draft</SelectItem>
-                                            <SelectItem value="submitted">Submitted</SelectItem>
-                                            <SelectItem value="in_review">In review</SelectItem>
-                                            <SelectItem value="scored">Scored</SelectItem>
-                                            <SelectItem value="closed">Closed</SelectItem>
-                                            <SelectItem value="pending">Pending</SelectItem>
-                                            <SelectItem value="approved">Approved</SelectItem>
-                                            <SelectItem value="rejected">Rejected</SelectItem>
+                                            <SelectGroup>
+                                                <SelectItem value="__all__">Any status</SelectItem>
+                                            </SelectGroup>
+                                            <SelectGroup>
+                                                <SelectLabel>Employee training</SelectLabel>
+                                                <SelectItem value="assigned">Assigned</SelectItem>
+                                                <SelectItem value="in_progress">In progress</SelectItem>
+                                                <SelectItem value="completed">Completed</SelectItem>
+                                                <SelectItem value="overdue">Overdue</SelectItem>
+                                            </SelectGroup>
+                                            <SelectGroup>
+                                                <SelectLabel>Test performance</SelectLabel>
+                                                <SelectItem value="passed">Passed</SelectItem>
+                                                <SelectItem value="failed">Failed</SelectItem>
+                                                <SelectItem value="pending_review">Pending review</SelectItem>
+                                            </SelectGroup>
+                                            <SelectGroup>
+                                                <SelectLabel>Compliance submissions</SelectLabel>
+                                                <SelectItem value="draft">Draft</SelectItem>
+                                                <SelectItem value="submitted">Submitted</SelectItem>
+                                                <SelectItem value="in_review">In review</SelectItem>
+                                                <SelectItem value="scored">Scored</SelectItem>
+                                                <SelectItem value="closed">Closed</SelectItem>
+                                            </SelectGroup>
+                                            <SelectGroup>
+                                                <SelectLabel>Evidence review</SelectLabel>
+                                                <SelectItem value="pending">Pending</SelectItem>
+                                                <SelectItem value="approved">Approved</SelectItem>
+                                                <SelectItem value="rejected">Rejected</SelectItem>
+                                            </SelectGroup>
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -456,27 +482,27 @@ export default function ReportsIndex({ reports, filters, filterOptions }: Props)
                             </TabsList>
 
                             <TabsContent value="training" className="space-y-4">
-                                <ReportWorkspacePanel rows={reports.employeeTraining} filters={form} meta={reportMeta.employeeTraining} />
+                                <ReportWorkspacePanel rows={reports.employeeTraining} filters={filters} meta={reportMeta.employeeTraining} />
                             </TabsContent>
 
                             <TabsContent value="public-training" className="space-y-4">
                                 <ReportWorkspacePanel
                                     rows={reports.publicTrainingAcknowledgements}
-                                    filters={form}
+                                    filters={filters}
                                     meta={reportMeta.publicTrainingAcknowledgements}
                                 />
                             </TabsContent>
 
                             <TabsContent value="tests" className="space-y-4">
-                                <ReportWorkspacePanel rows={reports.testPerformance} filters={form} meta={reportMeta.testPerformance} />
+                                <ReportWorkspacePanel rows={reports.testPerformance} filters={filters} meta={reportMeta.testPerformance} />
                             </TabsContent>
 
                             <TabsContent value="compliance" className="space-y-4">
-                                <ReportWorkspacePanel rows={reports.complianceSummary} filters={form} meta={reportMeta.complianceSummary} />
+                                <ReportWorkspacePanel rows={reports.complianceSummary} filters={filters} meta={reportMeta.complianceSummary} />
                             </TabsContent>
 
                             <TabsContent value="evidence" className="space-y-4">
-                                <ReportWorkspacePanel rows={reports.evidenceStatus} filters={form} meta={reportMeta.evidenceStatus} />
+                                <ReportWorkspacePanel rows={reports.evidenceStatus} filters={filters} meta={reportMeta.evidenceStatus} />
                             </TabsContent>
                         </Tabs>
                     </div>
@@ -679,6 +705,7 @@ function ReportWorkspacePanel({
     const headings = deriveHeadings(previewRows);
     const populatedColumns = headings.length;
     const exportBase = route(meta.excelRoute);
+    const canExport = (usePage<SharedData>().props.auth.permissions ?? []).includes('export reports');
 
     return (
         <div className="space-y-4">
@@ -699,20 +726,22 @@ function ReportWorkspacePanel({
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Button asChild variant="outline">
-                            <a href={buildExportUrl(exportBase, filters, 'xlsx')}>
-                                <FileSpreadsheet className="size-4" />
-                                Export Excel
-                            </a>
-                        </Button>
-                        <Button asChild variant="outline">
-                            <a href={buildExportUrl(route(meta.pdfRoute), filters, 'pdf')}>
-                                <FileText className="size-4" />
-                                Export PDF
-                            </a>
-                        </Button>
-                    </div>
+                    {canExport ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Button asChild variant="outline">
+                                <a href={buildExportUrl(exportBase, filters, 'xlsx')}>
+                                    <FileSpreadsheet className="size-4" />
+                                    Export Excel
+                                </a>
+                            </Button>
+                            <Button asChild variant="outline">
+                                <a href={buildExportUrl(route(meta.pdfRoute), filters, 'pdf')}>
+                                    <FileText className="size-4" />
+                                    Export PDF
+                                </a>
+                            </Button>
+                        </div>
+                    ) : null}
                 </CardHeader>
                 <CardContent className="grid gap-4 md:grid-cols-3">
                     <ReportMiniMetric label="Filtered rows" value={rows.length} />

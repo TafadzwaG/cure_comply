@@ -44,16 +44,7 @@ export default function AcceptInvitation({ invitation }: { invitation: Invitatio
 
     return (
         <>
-            <Head title="Accept Invitation">
-                <link
-                    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
-                    rel="stylesheet"
-                />
-                <style>{`
-                    body { font-family: 'Inter', sans-serif; }
-                    h1, h2, h3, h4, h5 { font-family: 'Plus Jakarta Sans', sans-serif; }
-                `}</style>
-            </Head>
+            <Head title="Accept Invitation" />
 
             <div className="min-h-screen bg-[#f7f9fb] text-[#191c1e]">
                 <div className="mx-auto w-full max-w-[96rem]">
@@ -61,23 +52,23 @@ export default function AcceptInvitation({ invitation }: { invitation: Invitatio
                         <div className="flex flex-col items-center justify-between gap-6 border-b border-[#c3c6d1]/15 bg-[#f2f4f6]/70 px-8 py-6 md:flex-row">
                             <Link href={route('home')} className="flex items-center gap-3">
                                 <img src={privacyCureLogo} alt="Privacy Cure" className="h-9 w-auto" />
-                                <span className="text-lg font-extrabold tracking-tight text-[#002753]">Privacy Cure</span>
+                                <span className="text-lg font-semibold tracking-tight text-[#002753]">Privacy Cure</span>
                             </Link>
 
                             <div className="flex w-full items-center gap-2 overflow-x-auto pb-2 md:w-auto md:pb-0">
                                 <div className="flex shrink-0 items-center gap-2 rounded-full bg-[#002753]/10 px-3 py-1">
                                     <span className="h-2 w-2 rounded-full bg-[#002753]" />
-                                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#002753]">1. Invitation</span>
+                                    <span className="text-[10px] font-semibold uppercase tracking-widest text-[#002753]">1. Invitation</span>
                                 </div>
                                 <div className="h-px w-4 bg-[#c3c6d1]/40" />
                                 <div className="flex shrink-0 items-center gap-2 rounded-full bg-[#002753]/10 px-3 py-1">
                                     <span className="h-2 w-2 rounded-full bg-[#002753]" />
-                                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#002753]">2. Credentials</span>
+                                    <span className="text-[10px] font-semibold uppercase tracking-widest text-[#002753]">2. Credentials</span>
                                 </div>
                                 <div className="h-px w-4 bg-[#c3c6d1]/40" />
                                 <div className="flex shrink-0 items-center gap-2 px-3 py-1">
                                     <span className="h-2 w-2 rounded-full bg-[#c3c6d1]" />
-                                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#434750]">3. Workspace</span>
+                                    <span className="text-[10px] font-semibold uppercase tracking-widest text-[#434750]">3. Workspace</span>
                                 </div>
                             </div>
                         </div>
@@ -85,10 +76,10 @@ export default function AcceptInvitation({ invitation }: { invitation: Invitatio
                         <div className="grid grid-cols-1 lg:grid-cols-12">
                             <div className="border-r border-[#c3c6d1]/15 p-8 md:p-12 lg:col-span-8">
                                 <header className="mb-12">
-                                    <span className="mb-4 inline-flex items-center rounded-full bg-[#00444d] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#00b9ce]">
+                                    <span className="mb-4 inline-flex items-center rounded-full bg-[#00444d] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#00b9ce]">
                                         Invitation acceptance
                                     </span>
-                                    <h1 className="mb-4 text-3xl leading-tight font-bold text-[#002753] md:text-5xl">
+                                    <h1 className="mb-4 text-3xl leading-tight font-semibold text-[#002753] md:text-5xl">
                                         Complete Your Access
                                         <br />
                                         <span className="text-[#194781]">Activation Layer</span>
@@ -100,7 +91,7 @@ export default function AcceptInvitation({ invitation }: { invitation: Invitatio
 
                                 <form onSubmit={submit} noValidate className="space-y-12">
                                     <section className="space-y-8">
-                                        <h3 className="flex items-center gap-3 text-xl font-bold text-[#002753]">
+                                        <h3 className="flex items-center gap-3 text-xl font-semibold text-[#002753]">
                                             <span className="h-6 w-1.5 rounded-full bg-[#00daf3]" />
                                             Invitation identity
                                         </h3>
@@ -128,7 +119,7 @@ export default function AcceptInvitation({ invitation }: { invitation: Invitatio
                                     </section>
 
                                     <section className="space-y-8">
-                                        <h3 className="flex items-center gap-3 text-xl font-bold text-[#002753]">
+                                        <h3 className="flex items-center gap-3 text-xl font-semibold text-[#002753]">
                                             <span className="h-6 w-1.5 rounded-full bg-[#002753]" />
                                             Access credentials
                                         </h3>
@@ -192,7 +183,7 @@ export default function AcceptInvitation({ invitation }: { invitation: Invitatio
                                     </section>
 
                                     <div className="flex items-center justify-between border-t border-[#c3c6d1]/15 pt-8">
-                                        <Link href={route('home')} className="group flex items-center gap-2 text-sm font-bold text-[#002753] hover:underline">
+                                        <Link href={route('home')} className="group flex items-center gap-2 text-sm font-semibold text-[#002753] hover:underline">
                                             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
                                             Back to Welcome
                                         </Link>
@@ -200,7 +191,7 @@ export default function AcceptInvitation({ invitation }: { invitation: Invitatio
                                         <Button
                                             type="submit"
                                             disabled={form.processing}
-                                            className="rounded-full bg-[#002753] px-8 py-6 text-base font-bold text-white shadow-lg shadow-[#002753]/20 hover:bg-[#00444d] hover:text-[#00b9ce]"
+                                            className="rounded-full bg-[#002753] px-8 py-6 text-base font-semibold text-white shadow-lg shadow-[#002753]/20 hover:bg-[#00444d] hover:text-[#00b9ce]"
                                         >
                                             <BadgeCheck className="size-4" />
                                             Activate account
@@ -218,7 +209,7 @@ export default function AcceptInvitation({ invitation }: { invitation: Invitatio
                                     />
                                     <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#002753]/90 via-[#002753]/40 to-transparent p-6">
                                         <ShieldCheck className="mb-3 size-8 text-[#00daf3]" />
-                                        <h4 className="mb-2 text-lg font-bold text-white">Secure first entry</h4>
+                                        <h4 className="mb-2 text-lg font-semibold text-white">Secure first entry</h4>
                                         <p className="text-xs leading-relaxed text-[#83a9ea]">
                                             This one-time flow activates your account and prepares your access path into Privacy Cure Compliance.
                                         </p>
@@ -226,7 +217,7 @@ export default function AcceptInvitation({ invitation }: { invitation: Invitatio
                                 </div>
 
                                 <div className="space-y-6 rounded-2xl border border-[#c3c6d1]/15 bg-white p-6">
-                                    <h5 className="border-b border-[#c3c6d1]/30 pb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#002753]">
+                                    <h5 className="border-b border-[#c3c6d1]/30 pb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#002753]">
                                         Acceptance milestones
                                     </h5>
                                     <ul className="space-y-5">
@@ -295,7 +286,7 @@ function Milestone({
         <li className={`flex items-start gap-3 ${dim ? 'opacity-40' : ''}`}>
             <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${iconClass}`}>{icon}</div>
             <div>
-                <p className="text-xs font-bold text-[#002753]">{title}</p>
+                <p className="text-xs font-semibold text-[#002753]">{title}</p>
                 <p className="mt-1 text-[10px] leading-relaxed text-[#434750]">{description}</p>
             </div>
         </li>

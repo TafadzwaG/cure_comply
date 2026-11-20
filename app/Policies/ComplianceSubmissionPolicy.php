@@ -65,7 +65,7 @@ class ComplianceSubmissionPolicy
 
     public function delete(User $user, ComplianceSubmission $complianceSubmission): bool
     {
-        return $user->can(Permissions::MANAGE_COMPLIANCE_SUBMISSIONS) && $this->sameTenant($user, $complianceSubmission);
+        return $user->isSuperAdmin();
     }
 
     protected function assignedToUserByManager(User $user, ComplianceSubmission $complianceSubmission): bool

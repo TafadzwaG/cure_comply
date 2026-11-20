@@ -1,5 +1,5 @@
-import InputError from '@/components/input-error';
 import { EvidenceReviewDialog } from '@/components/evidence-review-dialog';
+import InputError from '@/components/input-error';
 import { PageHeader } from '@/components/page-header';
 import { StatusBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
@@ -12,10 +12,26 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import PlatformLayout from '@/layouts/platform-layout';
+import { csrfHeaders } from '@/lib/csrf';
 import { formatLongDateTime } from '@/lib/date';
 import { SharedData } from '@/types';
 import { router, useForm, usePage } from '@inertiajs/react';
-import { Building2, CalendarDays, CheckCircle2, ClipboardCheck, Cloud, Download, FileSearch, FileText, Gauge, MessageSquareText, Paperclip, ShieldCheck, UploadCloud } from 'lucide-react';
+import {
+    ArrowLeft,
+    ArrowRight,
+    Building2,
+    CalendarDays,
+    CheckCircle2,
+    ClipboardCheck,
+    Cloud,
+    Download,
+    FileText,
+    Gauge,
+    MessageSquareText,
+    Paperclip,
+    ShieldCheck,
+    UploadCloud,
+} from 'lucide-react';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { toast } from 'sonner';
 
@@ -126,6 +142,7 @@ export default function SubmissionShow({
     const permissions = auth.permissions ?? [];
     const canUploadEvidence = permissions.includes('upload evidence') && abilities.canRespond;
     const canReviewEvidence = permissions.includes('review evidence');
+    const canExport = permissions.includes('export reports');
     const [responseState, setResponseState] = useState<ExistingResponse[]>(submission.responses ?? []);
 
     const sections = submission.framework?.sections ?? [];
@@ -152,6 +169,21 @@ export default function SubmissionShow({
     const completionPercentage = meta.totalQuestions > 0 ? Math.round((answeredCount / meta.totalQuestions) * 100) : 0;
     const latestScore = submission.score?.overall_score ?? null;
     const defaultTab = sections[0] ? `section-${sections[0].id}` : 'review';
+    const [activeTab, setActiveTab] = useState(defaultTab);
+    const goToTab = (value: string) => {
+        setActiveTab(value);
+        window.requestAnimationFrame(() => document.getElementById('submission-section-tabs')?.scrollIntoView({ block: 'start' }));
+    };
+    const sectionNavigation = (index: number) => (
+        <nav aria-label="Section navigation" className="flex items-center justify-between gap-3">
+            <Button type="button" variant="outline" disabled={index === 0} onClick={() => goToTab(`section-${sections[index - 1].id}`)}>
+                <ArrowLeft data-icon="inline-start" /> Previous section
+            </Button>
+            <Button type="button" variant="outline" onClick={() => goToTab(sections[index + 1] ? `section-${sections[index + 1].id}` : 'review')}>
+                {sections[index + 1] ? 'Next section' : 'Review answers'} <ArrowRight data-icon="inline-end" />
+            </Button>
+        </nav>
+    );
     const floatingStatusLabel = submissionStatusLabel(submission.status);
 
     useEffect(() => {
@@ -222,14 +254,46 @@ export default function SubmissionShow({
                             {submission.tenant?.name ?? 'Platform'}
                         </Badge>
                         <StatusBadge value={submission.status} />
+                        {canExport ? (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                    router.get(route('submissions.pdf', submission.id, false), {}, { preserveScroll: true, preserveState: true })
+                                }
+                            >
+                                <Download data-icon="inline-start" /> Export PDF
+                            </Button>
+                        ) : null}
                     </div>
                 </PageHeader>
 
                 <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                    <MetricCard title="Completion" value={`${completionPercentage}%`} detail={`${answeredCount} of ${meta.totalQuestions} questions answered`} icon={ClipboardCheck} />
-                    <MetricCard title="Framework" value={submission.framework?.name ?? 'Unassigned'} detail={submission.framework?.version ? `Version ${submission.framework.version}` : 'Framework version not set'} icon={ShieldCheck} />
-                    <MetricCard title="Current score" value={latestScore !== null ? `${Math.round(latestScore)}%` : 'Pending'} detail={submission.score?.rating ?? 'Not scored yet'} icon={Gauge} />
-                    <MetricCard title="Reporting period" value={submission.reporting_period ?? 'Not set'} detail={submission.submitted_at ? `Submitted ${formatLongDateTime(submission.submitted_at)}` : 'Still in draft'} icon={CalendarDays} />
+                    <MetricCard
+                        title="Completion"
+                        value={`${completionPercentage}%`}
+                        detail={`${answeredCount} of ${meta.totalQuestions} questions answered`}
+                        icon={ClipboardCheck}
+                    />
+                    <MetricCard
+                        title="Framework"
+                        value={submission.framework?.name ?? 'Unassigned'}
+                        detail={submission.framework?.version ? `Version ${submission.framework.version}` : 'Framework version not set'}
+                        icon={ShieldCheck}
+                    />
+                    <MetricCard
+                        title="Current score"
+                        value={latestScore !== null ? `${Math.round(latestScore)}%` : 'Pending'}
+                        detail={submission.score?.rating ?? 'Not scored yet'}
+                        icon={Gauge}
+                    />
+                    <MetricCard
+                        title="Reporting period"
+                        value={submission.reporting_period ?? 'Not set'}
+                        detail={submission.submitted_at ? `Submitted ${formatLongDateTime(submission.submitted_at)}` : 'Still in draft'}
+                        icon={CalendarDays}
+                    />
                 </section>
 
                 <div className="grid gap-6 xl:grid-cols-[1.3fr_0.7fr]">
@@ -238,38 +302,56 @@ export default function SubmissionShow({
                             <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
                                 <div>
                                     <CardTitle>Section answer flow</CardTitle>
-                                    <CardDescription>Each section tracks progress independently so company admins can move through the assessment in a controlled sequence.</CardDescription>
+                                    <CardDescription>
+                                        Each section tracks progress independently so company admins can move through the assessment in a controlled
+                                        sequence.
+                                    </CardDescription>
                                 </div>
-                                <Badge variant="outline" className="rounded-full px-3 py-1 uppercase tracking-[0.18em]">
+                                <Badge variant="outline" className="rounded-full px-3 py-1 tracking-[0.18em] uppercase">
                                     Draft workspace
                                 </Badge>
                             </div>
-                            <Progress value={completionPercentage} className="h-2 bg-muted/45" />
+                            <Progress value={completionPercentage} className="bg-muted/45 h-2" />
                         </CardHeader>
                         <CardContent>
-                            <Tabs defaultValue={defaultTab} className="space-y-4">
+                            <Tabs id="submission-section-tabs" value={activeTab} onValueChange={setActiveTab} className="scroll-mt-20 space-y-4">
                                 <TabsList className="w-full flex-wrap justify-start">
                                     {sections.map((section) => {
-                                        const count = section.questions.filter((question) => filledResponse(responsesByQuestionId.get(question.id))).length;
+                                        const count = section.questions.filter((question) =>
+                                            filledResponse(responsesByQuestionId.get(question.id)),
+                                        ).length;
 
                                         return (
-                                            <TabsTrigger key={section.id} value={`section-${section.id}`}>
+                                            <TabsTrigger
+                                                key={section.id}
+                                                value={`section-${section.id}`}
+                                                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
+                                            >
                                                 {section.name}
-                                                <span className="ml-2 text-xs text-muted-foreground">{count}/{section.questions.length}</span>
+                                                <span className="ml-2 text-xs text-inherit opacity-75">
+                                                    {count}/{section.questions.length}
+                                                </span>
                                             </TabsTrigger>
                                         );
                                     })}
-                                    <TabsTrigger value="review">
+                                    <TabsTrigger
+                                        value="review"
+                                        className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
+                                    >
                                         Review
                                     </TabsTrigger>
                                 </TabsList>
 
-                                {sections.map((section) => (
+                                {sections.map((section, index) => (
                                     <TabsContent key={section.id} value={`section-${section.id}`} className="space-y-4">
+                                        {sectionNavigation(index)}
                                         <Card className="border-border/70 bg-muted/15 shadow-none">
                                             <CardHeader>
                                                 <CardTitle>{section.name}</CardTitle>
-                                                <CardDescription>{section.description || 'Answer the controls below and add comments where business context is needed.'}</CardDescription>
+                                                <CardDescription>
+                                                    {section.description ||
+                                                        'Answer the controls below and add comments where business context is needed.'}
+                                                </CardDescription>
                                             </CardHeader>
                                         </Card>
 
@@ -284,23 +366,41 @@ export default function SubmissionShow({
                                                         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                                                             <div className="space-y-2">
                                                                 <div className="flex flex-wrap items-center gap-2">
-                                                                    {question.code ? <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.16em]">{question.code}</Badge> : null}
-                                                                    <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.16em]">{question.answer_type.replaceAll('_', ' ')}</Badge>
-                                                                    <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.16em]">Weight {question.weight}</Badge>
+                                                                    {question.code ? (
+                                                                        <Badge
+                                                                            variant="outline"
+                                                                            className="rounded-full px-3 py-1 text-[11px] tracking-[0.16em] uppercase"
+                                                                        >
+                                                                            {question.code}
+                                                                        </Badge>
+                                                                    ) : null}
+                                                                    <Badge
+                                                                        variant="outline"
+                                                                        className="rounded-full px-3 py-1 text-[11px] tracking-[0.16em] uppercase"
+                                                                    >
+                                                                        {question.answer_type.replaceAll('_', ' ')}
+                                                                    </Badge>
+                                                                    <Badge className="rounded-full border-0 bg-cyan-100 px-4 py-2 text-sm font-semibold text-cyan-900 hover:bg-cyan-100 dark:bg-cyan-900/50 dark:text-cyan-100 dark:hover:bg-cyan-900/50">
+                                                                        Weight {question.weight}
+                                                                    </Badge>
                                                                 </div>
                                                                 <CardTitle className="text-base leading-7">{question.question_text}</CardTitle>
-                                                                {question.guidance_text ? <CardDescription className="leading-6">{question.guidance_text}</CardDescription> : null}
+                                                                {question.guidance_text ? (
+                                                                    <CardDescription className="leading-6">{question.guidance_text}</CardDescription>
+                                                                ) : null}
                                                             </div>
-                                                            <div className="space-y-2 text-xs text-muted-foreground">
+                                                            <div className="text-muted-foreground space-y-2 text-xs">
                                                                 <div className="flex items-center gap-2">
                                                                     <CheckCircle2 className="size-4" />
                                                                     {question.requires_evidence ? 'Evidence required' : 'Evidence optional'}
                                                                 </div>
                                                                 <div className="flex items-center gap-2">
                                                                     <Paperclip className="size-4" />
-                                                                    {evidenceFiles.length} uploaded evidence file{evidenceFiles.length === 1 ? '' : 's'}
+                                                                    {evidenceFiles.length} uploaded evidence file
+                                                                    {evidenceFiles.length === 1 ? '' : 's'}
                                                                 </div>
-                                                                {existingResponse?.response_score !== null && existingResponse?.response_score !== undefined ? (
+                                                                {existingResponse?.response_score !== null &&
+                                                                existingResponse?.response_score !== undefined ? (
                                                                     <div className="flex items-center gap-2">
                                                                         <Gauge className="size-4" />
                                                                         Response score {Math.round(existingResponse.response_score)}%
@@ -322,7 +422,9 @@ export default function SubmissionShow({
                                                             <Textarea
                                                                 value={response.comment_text}
                                                                 disabled={!abilities.canRespond}
-                                                                onChange={(event) => updateResponse(question.id, { comment_text: event.target.value })}
+                                                                onChange={(event) =>
+                                                                    updateResponse(question.id, { comment_text: event.target.value })
+                                                                }
                                                                 placeholder="Add implementation notes, caveats, or reviewer context."
                                                             />
                                                         </div>
@@ -341,14 +443,26 @@ export default function SubmissionShow({
                                                 </Card>
                                             );
                                         })}
+                                        {sectionNavigation(index)}
                                     </TabsContent>
                                 ))}
 
                                 <TabsContent value="review" className="space-y-4">
+                                    {sections.length > 0 && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={() => goToTab(`section-${sections[sections.length - 1].id}`)}
+                                        >
+                                            <ArrowLeft data-icon="inline-start" /> Previous section
+                                        </Button>
+                                    )}
                                     <Card className="border-border/70 shadow-none">
                                         <CardHeader>
                                             <CardTitle>Review before submit</CardTitle>
-                                            <CardDescription>Check completion, latest score state, and section standing before moving the submission out of draft.</CardDescription>
+                                            <CardDescription>
+                                                Check completion, latest score state, and section standing before moving the submission out of draft.
+                                            </CardDescription>
                                         </CardHeader>
                                         <CardContent className="space-y-6">
                                             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -360,19 +474,21 @@ export default function SubmissionShow({
                                             <div className="space-y-3">
                                                 {(submission.section_scores ?? []).length > 0 ? (
                                                     submission.section_scores?.map((score) => (
-                                                        <div key={score.id} className="rounded-xl border border-border/70 bg-muted/20 p-4">
+                                                        <div key={score.id} className="border-border/70 bg-muted/20 rounded-xl border p-4">
                                                             <div className="flex items-center justify-between gap-3">
                                                                 <div>
                                                                     <p className="font-medium">{score.section?.name ?? 'Section'}</p>
-                                                                    <p className="text-sm text-muted-foreground">{score.rating ?? 'Pending rating'}</p>
+                                                                    <p className="text-muted-foreground text-sm">
+                                                                        {score.rating ?? 'Pending rating'}
+                                                                    </p>
                                                                 </div>
                                                                 <div className="text-lg font-semibold">{Math.round(score.score)}%</div>
                                                             </div>
-                                                            <Progress value={score.score} className="mt-3 h-2 bg-muted/45" />
+                                                            <Progress value={score.score} className="bg-muted/45 mt-3 h-2" />
                                                         </div>
                                                     ))
                                                 ) : (
-                                                    <div className="rounded-xl border border-dashed border-border/70 bg-muted/10 p-5 text-sm text-muted-foreground">
+                                                    <div className="border-border/70 bg-muted/10 text-muted-foreground rounded-xl border border-dashed p-5 text-sm">
                                                         Section scores will appear here after the first scoring pass.
                                                     </div>
                                                 )}
@@ -397,13 +513,17 @@ export default function SubmissionShow({
                                         {form.processing ? 'Saving draft...' : 'Save draft responses'}
                                     </Button>
                                 ) : (
-                                    <div className="rounded-xl border border-dashed border-border/70 bg-background/60 p-4 text-sm text-muted-foreground">
+                                    <div className="border-border/70 bg-background/60 text-muted-foreground rounded-xl border border-dashed p-4 text-sm">
                                         Only the company admin or users assigned to this submission can answer the assessment.
                                     </div>
                                 )}
                                 {abilities.canSubmit && (
                                     <>
-                                        <Button variant="outline" className="w-full" onClick={() => router.post(route('submissions.submit', submission.id, false))}>
+                                        <Button
+                                            variant="outline"
+                                            className="w-full"
+                                            onClick={() => router.post(route('submissions.submit', submission.id, false))}
+                                        >
                                             <ShieldCheck className="size-4" />
                                             Submit for review
                                         </Button>
@@ -411,7 +531,11 @@ export default function SubmissionShow({
                                 )}
                                 {abilities.canRecalculate && (
                                     <>
-                                        <Button variant="outline" className="w-full" onClick={() => router.post(route('submissions.recalculate', submission.id, false))}>
+                                        <Button
+                                            variant="outline"
+                                            className="w-full"
+                                            onClick={() => router.post(route('submissions.recalculate', submission.id, false))}
+                                        >
                                             <Gauge className="size-4" />
                                             Recalculate score
                                         </Button>
@@ -423,14 +547,36 @@ export default function SubmissionShow({
                         <Card className="border-border/70 shadow-none">
                             <CardHeader>
                                 <CardTitle>Submission guidance</CardTitle>
-                                <CardDescription>Use the answer type intentionally so the scoring engine and reviewers get usable evidence.</CardDescription>
+                                <CardDescription>
+                                    Use the answer type intentionally so the scoring engine and reviewers get usable evidence.
+                                </CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4 text-sm">
-                                <GuidanceRow icon={ClipboardCheck} title="Yes / no / partial controls" description="Use these for policy or control maturity questions that should directly affect the compliance score." />
-                                <GuidanceRow icon={FileText} title="Text controls" description="Use narrative answers when the framework expects explanation instead of a fixed scoreable choice." />
-                                <GuidanceRow icon={Gauge} title="Score controls" description="Provide a numeric value only when the question explicitly expects a measurable score." />
-                                <GuidanceRow icon={CalendarDays} title="Date controls" description="Capture dates for policy review cycles, audits, or regulatory milestones." />
-                                <GuidanceRow icon={Paperclip} title="Evidence handling" description="Upload supporting files after a response exists. Reviewers can approve, reject, or keep evidence pending, and scoring will react accordingly." />
+                                <GuidanceRow
+                                    icon={ClipboardCheck}
+                                    title="Yes / no / partial controls"
+                                    description="Use these for policy or control maturity questions that should directly affect the compliance score."
+                                />
+                                <GuidanceRow
+                                    icon={FileText}
+                                    title="Text controls"
+                                    description="Use narrative answers when the framework expects explanation instead of a fixed scoreable choice."
+                                />
+                                <GuidanceRow
+                                    icon={Gauge}
+                                    title="Score controls"
+                                    description="Provide a numeric value only when the question explicitly expects a measurable score."
+                                />
+                                <GuidanceRow
+                                    icon={CalendarDays}
+                                    title="Date controls"
+                                    description="Capture dates for policy review cycles, audits, or regulatory milestones."
+                                />
+                                <GuidanceRow
+                                    icon={Paperclip}
+                                    title="Evidence handling"
+                                    description="Upload supporting files after a response exists. Reviewers can approve, reject, or keep evidence pending, and scoring will react accordingly."
+                                />
                             </CardContent>
                         </Card>
                     </div>
@@ -505,28 +651,25 @@ function EvidencePanel({
             const formData = new FormData();
             formData.append('file', selectedFile);
 
-            const csrfToken = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content;
             const response = await fetch(
-                route(
-                    'submissions.questions.evidence.store',
-                    { complianceSubmission: submissionId, complianceQuestion: questionId },
-                    false,
-                ),
+                route('submissions.questions.evidence.store', { complianceSubmission: submissionId, complianceQuestion: questionId }, false),
                 {
                     method: 'POST',
                     headers: {
                         Accept: 'application/json',
                         'X-Requested-With': 'XMLHttpRequest',
-                        ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                        ...csrfHeaders(),
                     },
                     credentials: 'same-origin',
                     body: formData,
                 },
             );
 
-            const payload = (await response.json().catch(() => null)) as
-                | { message?: string; response?: ExistingResponse; errors?: Record<string, string[]> }
-                | null;
+            const payload = (await response.json().catch(() => null)) as {
+                message?: string;
+                response?: ExistingResponse;
+                errors?: Record<string, string[]>;
+            } | null;
 
             if (!response.ok) {
                 const message = payload?.errors?.file?.[0] ?? payload?.message ?? 'Failed to upload evidence file.';
@@ -552,7 +695,7 @@ function EvidencePanel({
     };
 
     return (
-        <Card className="border-dashed border-border/70 shadow-none">
+        <Card className="border-border/70 border-dashed shadow-none">
             <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -607,34 +750,23 @@ function EvidencePanel({
                                 <p className="text-sm font-medium text-[#0F2E52] dark:text-blue-200">
                                     {selectedFile ? selectedFile.name : 'Drop evidence here or click to browse'}
                                 </p>
-                                <p className="mt-1 text-xs text-muted-foreground">
-                                    PDF, Word, Excel, CSV, PNG, or JPG. Maximum file size is 20MB.
-                                </p>
+                                <p className="text-muted-foreground mt-1 text-xs">PDF, Word, Excel, CSV, PNG, or JPG. Maximum file size is 20MB.</p>
                                 {selectedFile ? (
-                                    <p className="mt-2 text-xs font-medium text-[#14417A]">
-                                        Selected file: {formatFileSize(selectedFile.size)}
-                                    </p>
+                                    <p className="mt-2 text-xs font-medium text-[#14417A]">Selected file: {formatFileSize(selectedFile.size)}</p>
                                 ) : null}
                             </div>
                             <InputError message={uploadError ?? undefined} />
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-muted-foreground text-xs">
                                 Uploading here automatically creates the draft response record if it does not exist yet.
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
-                            <Button
-                                onClick={handleUpload}
-                                disabled={isUploading || !selectedFile}
-                            >
+                            <Button onClick={handleUpload} disabled={isUploading || !selectedFile}>
                                 <UploadCloud className="size-4" />
                                 {isUploading ? 'Uploading...' : responseId ? 'Upload evidence' : 'Create response and upload'}
                             </Button>
                             {selectedFile ? (
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={resetUpload}
-                                >
+                                <Button type="button" variant="outline" onClick={resetUpload}>
                                     Clear file
                                 </Button>
                             ) : null}
@@ -645,12 +777,13 @@ function EvidencePanel({
                 <div className="space-y-3">
                     {evidenceFiles.length > 0 ? (
                         evidenceFiles.map((file) => (
-                            <div key={file.id} className="rounded-xl border border-border/70 bg-background p-4">
+                            <div key={file.id} className="border-border/70 bg-background rounded-xl border p-4">
                                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                                     <div className="space-y-1">
                                         <p className="font-medium">{file.original_name}</p>
-                                        <p className="text-sm text-muted-foreground">
-                                            {file.uploader?.name ?? 'Unknown'} · {formatLongDateTime(file.uploaded_at)} · {formatFileSize(file.file_size)}
+                                        <p className="text-muted-foreground text-sm">
+                                            {file.uploader?.name ?? 'Unknown'} · {formatLongDateTime(file.uploaded_at)} ·{' '}
+                                            {formatFileSize(file.file_size)}
                                         </p>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-2">
@@ -665,14 +798,14 @@ function EvidencePanel({
                                     </div>
                                 </div>
                                 {file.reviews?.[0]?.review_comment ? (
-                                    <div className="mt-3 rounded-lg border border-border/70 bg-muted/15 p-3 text-sm text-muted-foreground">
+                                    <div className="border-border/70 bg-muted/15 text-muted-foreground mt-3 rounded-lg border p-3 text-sm">
                                         Latest reviewer comment: {file.reviews[0].review_comment}
                                     </div>
                                 ) : null}
                             </div>
                         ))
                     ) : (
-                        <div className="rounded-xl border border-dashed border-border/70 bg-muted/10 p-4 text-sm text-muted-foreground">
+                        <div className="border-border/70 bg-muted/10 text-muted-foreground rounded-xl border border-dashed p-4 text-sm">
                             No evidence files uploaded for this response yet.
                         </div>
                     )}
@@ -697,17 +830,24 @@ function AnswerField({
         return (
             <div className="space-y-3">
                 <Label>Answer</Label>
-                <RadioGroup value={response.answer_value} onValueChange={(value) => onChange({ answer_value: value })} className="grid gap-3 md:grid-cols-3">
+                <RadioGroup
+                    value={response.answer_value}
+                    onValueChange={(value) => onChange({ answer_value: value })}
+                    className="grid gap-3 md:grid-cols-3"
+                >
                     {[
                         { value: 'yes', label: 'Yes' },
                         { value: 'partial', label: 'Partial' },
                         { value: 'no', label: 'No' },
                     ].map((option) => (
-                        <label key={option.value} className={`flex items-start gap-3 rounded-xl border border-border/70 bg-muted/20 p-4 ${disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}>
+                        <label
+                            key={option.value}
+                            className={`border-border/70 bg-muted/20 flex items-start gap-3 rounded-xl border p-4 ${disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
+                        >
                             <RadioGroupItem value={option.value} disabled={disabled} className="mt-1" />
                             <div>
                                 <p className="font-medium">{option.label}</p>
-                                <p className="text-sm text-muted-foreground">Select the best maturity signal for this control.</p>
+                                <p className="text-muted-foreground text-sm">Select the best maturity signal for this control.</p>
                             </div>
                         </label>
                     ))}
@@ -717,14 +857,47 @@ function AnswerField({
     }
 
     if (question.answer_type === 'text') {
-        return <div className="space-y-2"><Label>Answer</Label><Textarea value={response.answer_text} disabled={disabled} onChange={(event) => onChange({ answer_text: event.target.value })} placeholder="Write the narrative response for this control." /></div>;
+        return (
+            <div className="space-y-2">
+                <Label>Answer</Label>
+                <Textarea
+                    value={response.answer_text}
+                    disabled={disabled}
+                    onChange={(event) => onChange({ answer_text: event.target.value })}
+                    placeholder="Write the narrative response for this control."
+                />
+            </div>
+        );
     }
 
     if (question.answer_type === 'score') {
-        return <div className="space-y-2"><Label>Numeric score</Label><Input type="number" min="0" step="0.01" value={response.answer_value} disabled={disabled} onChange={(event) => onChange({ answer_value: event.target.value })} placeholder="Enter score" /></div>;
+        return (
+            <div className="space-y-2">
+                <Label>Numeric score</Label>
+                <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={response.answer_value}
+                    disabled={disabled}
+                    onChange={(event) => onChange({ answer_value: event.target.value })}
+                    placeholder="Enter score"
+                />
+            </div>
+        );
     }
 
-    return <div className="space-y-2"><Label>Date answer</Label><Input type="date" value={response.answer_value} disabled={disabled} onChange={(event) => onChange({ answer_value: event.target.value })} /></div>;
+    return (
+        <div className="space-y-2">
+            <Label>Date answer</Label>
+            <Input
+                type="date"
+                value={response.answer_value}
+                disabled={disabled}
+                onChange={(event) => onChange({ answer_value: event.target.value })}
+            />
+        </div>
+    );
 }
 
 function MetricCard({ title, value, detail, icon: Icon }: { title: string; value: string; detail: string; icon: typeof ClipboardCheck }) {
@@ -732,18 +905,25 @@ function MetricCard({ title, value, detail, icon: Icon }: { title: string; value
         <Card className="border-border/70 shadow-none">
             <CardContent className="flex items-start justify-between gap-4 p-5">
                 <div className="space-y-2">
-                    <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{title}</p>
+                    <p className="text-muted-foreground text-xs tracking-[0.18em] uppercase">{title}</p>
                     <p className="text-2xl font-semibold tracking-tight">{value}</p>
-                    <p className="text-sm text-muted-foreground">{detail}</p>
+                    <p className="text-muted-foreground text-sm">{detail}</p>
                 </div>
-                <div className="rounded-lg border border-border/70 bg-muted/35 p-2.5"><Icon className="size-4" /></div>
+                <div className="border-border/70 bg-muted/35 rounded-lg border p-2.5">
+                    <Icon className="size-4" />
+                </div>
             </CardContent>
         </Card>
     );
 }
 
 function ReviewStat({ label, value }: { label: string; value: string }) {
-    return <div className="rounded-xl border border-border/70 bg-muted/15 p-4"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p><p className="mt-2 text-2xl font-semibold tracking-tight">{value}</p></div>;
+    return (
+        <div className="border-border/70 bg-muted/15 rounded-xl border p-4">
+            <p className="text-muted-foreground text-xs tracking-[0.18em] uppercase">{label}</p>
+            <p className="mt-2 text-2xl font-semibold tracking-tight">{value}</p>
+        </div>
+    );
 }
 
 function FloatingSubmissionBubble({
@@ -766,14 +946,9 @@ function FloatingSubmissionBubble({
     onSave: () => void;
 }) {
     return (
-        <div className="pointer-events-none fixed left-4 right-4 top-20 z-40 sm:left-auto sm:right-6 sm:w-[340px]">
+        <div className="pointer-events-none fixed top-20 right-4 left-4 z-40 sm:right-6 sm:left-auto sm:w-[340px]">
             <div className="pointer-events-auto relative overflow-visible">
-                <div className="absolute -left-2 top-7 h-14 w-14 rounded-full border border-[#14417A]/15 bg-background/95 shadow-xl dark:border-blue-900/40 dark:bg-slate-950/90" />
-                <div className="absolute left-10 top-0 h-16 w-16 rounded-full border border-[#14417A]/15 bg-background/95 shadow-xl dark:border-blue-900/40 dark:bg-slate-950/90" />
-                <div className="absolute right-16 -top-2 h-12 w-12 rounded-full border border-[#14417A]/15 bg-background/95 shadow-xl dark:border-blue-900/40 dark:bg-slate-950/90" />
-                <div className="absolute right-3 top-6 h-14 w-14 rounded-full border border-[#14417A]/15 bg-background/95 shadow-xl dark:border-blue-900/40 dark:bg-slate-950/90" />
-
-                <div className="relative rounded-[32px] border border-[#14417A]/15 bg-background/95 p-4 shadow-2xl backdrop-blur dark:border-blue-900/40 dark:bg-slate-950/90">
+                <div className="bg-background/95 relative rounded-xl p-4 shadow-lg backdrop-blur dark:bg-slate-950/90">
                     <div className="flex items-start gap-3">
                         <div className="rounded-2xl bg-[#14417A]/10 p-2.5 text-[#14417A] dark:bg-blue-950/50 dark:text-blue-300">
                             <Cloud className="size-4" />
@@ -782,12 +957,12 @@ function FloatingSubmissionBubble({
                             <div className="flex items-center gap-2">
                                 <span className="text-sm font-semibold text-[#0F2E52] dark:text-blue-100">{status}</span>
                                 {hasUnsavedChanges ? (
-                                    <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+                                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium tracking-[0.16em] text-amber-700 uppercase dark:bg-amber-950/30 dark:text-amber-300">
                                         Unsaved changes
                                     </span>
                                 ) : null}
                             </div>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-muted-foreground text-sm">
                                 {answeredCount} {answeredCount === 1 ? 'draft question answered' : 'draft questions answered'}
                                 {totalQuestions > 0 ? ` of ${totalQuestions}` : ''}
                             </p>
@@ -815,12 +990,6 @@ function FloatingSubmissionBubble({
                         </div>
                     </div>
                 </div>
-                <div className="absolute -bottom-1 left-24 h-6 w-10 rounded-full border border-[#14417A]/15 bg-background/95 shadow-lg dark:border-blue-900/40 dark:bg-slate-950/90" />
-                <div className="absolute bottom-1 left-32 h-4 w-6 rounded-full border border-[#14417A]/15 bg-background/95 shadow-lg dark:border-blue-900/40 dark:bg-slate-950/90" />
-                <div className="absolute -bottom-2 left-28 h-5 w-5 rounded-full border border-[#14417A]/15 bg-background/95 shadow-lg dark:border-blue-900/40 dark:bg-slate-950/90" />
-                <div className="absolute -bottom-1 left-28 text-[#14417A] dark:text-blue-300">
-                    <ClipboardCheck className="size-3.5" />
-                </div>
             </div>
         </div>
     );
@@ -829,10 +998,12 @@ function FloatingSubmissionBubble({
 function GuidanceRow({ icon: Icon, title, description }: { icon: typeof ClipboardCheck; title: string; description: string }) {
     return (
         <div className="flex items-start gap-3">
-            <div className="rounded-lg border border-border/70 bg-muted/25 p-2"><Icon className="size-4" /></div>
+            <div className="border-border/70 bg-muted/25 rounded-lg border p-2">
+                <Icon className="size-4" />
+            </div>
             <div className="space-y-1">
                 <p className="text-sm font-medium">{title}</p>
-                <p className="text-sm leading-6 text-muted-foreground">{description}</p>
+                <p className="text-muted-foreground text-sm leading-6">{description}</p>
             </div>
         </div>
     );

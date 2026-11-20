@@ -23,7 +23,7 @@ class TestController extends Controller
 {
     use InteractsWithIndexTables;
 
-    public function index(Request $request): Response|StreamedResponse
+    public function index(Request $request): Response|RedirectResponse|StreamedResponse
     {
         $this->authorize('viewAny', Test::class);
 
@@ -75,6 +75,7 @@ class TestController extends Controller
             'tests' => $query->paginate($this->perPage($filters))->withQueryString(),
             'courses' => Course::query()->orderBy('title')->get(),
             'filters' => $filters,
+            'canManage' => ($user?->hasRole('company_admin') || $user?->can(Permissions::MANAGE_TESTS)) ?? false,
             'stats' => [
                 'total' => Test::query()->count(),
                 'published' => Test::query()->where('status', 'published')->count(),
@@ -279,6 +280,6 @@ class TestController extends Controller
         $test->delete();
         app(\App\Services\AuditLogService::class)->logModelDeleted('test_deleted', $test, $oldValues);
 
-        return back()->with('success', 'Test deleted.');
+        return redirect()->route('tests.index')->with('success', 'Test deleted.');
     }
 }

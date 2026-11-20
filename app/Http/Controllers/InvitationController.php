@@ -24,7 +24,7 @@ class InvitationController extends Controller
     {
     }
 
-    public function index(Request $request): Response|StreamedResponse
+    public function index(Request $request): Response|RedirectResponse|StreamedResponse
     {
         $this->authorize('viewAny', Invitation::class);
 

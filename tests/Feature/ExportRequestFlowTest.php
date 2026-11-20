@@ -104,6 +104,39 @@ class ExportRequestFlowTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_completed_export_with_a_missing_file_returns_not_found(): void
+    {
+        Storage::fake('private');
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $tenant = Tenant::factory()->create(['status' => 'active']);
+        $owner = User::factory()->forTenant($tenant)->create();
+        $owner->assignRole('company_admin');
+
+        EmployeeProfile::factory()->create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $owner->id,
+            'job_title' => 'Compliance Lead',
+            'branch' => 'Harare',
+            'phone' => '+263771000000',
+        ]);
+
+        $exportRequest = ExportRequest::query()->create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $owner->id,
+            'source' => 'reports.employee-training',
+            'format' => 'pdf',
+            'status' => 'completed',
+            'file_name' => 'employee-training.pdf',
+            'file_path' => 'exports/test/employee-training.pdf',
+            'completed_at' => now(),
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('exports.download', $exportRequest))
+            ->assertNotFound();
+    }
+
     public function test_exports_page_lists_the_current_users_export_requests(): void
     {
         $this->seed(RolesAndPermissionsSeeder::class);

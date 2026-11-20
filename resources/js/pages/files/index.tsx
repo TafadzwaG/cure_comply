@@ -1,4 +1,5 @@
 import moment from 'moment';
+import { ShareLinkButton } from '@/components/share-link-button';
 
 import { DataIndexPage } from '@/components/data-index-page';
 import { EmptyState } from '@/components/empty-state';
@@ -140,8 +141,9 @@ export default function LibraryFilesIndex({ files, filters, stats, categories, t
                             : []),
                     ]}
                     paginated={files}
+                    headerTone="soft"
                     tableTitle="Document library"
-                    tableDescription="Files are stored privately and only downloaded through an authorized route."
+                    tableDescription="Files are private unless a file manager enables a public download link."
                     tableToolbarAddon={tabAddon}
                 >
                     {files.data.length ? (
@@ -200,6 +202,7 @@ export default function LibraryFilesIndex({ files, filters, stats, categories, t
                                                             Download
                                                         </a>
                                                     </Button>
+                                                    {file.abilities.canEdit ? <PublicFileLink file={file} /> : null}
                                                     {file.abilities.canEdit || file.abilities.canDelete ? (
                                                         <DropdownMenu>
                                                             <DropdownMenuTrigger asChild>
@@ -660,4 +663,37 @@ function formatFileSize(bytes?: number | null) {
 
 function sanitizeFilters(filters: Record<string, string | number | null | undefined>) {
     return Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== '' && value !== null && value !== undefined));
+}
+
+function PublicFileLink({ file }: { file: LibraryFileSummary }) {
+    const [open, setOpen] = useState(false);
+    const form = useForm({});
+    const url = file.public_download_url ? new URL(file.public_download_url, window.location.origin).href : null;
+
+    return (
+        <>
+            <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Public link</Button>
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Share {file.title}</DialogTitle>
+                        <DialogDescription>Anyone with the public link can download this file without signing in. You can disable the link at any time.</DialogDescription>
+                    </DialogHeader>
+                    {url ? (
+                        <div className="flex items-center gap-2">
+                            <Input aria-label="Public download link" readOnly value={url} onFocus={(event) => event.target.select()} />
+                            <ShareLinkButton url={url} title={file.title} />
+                        </div>
+                    ) : null}
+                    <DialogFooter>
+                        {url ? (
+                            <Button variant="destructive" disabled={form.processing} onClick={() => form.delete(`/files/${file.id}/public-link`, { preserveScroll: true })}>Disable public link</Button>
+                        ) : (
+                            <Button disabled={form.processing} onClick={() => form.post(`/files/${file.id}/public-link`, { preserveScroll: true })}>Enable public link</Button>
+                        )}
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </>
+    );
 }

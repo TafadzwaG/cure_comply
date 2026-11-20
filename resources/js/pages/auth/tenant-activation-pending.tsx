@@ -33,13 +33,7 @@ export default function TenantActivationPending() {
     return (
         <>
             <Head title="Workspace activation pending">
-                <link
-                    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
-                    rel="stylesheet"
-                />
                 <style>{`
-                    body { font-family: 'Inter', sans-serif; }
-                    h1, h2, h3, h4, h5 { font-family: 'Plus Jakarta Sans', sans-serif; }
                     .tenant-activation-root { background: #f7f9fb; color: #191c1e; }
                     .dark .tenant-activation-root { background: #020817; color: #f8fafc; }
                     .dark .tenant-activation-root .tenant-activation-shell {
@@ -87,23 +81,23 @@ export default function TenantActivationPending() {
                         <div className="tenant-activation-topbar flex flex-col items-center justify-between gap-6 border-b border-[#c3c6d1]/15 bg-[#f2f4f6]/70 px-8 py-6 md:flex-row">
                             <Link href={route('home')} className="flex items-center gap-3">
                                 <img src={privacyCureLogo} alt="Privacy Cure" className="h-9 w-auto" />
-                                <span className="tenant-activation-brand text-lg font-extrabold tracking-tight text-[#002753]">Privacy Cure</span>
+                                <span className="tenant-activation-brand text-lg font-semibold tracking-tight text-[#002753]">Privacy Cure</span>
                             </Link>
 
                             <div className="flex w-full items-center gap-2 overflow-x-auto pb-2 md:w-auto md:pb-0">
                                 <div className="flex shrink-0 items-center gap-2 rounded-full bg-[#002753]/10 px-3 py-1">
                                     <span className="h-2 w-2 rounded-full bg-[#002753]" />
-                                    <span className="tenant-activation-step text-[10px] font-bold uppercase tracking-widest text-[#002753]">1. Registration submitted</span>
+                                    <span className="tenant-activation-step text-[10px] font-semibold uppercase tracking-widest text-[#002753]">1. Registration submitted</span>
                                 </div>
                                 <div className="h-px w-4 bg-[#c3c6d1]/40" />
                                 <div className="flex shrink-0 items-center gap-2 rounded-full bg-[#002753]/10 px-3 py-1">
                                     <span className="h-2 w-2 rounded-full bg-[#002753]" />
-                                    <span className="tenant-activation-step text-[10px] font-bold uppercase tracking-widest text-[#002753]">2. Review in progress</span>
+                                    <span className="tenant-activation-step text-[10px] font-semibold uppercase tracking-widest text-[#002753]">2. Review in progress</span>
                                 </div>
                                 <div className="h-px w-4 bg-[#c3c6d1]/40" />
                                 <div className="flex shrink-0 items-center gap-2 px-3 py-1">
                                     <span className="h-2 w-2 rounded-full bg-[#c3c6d1]" />
-                                    <span className="tenant-activation-step-muted text-[10px] font-bold uppercase tracking-widest text-[#434750]">3. Workspace activation</span>
+                                    <span className="tenant-activation-step-muted text-[10px] font-semibold uppercase tracking-widest text-[#434750]">3. Workspace activation</span>
                                 </div>
                             </div>
                         </div>
@@ -111,10 +105,10 @@ export default function TenantActivationPending() {
                         <div className="grid grid-cols-1 lg:grid-cols-12">
                             <div className="border-r border-[#c3c6d1]/15 p-8 md:p-12 lg:col-span-8">
                                 <header className="mb-12">
-                                    <span className="mb-4 inline-flex items-center rounded-full bg-[#00444d] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#00b9ce]">
+                                    <span className="mb-4 inline-flex items-center rounded-full bg-[#00444d] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#00b9ce]">
                                         Workspace status
                                     </span>
-                                    <h1 className="mb-4 text-3xl leading-tight font-bold text-[#002753] md:text-5xl">
+                                    <h1 className="mb-4 text-3xl leading-tight font-semibold text-[#002753] md:text-5xl">
                                         Registration received for <br />
                                         <span className="text-[#194781]">{tenant.name}</span>
                                     </h1>
@@ -149,7 +143,7 @@ export default function TenantActivationPending() {
                                 )}
 
                                 <div className="tenant-activation-card mt-10 rounded-2xl border border-[#c3c6d1]/15 bg-white p-6">
-                                    <h3 className="text-lg font-bold text-[#002753]">What you can expect</h3>
+                                    <h3 className="text-lg font-semibold text-[#002753]">What you can expect</h3>
                                     <ul className="mt-5 space-y-4 text-sm leading-6 text-[#434750]">
                                         <li className="flex gap-3">
                                             <span className="mt-1 h-2.5 w-2.5 rounded-full bg-[#083d77]" />
@@ -167,11 +161,11 @@ export default function TenantActivationPending() {
                                 </div>
 
                                 <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#c3c6d1]/15 pt-8">
-                                    <Link href={route('home')} className="tenant-activation-link text-sm font-bold text-[#002753] hover:underline">
+                                    <Link href={route('home')} className="tenant-activation-link text-sm font-semibold text-[#002753] hover:underline">
                                         Back to home
                                     </Link>
 
-                                    <Button asChild className="rounded-full bg-[#002753] px-8 py-6 text-base font-bold text-white shadow-lg shadow-[#002753]/20">
+                                    <Button asChild className="rounded-full bg-[#002753] px-8 py-6 text-base font-semibold text-white shadow-lg shadow-[#002753]/20">
                                         <Link href={route('logout')} method="post" as="button">
                                             <LogOut className="size-4" />
                                             Sign out
@@ -189,7 +183,7 @@ export default function TenantActivationPending() {
                                     />
                                     <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#002753]/90 via-[#002753]/40 to-transparent p-6">
                                         <ShieldCheck className="mb-3 size-8 text-[#00daf3]" />
-                                        <h4 className="mb-2 text-lg font-bold text-white">Activation in progress</h4>
+                                        <h4 className="mb-2 text-lg font-semibold text-white">Activation in progress</h4>
                                         <p className="text-xs leading-relaxed text-[#83a9ea]">
                                             We hold access until the workspace is approved, so the platform opens with the correct tenant state from day one.
                                         </p>
@@ -197,7 +191,7 @@ export default function TenantActivationPending() {
                                 </div>
 
                                 <div className="tenant-activation-card space-y-6 rounded-2xl border border-[#c3c6d1]/15 bg-white p-6">
-                                    <h5 className="border-b border-[#c3c6d1]/30 pb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#002753]">
+                                    <h5 className="border-b border-[#c3c6d1]/30 pb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#002753]">
                                         Activation milestones
                                     </h5>
                                     <ul className="space-y-5">
@@ -241,8 +235,8 @@ function InfoStat({
     return (
         <div className="tenant-activation-card rounded-2xl border border-[#c3c6d1]/15 bg-white p-6">
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#d6e3ff] text-[#083d77]">{icon}</div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#434750]">{label}</p>
-            <p className="mt-3 text-lg font-bold text-[#002753]">{value}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#434750]">{label}</p>
+            <p className="mt-3 text-lg font-semibold text-[#002753]">{value}</p>
             <p className="mt-2 text-sm leading-6 text-[#434750]">{description}</p>
         </div>
     );
@@ -275,7 +269,7 @@ function StatusMilestone({
         <li className={`flex items-start gap-3 ${state === 'upcoming' ? 'opacity-50' : ''}`}>
             <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${wrapperClass}`}>{icon}</div>
             <div>
-                <p className="text-xs font-bold text-[#002753]">{title}</p>
+                <p className="text-xs font-semibold text-[#002753]">{title}</p>
                 <p className="mt-1 text-[10px] leading-relaxed text-[#434750]">{description}</p>
             </div>
         </li>

@@ -5,7 +5,7 @@ import { Separator } from '@/components/ui/separator';
 import { ScoreDonut } from '@/components/score-donut';
 import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 export interface BreakdownItem {
     label: string;
@@ -336,4 +336,175 @@ function TrendBar({ value, max, className }: { value: number; max: number; class
     const height = Math.max((value / max) * 100, value > 0 ? 8 : 2);
 
     return <div className={`w-3 rounded-sm ${className}`} style={{ height: `${height}%`, opacity: Math.max(0.32, value / max) }} />;
+}
+
+export interface HeroChartSeries {
+    key: 'primary' | 'secondary' | 'tertiary';
+    label: string;
+    /** Tailwind text-color class; the chart resolves stroke and gradient fill from it. */
+    tone: string;
+}
+
+/**
+ * Compact area chart plus per-series totals, sized to sit in the hero card's
+ * CardContent so the panel fills the row its taller sibling card creates.
+ */
+export function DashboardHeroChart({
+    points,
+    series,
+    caption,
+    emptyMessage = 'No activity recorded for this period yet.',
+}: {
+    points: TrendSeriesPoint[];
+    series: HeroChartSeries[];
+    caption: string;
+    emptyMessage?: string;
+}) {
+    const reactId = useId();
+    const gradientId = (key: string) => `hero-chart-${reactId.replace(/:/g, '')}-${key}`;
+
+    const valueAt = (point: TrendSeriesPoint, key: HeroChartSeries['key']) => point[key] ?? 0;
+
+    const allValues = points.flatMap((point) => series.map((item) => valueAt(point, item.key)));
+    const max = Math.max(...allValues, 1);
+    const hasData = allValues.some((value) => value > 0);
+
+    const xAt = (index: number) => (points.length <= 1 ? 50 : (index / (points.length - 1)) * 100);
+    const yAt = (value: number) => 96 - (value / max) * 84;
+
+    return (
+        <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{caption}</p>
+                <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+                    {series.map((item) => (
+                        <span key={item.key} className="inline-flex items-center gap-2">
+                            <span className={`size-2 rounded-full bg-current ${item.tone}`} />
+                            {item.label}
+                        </span>
+                    ))}
+                </div>
+            </div>
+
+            <div className="relative h-44 w-full overflow-hidden rounded-lg border border-border/70 bg-muted/30">
+                <svg className="h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={caption}>
+                    <defs>
+                        {series.map((item) => (
+                            <linearGradient key={item.key} id={gradientId(item.key)} className={item.tone} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="currentColor" stopOpacity="0.3" />
+                                <stop offset="100%" stopColor="currentColor" stopOpacity="0.02" />
+                            </linearGradient>
+                        ))}
+                    </defs>
+
+                    {[0, 1, 2, 3].map((line) => (
+                        <line
+                            key={line}
+                            x1="0"
+                            x2="100"
+                            y1={12 + line * 28}
+                            y2={12 + line * 28}
+                            stroke="currentColor"
+                            strokeWidth="1"
+                            strokeDasharray="2 3"
+                            vectorEffect="non-scaling-stroke"
+                            className="text-border"
+                        />
+                    ))}
+
+                    {hasData
+                        ? series.map((item) => {
+                              const coords = points.map(
+                                  (point, index) => [xAt(index), yAt(valueAt(point, item.key))] as [number, number],
+                              );
+                              const line = buildSmoothPath(coords);
+
+                              if (!line) {
+                                  return null;
+                              }
+
+                              return (
+                                  <g key={item.key} className={item.tone}>
+                                      <path d={`${line} L 100 100 L 0 100 Z`} fill={`url(#${gradientId(item.key)})`} stroke="none" />
+                                      <path
+                                          d={line}
+                                          fill="none"
+                                          stroke="currentColor"
+                                          strokeWidth="2"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          vectorEffect="non-scaling-stroke"
+                                      />
+                                  </g>
+                              );
+                          })
+                        : null}
+                </svg>
+
+                {hasData ? null : (
+                    <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-muted-foreground">
+                        {emptyMessage}
+                    </div>
+                )}
+            </div>
+
+            <div className="flex justify-between gap-2 text-xs text-muted-foreground">
+                {points.map((point) => (
+                    <span key={point.label}>{point.label}</span>
+                ))}
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+                {series.map((item) => {
+                    const values = points.map((point) => valueAt(point, item.key));
+                    const total = values.reduce((sum, value) => sum + value, 0);
+                    const latest = values[values.length - 1] ?? 0;
+                    const previous = values[values.length - 2] ?? 0;
+                    const delta = latest - previous;
+
+                    return (
+                        <div key={item.key} className="rounded-lg border border-border/70 bg-muted/30 p-4">
+                            <div className="flex items-center gap-2">
+                                <span className={`size-2 rounded-full bg-current ${item.tone}`} />
+                                <span className="text-xs uppercase tracking-[0.16em] text-muted-foreground">{item.label}</span>
+                            </div>
+                            <div className="mt-2 flex items-baseline gap-2">
+                                <span className="text-xl font-semibold tabular-nums text-foreground">{total}</span>
+                                <span className="text-xs tabular-nums text-muted-foreground">
+                                    {delta === 0 ? 'no change' : `${delta > 0 ? '+' : ''}${delta} vs prev.`}
+                                </span>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
+
+/** Catmull-Rom control points converted to cubic beziers, clamped to the viewBox. */
+function buildSmoothPath(coords: [number, number][]) {
+    if (coords.length < 2) {
+        return '';
+    }
+
+    const clampY = (value: number) => Math.max(4, Math.min(100, value));
+
+    let path = `M ${coords[0][0]} ${clampY(coords[0][1])}`;
+
+    for (let index = 0; index < coords.length - 1; index += 1) {
+        const previous = coords[index - 1] ?? coords[index];
+        const current = coords[index];
+        const next = coords[index + 1];
+        const following = coords[index + 2] ?? next;
+
+        const c1x = current[0] + (next[0] - previous[0]) / 6;
+        const c1y = clampY(current[1] + (next[1] - previous[1]) / 6);
+        const c2x = next[0] - (following[0] - current[0]) / 6;
+        const c2y = clampY(next[1] - (following[1] - current[1]) / 6);
+
+        path += ` C ${c1x} ${c1y}, ${c2x} ${c2y}, ${next[0]} ${clampY(next[1])}`;
+    }
+
+    return path;
 }

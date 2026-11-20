@@ -160,6 +160,8 @@ export default function TestShow({ test, attempts, canTake, canManage, attemptsU
     const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
     const [deleting, setDeleting] = useState<number | null>(null);
     const [publishDialogOpen, setPublishDialogOpen] = useState(false);
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+    const [deletingTest, setDeletingTest] = useState(false);
     const publishForm = useForm({});
 
     function openAdd() {
@@ -360,6 +362,17 @@ export default function TestShow({ test, attempts, canTake, canManage, attemptsU
                                             Return to tests
                                         </Link>
                                     </Button>
+                                    {canManage ? (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="justify-start gap-2 border-destructive/30 text-destructive hover:bg-destructive/5 hover:text-destructive"
+                                            onClick={() => setDeleteDialogOpen(true)}
+                                        >
+                                            <Trash2 className="size-4" />
+                                            Delete assessment
+                                        </Button>
+                                    ) : null}
                                 </div>
                             </BrandCard>
                         </section>
@@ -641,6 +654,56 @@ export default function TestShow({ test, attempts, canTake, canManage, attemptsU
                         >
                             {publishForm.processing ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}
                             Publish test
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Delete assessment</DialogTitle>
+                        <DialogDescription>
+                            This will permanently remove the assessment, its questions, assignments, and attempt history from the question bank.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-muted-foreground">
+                        <div className="flex items-start gap-3">
+                            <IconChip icon={<Trash2 className="size-4" />} className="mt-0.5" />
+                            <div className="space-y-1">
+                                <p className="font-medium text-[#002753] dark:text-white">{test.title}</p>
+                                <p>
+                                    Assessment #{test.id}
+                                    {test.course?.title ? ` · ${test.course.title}` : ' · Standalone'}
+                                    {` · ${test.questions.length} questions`}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onClick={() => setDeleteDialogOpen(false)} disabled={deletingTest}>
+                            <X className="size-4" />
+                            Cancel
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            disabled={deletingTest}
+                            onClick={() => {
+                                setDeletingTest(true);
+
+                                router.delete(route('tests.destroy', test.id), {
+                                    onFinish: () => {
+                                        setDeletingTest(false);
+                                        setDeleteDialogOpen(false);
+                                    },
+                                });
+                            }}
+                        >
+                            {deletingTest ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+                            Delete assessment
                         </Button>
                     </DialogFooter>
                 </DialogContent>

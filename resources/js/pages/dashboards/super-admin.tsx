@@ -1,5 +1,5 @@
 import PendingItemsPanel from '@/components/pending-items-panel';
-import { DashboardInlineScore } from '@/components/dashboard-kit';
+import { DashboardHeroChart, DashboardInlineScore } from '@/components/dashboard-kit';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -166,6 +166,23 @@ export default function SuperAdminDashboard(props: Props) {
                                 />
                             </div>
                         </CardHeader>
+                        <CardContent className="border-t border-border/70 pt-6">
+                            <DashboardHeroChart
+                                caption="Rolling 6-month platform momentum"
+                                points={props.monthlyTrend.map((point) => ({
+                                    label: point.label,
+                                    primary: point.tenants,
+                                    secondary: point.users,
+                                    tertiary: point.submissions,
+                                }))}
+                                series={[
+                                    { key: 'primary', label: 'Tenants', tone: 'text-primary' },
+                                    { key: 'secondary', label: 'Users', tone: 'text-primary/70' },
+                                    { key: 'tertiary', label: 'Submissions', tone: 'text-primary/40' },
+                                ]}
+                                emptyMessage="No tenant, user, or submission activity recorded in the last six months."
+                            />
+                        </CardContent>
                     </Card>
 
                     <Card className="border-border/70 bg-muted/30 shadow-none">

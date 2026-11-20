@@ -13,6 +13,7 @@ use App\Services\LibraryFileStorageService;
 use App\Services\PolicyWorkflowService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -98,6 +99,8 @@ class LibraryFileController extends Controller
                 'created_at' => optional($file->created_at)?->toIso8601String(),
                 'updated_at' => optional($file->updated_at)?->toIso8601String(),
                 'download_url' => route('files.download', $file, false),
+                'public_download_url' => $file->public_token && $user->can('update', $file)
+                    ? route('files.public.download', ['token' => $file->public_token], false) : null,
                 'policy' => [
                     'is_policy' => (bool) $file->is_policy,
                     'state' => $file->policy_state?->value,
@@ -216,6 +219,33 @@ class LibraryFileController extends Controller
         $this->auditLogService->logModel('library_file_downloaded', $libraryFile);
 
         return $this->storageService->download($libraryFile);
+    }
+
+    public function enablePublicLink(LibraryFile $libraryFile): RedirectResponse
+    {
+        $this->authorize('update', $libraryFile);
+        if (! $libraryFile->public_token) {
+            $libraryFile->forceFill(['public_token' => Str::random(64)])->save();
+            $this->auditLogService->logModel('library_file_public_link_enabled', $libraryFile);
+        }
+
+        return back()->with('success', 'Public link enabled. Anyone with the link can download this file.');
+    }
+
+    public function disablePublicLink(LibraryFile $libraryFile): RedirectResponse
+    {
+        $this->authorize('update', $libraryFile);
+        $libraryFile->forceFill(['public_token' => null])->save();
+        $this->auditLogService->logModel('library_file_public_link_disabled', $libraryFile);
+
+        return back()->with('success', 'Public link disabled.');
+    }
+
+    public function publicDownload(string $token)
+    {
+        $file = LibraryFile::where('public_token', $token)->firstOrFail();
+
+        return $this->storageService->download($file);
     }
 
     public function publishPolicy(Request $request, LibraryFile $libraryFile): RedirectResponse

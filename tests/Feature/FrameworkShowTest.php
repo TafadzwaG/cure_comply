@@ -75,4 +75,25 @@ class FrameworkShowTest extends TestCase
             'is_active' => true,
         ]);
     }
+
+    public function test_super_admin_can_bulk_delete_frameworks(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $user = User::factory()->create();
+        $user->assignRole('super_admin');
+
+        $keep = ComplianceFramework::factory()->create(['name' => 'Keep Framework']);
+        $removeA = ComplianceFramework::factory()->create(['name' => 'Remove A']);
+        $removeB = ComplianceFramework::factory()->create(['name' => 'Remove B']);
+
+        $response = $this->actingAs($user)->delete(route('frameworks.bulk-destroy'), [
+            'ids' => [$removeA->id, $removeB->id],
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('compliance_frameworks', ['id' => $keep->id, 'deleted_at' => null]);
+        $this->assertSoftDeleted('compliance_frameworks', ['id' => $removeA->id]);
+        $this->assertSoftDeleted('compliance_frameworks', ['id' => $removeB->id]);
+    }
 }

@@ -6,6 +6,8 @@ use App\Http\Controllers\Concerns\InteractsWithIndexTables;
 use App\Http\Requests\ComplianceFrameworkRequest;
 use App\Models\ComplianceFramework;
 use App\Models\ComplianceResponse;
+use App\Models\ComplianceSubmission;
+use App\Support\Permissions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,15 +19,25 @@ class ComplianceFrameworkController extends Controller
 {
     use InteractsWithIndexTables;
 
-    public function index(Request $request): Response|StreamedResponse
+    public function index(Request $request): Response|RedirectResponse|StreamedResponse
     {
         $this->authorize('viewAny', ComplianceFramework::class);
 
         $filters = $this->validateIndex($request, ['name', 'status', 'version', 'created_at', 'updated_at'], [
             'status' => ['nullable', 'string'],
+            'ids' => ['nullable', 'array'],
+            'ids.*' => ['integer'],
         ]);
 
         $query = ComplianceFramework::query()->withCount('sections');
+        $tenantId = $request->user()?->tenant_id;
+
+        if ($tenantId) {
+            $query->withCount([
+                'submissions as tenant_submissions_count' => fn ($submissionQuery) => $submissionQuery->where('tenant_id', $tenantId),
+            ]);
+        }
+
         $this->applySearch($query, $filters['search'] ?? null, ['name', 'version', 'description']);
         $this->applyFilters($query, $filters, ['status' => 'status']);
         $this->applySort($query, [
@@ -37,7 +49,13 @@ class ComplianceFrameworkController extends Controller
         ], $filters['sort'] ?? null, $filters['direction'] ?? null);
 
         if ($this->wantsExport($filters)) {
-            $rows = $query->get()->map(fn (ComplianceFramework $framework) => [
+            $exportQuery = clone $query;
+
+            if (! empty($filters['ids'])) {
+                $exportQuery->whereIn('id', $filters['ids']);
+            }
+
+            $rows = $exportQuery->get()->map(fn (ComplianceFramework $framework) => [
                 $framework->name,
                 $framework->version ?: 'N/A',
                 $framework->sections_count,
@@ -47,9 +65,33 @@ class ComplianceFrameworkController extends Controller
             return $this->queueTableExport($request, 'frameworks.index', $filters, ['Name', 'Version', 'Sections', 'Status'], $rows, 'Frameworks');
         }
 
+        $frameworks = $query->paginate($this->perPage($filters))->withQueryString();
+        $assignedTenantsByFramework = $this->assignedTenantsByFrameworkIds(
+            $frameworks->getCollection()->pluck('id')->all(),
+        );
+
+        $frameworks->through(function (ComplianceFramework $framework) use ($assignedTenantsByFramework, $tenantId) {
+            $assignedTenants = $assignedTenantsByFramework[$framework->id] ?? [];
+
+            return [
+                'id' => $framework->id,
+                'name' => $framework->name,
+                'version' => $framework->version,
+                'status' => is_object($framework->status) ? $framework->status->value : (string) $framework->status,
+                'sections_count' => $framework->sections_count,
+                'is_assigned' => $tenantId
+                    ? ($framework->tenant_submissions_count ?? 0) > 0
+                    : count($assignedTenants) > 0,
+                'assigned_tenants' => $assignedTenants,
+            ];
+        });
+
         return Inertia::render('frameworks/index', [
-            'frameworks' => $query->paginate($this->perPage($filters))->withQueryString(),
+            'frameworks' => $frameworks,
             'filters' => $filters,
+            'isSuperAdmin' => $request->user()?->isSuperAdmin() ?? false,
+            'canDelete' => $request->user()?->can(Permissions::MANAGE_COMPLIANCE_FRAMEWORKS) ?? false,
+            'assignedFrameworks' => $this->assignedFrameworkSummaries($request->user()),
             'stats' => [
                 'total' => ComplianceFramework::query()->count(),
                 'published' => ComplianceFramework::query()->where('status', 'published')->count(),
@@ -137,6 +179,34 @@ class ComplianceFrameworkController extends Controller
         return back()->with('success', 'Framework deleted.');
     }
 
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:compliance_frameworks,id'],
+        ]);
+
+        $frameworks = ComplianceFramework::query()
+            ->whereIn('id', $data['ids'])
+            ->get();
+
+        foreach ($frameworks as $framework) {
+            $this->authorize('delete', $framework);
+        }
+
+        DB::transaction(function () use ($frameworks) {
+            foreach ($frameworks as $framework) {
+                $oldValues = $framework->toArray();
+                $framework->delete();
+                app(\App\Services\AuditLogService::class)->logModelDeleted('framework_deleted', $framework, $oldValues);
+            }
+        });
+
+        $count = $frameworks->count();
+
+        return back()->with('success', "{$count} framework".($count === 1 ? '' : 's').' deleted.');
+    }
+
     public function exportPdf(Request $request, ComplianceFramework $framework): RedirectResponse
     {
         $this->authorize('view', $framework);
@@ -200,5 +270,55 @@ class ComplianceFrameworkController extends Controller
             ],
             'sections' => $sectionsPayload,
         ]);
+    }
+
+    protected function assignedFrameworkSummaries(?\App\Models\User $user): array
+    {
+        $tenantId = $user?->tenant_id;
+
+        return ComplianceFramework::query()
+            ->when(
+                $tenantId,
+                fn ($query) => $query->whereHas(
+                    'submissions',
+                    fn ($submissionQuery) => $submissionQuery->where('tenant_id', $tenantId),
+                ),
+                fn ($query) => $query->whereHas('submissions'),
+            )
+            ->orderBy('name')
+            ->get(['id', 'name', 'version'])
+            ->map(fn (ComplianceFramework $framework) => [
+                'id' => $framework->id,
+                'name' => $framework->name,
+                'version' => $framework->version,
+            ])
+            ->values()
+            ->all();
+    }
+
+    protected function assignedTenantsByFrameworkIds(array $frameworkIds): array
+    {
+        if ($frameworkIds === []) {
+            return [];
+        }
+
+        return ComplianceSubmission::query()
+            ->whereIn('compliance_framework_id', $frameworkIds)
+            ->with('tenant:id,name')
+            ->get()
+            ->groupBy('compliance_framework_id')
+            ->map(
+                fn ($submissions) => $submissions
+                    ->pluck('tenant')
+                    ->filter()
+                    ->unique('id')
+                    ->map(fn ($tenant) => [
+                        'id' => $tenant->id,
+                        'name' => $tenant->name,
+                    ])
+                    ->values()
+                    ->all(),
+            )
+            ->all();
     }
 }

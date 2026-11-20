@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ExportRequest;
+use App\Services\AuditLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -94,11 +95,14 @@ class ExportRequestController extends Controller
         $this->authorize('view', $exportRequest);
         abort_unless($exportRequest->status === 'completed' && $exportRequest->file_path, 404);
 
-        app(\App\Services\AuditLogService::class)->logExport('export_downloaded', $exportRequest, [
+        $disk = Storage::disk('private');
+        abort_unless($disk->exists($exportRequest->file_path), 404);
+
+        app(AuditLogService::class)->logExport('export_downloaded', $exportRequest, [
             'file_name' => $exportRequest->file_name,
         ]);
 
-        return Storage::disk('private')->download(
+        return $disk->download(
             $exportRequest->file_path,
             $exportRequest->file_name ?? basename($exportRequest->file_path)
         );
