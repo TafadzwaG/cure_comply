@@ -101,7 +101,7 @@ export default function CourseShow({ course, canManage }: { course: Course; canM
                         'Build the course structure, configure lessons, and prepare content for assignment from one workspace.'
                     }
                 >
-                    <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.22em]">
+                    <Badge variant="outline" className="rounded-full border-white/40 bg-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-white">
                         Course builder
                     </Badge>
                 </PageHeader>
@@ -109,7 +109,7 @@ export default function CourseShow({ course, canManage }: { course: Course; canM
                 <section className="grid gap-4 lg:grid-cols-[1.45fr_0.9fr]">
                     <Card className="border-border/70 bg-card shadow-none">
                         <CardContent className="space-y-6 p-6">
-                            <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+                            <div className="flex flex-col gap-5">
                                 <div className="space-y-3">
                                     <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.22em]">
                                         Builder workspace
@@ -124,14 +124,14 @@ export default function CourseShow({ course, canManage }: { course: Course; canM
                                     </div>
                                 </div>
 
-                                <div className="grid gap-3 sm:grid-cols-3">
+                                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
                                     <TopMetricCard label="Modules" value={modules.length} icon={Layers3} />
                                     <TopMetricCard label="Lessons" value={lessonsCount} icon={FileText} />
                                     <TopMetricCard label="Coverage" value={`${lessonCoverage}%`} icon={ShieldCheck} />
                                 </div>
                             </div>
 
-                            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-4">
                                 <SummaryCard label="Duration" value={`${course.estimated_minutes ?? 0} mins`} detail="Estimated learner time" icon={<Clock3 className="size-4" />} />
                                 <SummaryCard label="Build coverage" value={`${lessonCoverage}%`} detail="Modules with at least one lesson" icon={<ShieldCheck className="size-4" />} />
                                 <SummaryCard label="Lesson density" value={averageLessonsPerModule} detail="Average lessons per module" icon={<Grip className="size-4" />} />
@@ -1001,13 +1001,13 @@ function CourseSettingsForm({ course }: { course: Course }) {
 
 function TopMetricCard({ label, value, icon: Icon }: { label: string; value: string | number; icon: typeof Layers3 }) {
     return (
-        <div className="rounded-xl border border-border/70 bg-muted/20 p-4">
-            <div className="flex items-center justify-between gap-3">
-                <div>
-                    <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
+        <div className="min-w-0 rounded-xl border border-border/70 bg-muted/20 p-4">
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <p className="break-words text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
                     <p className="mt-2 text-xl font-semibold tracking-tight text-[#002753] dark:text-white">{value}</p>
                 </div>
-                <IconChip icon={<Icon className="size-4" />} />
+                <IconChip className="shrink-0" icon={<Icon className="size-4" />} />
             </div>
         </div>
     );
@@ -1015,14 +1015,14 @@ function TopMetricCard({ label, value, icon: Icon }: { label: string; value: str
 
 function SummaryCard({ label, value, detail, icon }: { label: string; value: string; detail: string; icon: ReactNode }) {
     return (
-        <div className="rounded-xl border border-border/70 bg-muted/20 p-4">
-            <div className="flex items-center justify-between gap-3">
-                <div className="space-y-1">
-                    <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
+        <div className="min-w-0 rounded-xl border border-border/70 bg-muted/20 p-4">
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 space-y-1">
+                    <p className="break-words text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
                     <p className="text-lg font-medium tracking-tight text-[#002753] dark:text-white">{value}</p>
                     <p className="text-sm text-muted-foreground">{detail}</p>
                 </div>
-                <IconChip icon={icon} />
+                <IconChip className="shrink-0" icon={icon} />
             </div>
         </div>
     );

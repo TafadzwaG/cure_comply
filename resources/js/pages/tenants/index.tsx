@@ -5,11 +5,12 @@ import { StatusBadge } from '@/components/status-badge';
 import { TenantStatusActionDialog } from '@/components/tenant-status-action-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { tabListSizing, tabTriggerSizing } from '@/components/ui/tabs';
 import PlatformLayout from '@/layouts/platform-layout';
+import { cn } from '@/lib/utils';
 import { IndexStat, Paginated, TableFilters, Tenant } from '@/types';
 import { Link } from '@inertiajs/react';
 import { Building2, CirclePause, Plus, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 interface TenantRow extends Tenant {
     users_count?: number;
@@ -105,7 +106,7 @@ export default function TenantsIndex({
                 tableDescription="The tenant table now surfaces contact, registration, and workspace footprint details at a glance."
                 exportable
                 tableToolbarAddon={
-                    <div className="flex flex-wrap gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-800">
+                    <div className={cn('flex flex-wrap rounded-lg bg-neutral-100 dark:bg-neutral-800', tabListSizing)}>
                         {tabs.map((tab) => {
                             const Icon = tab.icon;
 
@@ -114,9 +115,10 @@ export default function TenantsIndex({
                                     key={tab.label}
                                     href={tab.href}
                                     className={cn(
-                                        'flex min-h-10 items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:ring-offset-2',
+                                        'focus-visible:ring-brand/30 inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+                                        tabTriggerSizing,
                                         tab.active
-                                            ? 'bg-white text-foreground shadow-sm dark:bg-neutral-700 dark:text-neutral-100'
+                                            ? 'text-foreground bg-white shadow-sm dark:bg-neutral-700 dark:text-neutral-100'
                                             : 'text-neutral-500 hover:bg-neutral-200/60 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-700/60 dark:hover:text-neutral-100',
                                     )}
                                 >
@@ -125,7 +127,7 @@ export default function TenantsIndex({
                                     <Badge
                                         variant="outline"
                                         className={cn(
-                                            'ml-1 rounded-full border px-2 py-0.5 text-[11px]',
+                                            'ml-1 h-4 rounded-full border px-1.5 py-0 text-[11px] leading-none',
                                             tab.active
                                                 ? 'border-border/70 bg-background/80 text-foreground dark:border-neutral-600 dark:bg-neutral-800'
                                                 : 'border-border/70 bg-background/70 text-muted-foreground dark:border-neutral-700 dark:bg-neutral-900/60 dark:text-neutral-300',
@@ -157,18 +159,18 @@ export default function TenantsIndex({
                             <TableRow key={tenant.id}>
                                 <TableCell className="align-top">
                                     <div className="font-medium">{tenant.name}</div>
-                                    <div className="text-xs text-muted-foreground">{tenant.contact_phone ?? 'No phone on file'}</div>
+                                    <div className="text-muted-foreground text-xs">{tenant.contact_phone ?? 'No phone on file'}</div>
                                 </TableCell>
                                 <TableCell>{tenant.industry ?? 'Unspecified'}</TableCell>
                                 <TableCell>{tenant.company_size ?? 'Unknown'}</TableCell>
                                 <TableCell>{tenant.registration_number ?? 'N/A'}</TableCell>
                                 <TableCell className="align-top">
                                     <div className="font-medium">{tenant.contact_name ?? 'Not set'}</div>
-                                    <div className="text-xs text-muted-foreground">{tenant.contact_email ?? 'No email on file'}</div>
+                                    <div className="text-muted-foreground text-xs">{tenant.contact_email ?? 'No email on file'}</div>
                                 </TableCell>
                                 <TableCell>
                                     <div className="text-sm font-medium">{tenant.users_count ?? 0} users</div>
-                                    <div className="text-xs text-muted-foreground">{tenant.departments_count ?? 0} departments</div>
+                                    <div className="text-muted-foreground text-xs">{tenant.departments_count ?? 0} departments</div>
                                 </TableCell>
                                 <TableCell>
                                     <StatusBadge value={tenant.status} />
@@ -185,7 +187,12 @@ export default function TenantsIndex({
                                             actions={[
                                                 { label: 'View tenant', href: route('tenants.show', tenant.id) },
                                                 { label: 'Edit tenant', href: route('tenants.edit', tenant.id) },
-                                                { label: 'Delete tenant', href: route('tenants.destroy', tenant.id), method: 'delete', destructive: true },
+                                                {
+                                                    label: 'Delete tenant',
+                                                    href: route('tenants.destroy', tenant.id),
+                                                    method: 'delete',
+                                                    destructive: true,
+                                                },
                                             ]}
                                         />
                                     </div>
