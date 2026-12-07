@@ -397,7 +397,7 @@ export default function Register() {
                         position: relative;
                         isolation: isolate;
                         overflow: hidden;
-                        border-radius: 20px;
+                        border-radius: var(--radius-2xl);
                         border: 1px solid rgba(14, 42, 94, 0.1);
                         background: #071428;
                         min-height: 420px;
@@ -471,7 +471,7 @@ export default function Register() {
                     .register-milestones {
                         margin-top: auto;
                         padding: 20px;
-                        border-radius: 16px;
+                        border-radius: var(--radius-xl);
                         border: 1px solid rgba(168, 193, 237, 0.14);
                         background: rgba(255, 255, 255, 0.04);
                         backdrop-filter: blur(8px);

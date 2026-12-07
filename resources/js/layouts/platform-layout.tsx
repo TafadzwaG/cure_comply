@@ -24,7 +24,7 @@ export default function PlatformLayout({ children, sidebar = true }: PropsWithCh
                 {impersonation.active ? (
                     <div
                         role="alert"
-                        className="relative overflow-hidden rounded-[24px] border border-[#0D3B73] bg-gradient-to-br from-[#001A3A] via-[#002753] to-[#0A3E78] text-white shadow-xl shadow-[#001833]/25"
+                        className="relative overflow-hidden rounded-2xl border border-[#0D3B73] bg-gradient-to-br from-[#001A3A] via-[#002753] to-[#0A3E78] text-white shadow-xl shadow-[#001833]/25"
                     >
                         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.14),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(255,255,255,0.10),transparent_28%)]" />
 

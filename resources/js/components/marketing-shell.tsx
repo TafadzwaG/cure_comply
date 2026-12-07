@@ -86,7 +86,7 @@ export default function MarketingShell({ title, description, current, children }
 
                     .public-marketing-shell .rounded-xl,
                     .public-marketing-shell .rounded-2xl {
-                        border-radius: 8px !important;
+                        border-radius: var(--radius-xl) !important;
                     }
 
                     .public-marketing-shell .marketing-hero-section h1,
