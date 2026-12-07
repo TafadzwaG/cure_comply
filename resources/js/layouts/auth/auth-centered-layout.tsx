@@ -43,7 +43,7 @@ export default function AuthCenteredLayout({ children, title, description }: Aut
                         className={cn(
                             'flex flex-col gap-5 px-6 py-6 sm:px-7',
                             // Compact form controls on the auth screens.
-                            '[&_form]:gap-4 [&_form>.grid]:gap-3.5 [&_input]:h-9 [&_label]:text-[13px] [&_button[type=submit]]:mt-1 [&_button[type=submit]]:h-9',
+                            '[&_form]:gap-4 [&_form>.grid]:gap-3.5 [&_label]:text-[13px] [&_button[type=submit]]:mt-1',
                             // White-label installs echo their portal: primary submit in the accent color.
                             whiteLabel &&
                                 '[&_button[type=submit]]:bg-[linear-gradient(90deg,var(--brand-accent),color-mix(in_srgb,var(--brand-accent)_65%,black))] [&_button[type=submit]]:text-[var(--brand-accent-foreground)] [&_button[type=submit]]:hover:opacity-90',
