@@ -169,11 +169,14 @@ export function FrameworkBuilder({
                                 </p>
                             </div>
 
-                            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                                <BuilderMetric label="Sections" value={`${framework.sections?.length ?? 0}`} detail="Current section groups" icon={Layers3} />
-                                <BuilderMetric label="Questions" value={`${questionsCount}`} detail="Controls in the bank" icon={ListChecks} />
-                                <BuilderMetric label="Coverage" value={`${readiness}%`} detail={`${activeQuestions} active questions`} icon={ShieldCheck} />
-                                <BuilderMetric label="Submissions" value={`${framework.submissions_count ?? 0}`} detail="Submission records linked" icon={Workflow} />
+                            {/* Sized by the card, not the viewport: the card shares the row with the builder rail. */}
+                            <div className="@container">
+                                <div className="grid grid-cols-1 gap-3 @xs:grid-cols-2 @3xl:grid-cols-4">
+                                    <BuilderMetric label="Sections" value={`${framework.sections?.length ?? 0}`} detail="Current section groups" icon={Layers3} />
+                                    <BuilderMetric label="Questions" value={`${questionsCount}`} detail="Controls in the bank" icon={ListChecks} />
+                                    <BuilderMetric label="Coverage" value={`${readiness}%`} detail={`${activeQuestions} active questions`} icon={ShieldCheck} />
+                                    <BuilderMetric label="Submissions" value={`${framework.submissions_count ?? 0}`} detail="Submission records linked" icon={Workflow} />
+                                </div>
                             </div>
 
                             <div className="flex flex-wrap gap-3">
@@ -1199,15 +1202,13 @@ function BuilderMetric({
     icon: LucideIcon;
 }) {
     return (
-        <div className="rounded-xl border border-border/70 bg-muted/20 p-4">
-            <div className="flex items-center gap-3">
-                <IconChip icon={<Icon className="size-4" />} />
-                <div className="space-y-1">
-                    <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">{label}</p>
-                    <p className="text-lg font-semibold text-[#002753] dark:text-white">{value}</p>
-                    <p className="text-xs text-muted-foreground">{detail}</p>
-                </div>
+        <div className="min-w-0 rounded-xl border border-border/70 bg-muted/20 p-4">
+            <div className="flex items-start justify-between gap-2">
+                <p className="min-w-0 truncate pt-1 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
+                <IconChip icon={<Icon className="size-4" />} className="shrink-0" />
             </div>
+            <p className="mt-2 text-2xl font-semibold leading-none text-[#002753] tabular-nums dark:text-white">{value}</p>
+            <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{detail}</p>
         </div>
     );
 }
