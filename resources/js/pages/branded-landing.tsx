@@ -113,7 +113,11 @@ export default function BrandedLanding() {
                         </nav>
 
                         <div className="ml-auto flex items-center gap-2">
-                            <Link href={primaryHref} className={`${accentButton} hidden h-8 px-3.5 shadow-none sm:inline-flex`} style={accentButtonStyle}>
+                            <Link
+                                href={primaryHref}
+                                className={`${accentButton} hidden h-8 px-3.5 shadow-none sm:inline-flex`}
+                                style={accentButtonStyle}
+                            >
                                 {signedIn ? <ArrowRight className="size-3.5" /> : <KeyRound className="size-3.5" />}
                                 {primaryLabel}
                             </Link>
@@ -132,7 +136,12 @@ export default function BrandedLanding() {
                     {menuOpen ? (
                         <nav aria-label="Main" className="border-border/60 border-t px-4 py-3 md:hidden">
                             {navItems.map((item) => (
-                                <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="block rounded-md px-3 py-2.5 text-sm font-medium">
+                                <a
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={() => setMenuOpen(false)}
+                                    className="block rounded-md px-3 py-2.5 text-sm font-medium"
+                                >
                                     {item.label}
                                 </a>
                             ))}
@@ -146,7 +155,11 @@ export default function BrandedLanding() {
                 <main>
                     {/* Hero */}
                     <section id="overview" className="relative isolate overflow-hidden text-white">
-                        <div aria-hidden="true" className="absolute inset-0 -z-20 bg-cover bg-[center_35%]" style={{ backgroundImage: `url('${hero}')` }} />
+                        <div
+                            aria-hidden="true"
+                            className="absolute inset-0 -z-20 bg-cover bg-[center_35%]"
+                            style={{ backgroundImage: `url('${hero}')` }}
+                        />
                         <div
                             aria-hidden="true"
                             className="absolute inset-0 -z-10"
@@ -167,8 +180,8 @@ export default function BrandedLanding() {
                                     Protecting the personal data entrusted to us.
                                 </h1>
                                 <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/80 sm:text-[15px]">
-                                    One secure workspace for {organisation} teams to complete privacy training, run assessments and DPIAs, and keep the records
-                                    the Cyber and Data Protection Act asks for.
+                                    One secure workspace for {organisation} teams to complete privacy training, run assessments and DPIAs, and keep
+                                    the records the Cyber and Data Protection Act asks for.
                                 </p>
                                 <div className="mt-7 flex flex-wrap gap-2.5">
                                     <Link href={primaryHref} className={accentButton} style={accentButtonStyle}>
@@ -184,7 +197,10 @@ export default function BrandedLanding() {
                                 </div>
                                 <ul className="mt-7 flex flex-wrap gap-2 text-[11px] font-medium">
                                     {['Secure access', 'CDPA aligned', 'Audit-ready records'].map((item) => (
-                                        <li key={item} className="inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-black/15 px-2.5 py-1 backdrop-blur">
+                                        <li
+                                            key={item}
+                                            className="inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-black/15 px-2.5 py-1 backdrop-blur"
+                                        >
                                             <CheckCircle2 className="size-3 text-white/90" />
                                             {item}
                                         </li>
@@ -222,8 +238,8 @@ export default function BrandedLanding() {
                                     Everything the privacy programme needs, in one place
                                 </h2>
                                 <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-                                    No more spreadsheets passed between departments. Each part of the programme has its own space, and they all report into
-                                    one view.
+                                    No more spreadsheets passed between departments. Each part of the programme has its own space, and they all report
+                                    into one view.
                                 </p>
                             </div>
                             <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -267,8 +283,8 @@ export default function BrandedLanding() {
                                     Privacy is part of how {organisation} works
                                 </h2>
                                 <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-                                    Employees, growers, customers and suppliers trust us with their information. This portal helps every team handle it
-                                    carefully, and shows that we do.
+                                    Employees, growers, customers and suppliers trust us with their information. This portal helps every team handle
+                                    it carefully, and shows that we do.
                                 </p>
                                 <ul className="mt-6 space-y-3">
                                     {[
@@ -313,16 +329,21 @@ export default function BrandedLanding() {
                                     'radial-gradient(80% 120% at 100% 100%, color-mix(in srgb, var(--brand-accent) 55%, transparent), transparent 65%), linear-gradient(120deg, color-mix(in srgb, var(--brand) 70%, black), var(--brand))',
                             }}
                         >
-                            <h2 className="text-2xl font-semibold tracking-tight text-balance">{signedIn ? 'Pick up where you left off' : 'Ready when you are'}</h2>
-                            <p className="mx-auto mt-2 max-w-xl text-sm text-white/75">
-                                {signedIn
-                                    ? 'Your training, assessments and tasks are waiting in your workspace.'
-                                    : 'Sign in with the account your administrator set up for you.'}
-                            </p>
-                            <Link href={primaryHref} className={`${accentButton} mt-6`} style={accentButtonStyle}>
-                                {primaryLabel}
-                                <ArrowRight className="size-3.5" />
-                            </Link>
+                            <CtaPattern />
+                            <div className="relative">
+                                <h2 className="text-2xl font-semibold tracking-tight text-balance">
+                                    {signedIn ? 'Pick up where you left off' : 'Ready when you are'}
+                                </h2>
+                                <p className="mx-auto mt-2 max-w-xl text-sm text-white/75">
+                                    {signedIn
+                                        ? 'Your training, assessments and tasks are waiting in your workspace.'
+                                        : 'Sign in with the account your administrator set up for you.'}
+                                </p>
+                                <Link href={primaryHref} className={`${accentButton} mt-6`} style={accentButtonStyle}>
+                                    {primaryLabel}
+                                    <ArrowRight className="size-3.5" />
+                                </Link>
+                            </div>
                         </div>
                     </section>
                 </main>
@@ -340,5 +361,75 @@ export default function BrandedLanding() {
                 </footer>
             </div>
         </>
+    );
+}
+
+/**
+ * Decorative vector backdrop for the call-to-action band: flowing contour lines (a nod
+ * to rows in a field), accent rings rising from the bottom right and a faded dot grid.
+ * Colors come from the brand variables, so it suits any white-label install.
+ */
+function CtaPattern() {
+    const contours = Array.from({ length: 9 }, (_, index) => {
+        const y = 30 + index * 26;
+        const lift = 28 + index * 4;
+
+        return `M-40 ${y} C 220 ${y - lift}, 420 ${y + lift}, 640 ${y} S 1020 ${y - lift}, 1240 ${y + 10}`;
+    });
+
+    return (
+        <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            viewBox="0 0 1200 240"
+            preserveAspectRatio="xMidYMid slice"
+            fill="none"
+        >
+            <defs>
+                <pattern id="cta-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+                    <circle cx="2" cy="2" r="1.3" fill="white" />
+                </pattern>
+                <radialGradient
+                    id="cta-dots-fade"
+                    cx="0"
+                    cy="0"
+                    r="1"
+                    gradientUnits="userSpaceOnUse"
+                    gradientTransform="translate(40 20) scale(320 200)"
+                >
+                    <stop offset="0" stopColor="white" stopOpacity="0.9" />
+                    <stop offset="1" stopColor="white" stopOpacity="0" />
+                </radialGradient>
+                <mask id="cta-dots-mask">
+                    <rect width="1200" height="240" fill="url(#cta-dots-fade)" />
+                </mask>
+                <linearGradient id="cta-contour" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stopColor="white" stopOpacity="0" />
+                    <stop offset="0.35" stopColor="white" stopOpacity="0.16" />
+                    <stop offset="0.8" stopColor="white" stopOpacity="0.07" />
+                    <stop offset="1" stopColor="white" stopOpacity="0" />
+                </linearGradient>
+            </defs>
+
+            <rect width="1200" height="240" fill="url(#cta-dots)" mask="url(#cta-dots-mask)" opacity="0.35" />
+
+            <g stroke="url(#cta-contour)" strokeWidth="1.2">
+                {contours.map((d) => (
+                    <path key={d} d={d} />
+                ))}
+            </g>
+
+            <g style={{ stroke: 'var(--brand-accent)' }} strokeWidth="1.5">
+                {[70, 120, 170, 220, 270, 320].map((r, index) => (
+                    <circle key={r} cx="1130" cy="250" r={r} opacity={0.55 - index * 0.08} />
+                ))}
+            </g>
+
+            <g style={{ fill: 'var(--brand-accent)' }}>
+                <circle cx="1060" cy="68" r="3" opacity="0.8" />
+                <circle cx="150" cy="196" r="2.5" opacity="0.5" />
+                <circle cx="930" cy="190" r="2" opacity="0.6" />
+            </g>
+        </svg>
     );
 }
