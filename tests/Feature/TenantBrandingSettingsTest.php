@@ -271,6 +271,51 @@ class TenantBrandingSettingsTest extends TestCase
         $this->assertSame('#F59E0B', $tenant->fresh()->accent_color);
     }
 
+    public function test_home_page_switches_to_branded_landing_for_white_label_installs(): void
+    {
+        $this->get('/')->assertOk()->assertInertia(fn ($page) => $page->component('welcome', false));
+
+        Storage::fake('public');
+        $this->artisan('branding:preset', ['preset' => 'tongaat'])->assertSuccessful();
+
+        $settings = \App\Support\PlatformBranding::settings();
+        $this->assertSame('Tongaat Hulett', $settings['organisation_name']);
+        $this->assertSame('#24337A', $settings['primary_color']);
+        $this->assertSame('#EA1C2D', $settings['accent_color']);
+
+        foreach (['logo_path', 'icon_path', 'hero_path'] as $field) {
+            Storage::disk('public')->assertExists($settings[$field]);
+        }
+
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('branded-landing', false)
+                ->where('branding.organisation_name', 'Tongaat Hulett')
+                ->where('branding.is_white_label', true)
+                ->where('branding.hero_image_url', Storage::disk('public')->url($settings['hero_path'])));
+
+        $this->artisan('branding:preset', ['--reset' => true])->assertSuccessful();
+
+        $this->assertNull(\App\Support\PlatformBranding::settings()['logo_path']);
+        Storage::disk('public')->assertMissing($settings['logo_path']);
+        $this->get('/')->assertOk()->assertInertia(fn ($page) => $page->component('welcome', false));
+    }
+
+    public function test_branding_preset_rejects_unknown_names(): void
+    {
+        $this->artisan('branding:preset', ['preset' => 'nope'])->assertFailed();
+    }
+
+    public function test_web_branding_urls_are_root_relative(): void
+    {
+        config(['app.url' => 'http://localhost:8001']);
+
+        $this->assertSame('/storage/tenant-branding/a.png', \App\Support\TenantBranding::webUrl('http://localhost:8001/storage/tenant-branding/a.png'));
+        $this->assertSame('https://cdn.example.com/a.png', \App\Support\TenantBranding::webUrl('https://cdn.example.com/a.png'));
+        $this->assertNull(\App\Support\TenantBranding::webUrl(null));
+    }
+
     protected function fakePngUpload(string $name): UploadedFile
     {
         $path = tempnam(sys_get_temp_dir(), 'tenant-logo-');

@@ -22,7 +22,7 @@ class PlatformBranding
     protected static ?array $cache = null;
 
     /**
-     * @return array{app_name: ?string, logo_path: ?string, icon_path: ?string, primary_color: ?string, accent_color: ?string}
+     * @return array{app_name: ?string, organisation_name: ?string, logo_path: ?string, icon_path: ?string, hero_path: ?string, primary_color: ?string, accent_color: ?string}
      */
     public static function settings(): array
     {
@@ -42,8 +42,10 @@ class PlatformBranding
 
         return static::$cache = [
             'app_name' => filled($stored['app_name'] ?? null) ? (string) $stored['app_name'] : null,
+            'organisation_name' => filled($stored['organisation_name'] ?? null) ? (string) $stored['organisation_name'] : null,
             'logo_path' => filled($stored['logo_path'] ?? null) ? (string) $stored['logo_path'] : null,
             'icon_path' => filled($stored['icon_path'] ?? null) ? (string) $stored['icon_path'] : null,
+            'hero_path' => filled($stored['hero_path'] ?? null) ? (string) $stored['hero_path'] : null,
             'primary_color' => TenantBranding::normalizeHex($stored['primary_color'] ?? null),
             'accent_color' => TenantBranding::normalizeHex($stored['accent_color'] ?? null),
         ];
@@ -82,6 +84,25 @@ class PlatformBranding
     public static function iconUrl(): ?string
     {
         return static::url(static::settings()['icon_path']);
+    }
+
+    public static function heroUrl(): ?string
+    {
+        return static::url(static::settings()['hero_path']);
+    }
+
+    public static function organisationName(): ?string
+    {
+        return static::settings()['organisation_name'];
+    }
+
+    /**
+     * A white-label installation (one with its own logo) gets its own landing page
+     * instead of the PrivacyCure marketing site.
+     */
+    public static function isWhiteLabel(): bool
+    {
+        return filled(static::settings()['logo_path']);
     }
 
     public static function isCustomized(): bool

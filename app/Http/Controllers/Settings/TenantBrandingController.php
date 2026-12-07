@@ -47,10 +47,12 @@ class TenantBrandingController extends Controller
             'platform' => $user->isSuperAdmin()
                 ? [
                     'app_name' => $platform['app_name'],
+                    'organisation_name' => $platform['organisation_name'],
                     'primary_color' => $platform['primary_color'],
                     'accent_color' => $platform['accent_color'],
-                    'logo_url' => PlatformBranding::logoUrl(),
-                    'icon_url' => PlatformBranding::iconUrl(),
+                    'logo_url' => TenantBranding::webUrl(PlatformBranding::logoUrl()),
+                    'icon_url' => TenantBranding::webUrl(PlatformBranding::iconUrl()),
+                    'hero_url' => TenantBranding::webUrl(PlatformBranding::heroUrl()),
                 ]
                 : null,
             'factoryDefaults' => [
@@ -103,6 +105,7 @@ class TenantBrandingController extends Controller
 
         PlatformBranding::save([
             'app_name' => filled($validated['app_name'] ?? null) ? $validated['app_name'] : null,
+            'organisation_name' => filled($validated['organisation_name'] ?? null) ? $validated['organisation_name'] : null,
             'primary_color' => $validated['primary_color'] ?? null,
             'accent_color' => $validated['accent_color'] ?? null,
             'logo_path' => $this->replaceFile(
@@ -114,6 +117,11 @@ class TenantBrandingController extends Controller
                 $current['icon_path'],
                 $request->file('icon'),
                 (bool) ($validated['remove_icon'] ?? false),
+            ),
+            'hero_path' => $this->replaceFile(
+                $current['hero_path'],
+                $request->file('hero'),
+                (bool) ($validated['remove_hero'] ?? false),
             ),
         ]);
 

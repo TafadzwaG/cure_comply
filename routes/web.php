@@ -39,7 +39,11 @@ use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', fn () => Inertia::render('welcome'))->name('home');
+// A white-label installation (its own logo set in platform branding) gets a branded
+// landing page; otherwise the PrivacyCure marketing site.
+Route::get('/', fn () => Inertia::render(
+    \App\Support\PlatformBranding::isWhiteLabel() ? 'branded-landing' : 'welcome'
+))->name('home');
 Route::get('desktop/health', \App\Http\Controllers\DesktopHealthController::class)
     ->middleware('throttle:60,1')->name('desktop.health');
 Route::get('pricing', fn () => Inertia::render('pricing'))->name('pricing');

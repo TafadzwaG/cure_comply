@@ -33,12 +33,15 @@ class TenantBrandingUpdateRequest extends FormRequest
             'scope' => ['nullable', Rule::in(['tenant', 'platform'])],
             'tenant_id' => ['nullable', 'integer', Rule::exists('tenants', 'id')],
             'app_name' => ['nullable', 'string', 'max:80'],
+            'organisation_name' => ['nullable', 'string', 'max:120'],
             'primary_color' => ['nullable', 'string', 'max:7', 'regex:/^#?[0-9A-Fa-f]{6}$/'],
             'accent_color' => ['nullable', 'string', 'max:7', 'regex:/^#?[0-9A-Fa-f]{6}$/'],
             'logo' => $image,
             'remove_logo' => ['nullable', 'boolean'],
             'icon' => $image,
             'remove_icon' => ['nullable', 'boolean'],
+            'hero' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:8192'],
+            'remove_hero' => ['nullable', 'boolean'],
         ];
     }
 
@@ -47,8 +50,10 @@ class TenantBrandingUpdateRequest extends FormRequest
         $this->merge([
             'remove_logo' => $this->boolean('remove_logo'),
             'remove_icon' => $this->boolean('remove_icon'),
+            'remove_hero' => $this->boolean('remove_hero'),
             'primary_color' => TenantBranding::normalizeHex($this->input('primary_color')),
             'app_name' => is_string($this->input('app_name')) ? trim($this->input('app_name')) : null,
+            'organisation_name' => is_string($this->input('organisation_name')) ? trim($this->input('organisation_name')) : null,
         ]);
 
         // Only touch accent_color when the form sent it (the profile page's branding tab does not).

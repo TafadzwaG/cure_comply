@@ -52,14 +52,17 @@ class TenantBranding
         $softColor = sprintf('rgba(%d, %d, %d, 0.12)', $r, $g, $b);
         $softBorder = sprintf('rgba(%d, %d, %d, 0.22)', $r, $g, $b);
 
-        $logoUrl = $tenant?->logo_url ?? PlatformBranding::logoUrl();
+        $logoUrl = self::webUrl($tenant?->logo_url ?? PlatformBranding::logoUrl());
 
         return [
             'tenant_id' => $tenant?->id,
             'tenant_name' => $tenant?->name,
             'app_name' => PlatformBranding::appName(),
+            'organisation_name' => $tenant?->name ?? PlatformBranding::organisationName(),
             'logo_url' => $logoUrl,
-            'icon_url' => PlatformBranding::iconUrl(),
+            'icon_url' => self::webUrl(PlatformBranding::iconUrl()),
+            'hero_image_url' => self::webUrl(PlatformBranding::heroUrl()),
+            'is_white_label' => PlatformBranding::isWhiteLabel(),
             // A non-PrivacyCure logo is on show, so credit the platform underneath it.
             'show_powered_by' => filled($logoUrl),
             'primary_color' => $primaryColor,
@@ -82,6 +85,27 @@ class TenantBranding
                 || filled($tenant?->logo_path)
                 || PlatformBranding::isCustomized(),
         ];
+    }
+
+    /**
+     * Make URLs on our own host root-relative, so images still load when the app is
+     * reached on another host or port than APP_URL (office servers by IP, local dev).
+     * Remote URLs (e.g. S3) are left absolute. Wrap in url() where an absolute URL is
+     * needed, such as in email.
+     */
+    public static function webUrl(?string $url): ?string
+    {
+        if (blank($url)) {
+            return null;
+        }
+
+        $appUrl = rtrim((string) config('app.url'), '/');
+
+        if ($appUrl !== '' && str_starts_with($url, $appUrl.'/')) {
+            return substr($url, strlen($appUrl));
+        }
+
+        return $url;
     }
 
     /**

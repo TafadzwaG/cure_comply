@@ -7,7 +7,7 @@
 </head>
 @php
     $branding = $tenant?->branding ?? \App\Support\TenantBranding::payload(null);
-    $logoUrl = $branding['logo_url'] ?: url('/logo.svg');
+    $logoUrl = filled($branding['logo_url'] ?? null) ? url($branding['logo_url']) : url('/logo.svg');
     $primaryColor = $branding['primary_color'] ?? '#083D77';
     $primaryForeground = $branding['primary_foreground'] ?? '#FFFFFF';
     $softColor = $branding['soft_color'] ?? 'rgba(8, 61, 119, 0.12)';

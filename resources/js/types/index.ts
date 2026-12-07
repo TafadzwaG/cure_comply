@@ -88,8 +88,11 @@ export interface TenantBranding {
     tenant_id?: number | null;
     tenant_name?: string | null;
     app_name: string;
+    organisation_name?: string | null;
     logo_url?: string | null;
     icon_url?: string | null;
+    hero_image_url?: string | null;
+    is_white_label?: boolean;
     show_powered_by: boolean;
     primary_color: string;
     primary_foreground: string;

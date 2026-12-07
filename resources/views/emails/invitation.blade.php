@@ -7,7 +7,7 @@
 </head>
 @php
     $branding = $branding ?? ($tenant?->branding ?? \App\Support\TenantBranding::payload(null));
-    $logoUrl = $branding['logo_url'] ?: url('/logo.svg');
+    $logoUrl = filled($branding['logo_url'] ?? null) ? url($branding['logo_url']) : url('/logo.svg');
     if (! empty($logoUrl) && str_starts_with($logoUrl, '/')) {
         $logoUrl = url($logoUrl);
     }

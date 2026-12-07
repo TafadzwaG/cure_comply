@@ -38,6 +38,8 @@ interface TenantOption {
 
 interface PlatformSettings {
     app_name: string | null;
+    organisation_name: string | null;
+    hero_url: string | null;
     primary_color: string | null;
     accent_color: string | null;
     logo_url: string | null;
@@ -54,8 +56,11 @@ type BrandingForm = {
     scope: 'tenant' | 'platform';
     tenant_id: number | null;
     app_name: string;
+    organisation_name: string;
     primary_color: string;
     accent_color: string;
+    hero: File | null;
+    remove_hero: boolean;
     logo: File | null;
     remove_logo: boolean;
     icon: File | null;
@@ -119,6 +124,9 @@ export default function BrandingPage({
         scope: isPlatformScope ? 'platform' : 'tenant',
         tenant_id: selectedTenant?.id ?? null,
         app_name: isPlatformScope ? (platform?.app_name ?? '') : '',
+        organisation_name: isPlatformScope ? (platform?.organisation_name ?? '') : '',
+        hero: null,
+        remove_hero: false,
         primary_color: (isPlatformScope ? platform?.primary_color : selectedTenant?.primary_color) ?? '',
         accent_color: (isPlatformScope ? platform?.accent_color : selectedTenant?.accent_color) ?? '',
         logo: null,
@@ -133,7 +141,7 @@ export default function BrandingPage({
         form.setData(initialData());
         form.clearErrors();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedTenant?.id, selectedTenant?.primary_color, selectedTenant?.accent_color, selectedTenant?.logo_url, platform?.primary_color, platform?.accent_color, platform?.logo_url, platform?.icon_url, platform?.app_name]);
+    }, [selectedTenant?.id, selectedTenant?.primary_color, selectedTenant?.accent_color, selectedTenant?.logo_url, platform?.primary_color, platform?.accent_color, platform?.logo_url, platform?.icon_url, platform?.app_name, platform?.organisation_name, platform?.hero_url]);
 
     const logoPreviewFile = useObjectUrl(form.data.logo);
     const iconPreviewFile = useObjectUrl(form.data.icon);
@@ -149,7 +157,8 @@ export default function BrandingPage({
         form.post(route('settings.branding.update'), {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => form.setData((data) => ({ ...data, logo: null, icon: null, remove_logo: false, remove_icon: false })),
+            onSuccess: () =>
+                form.setData((data) => ({ ...data, logo: null, icon: null, hero: null, remove_logo: false, remove_icon: false, remove_hero: false })),
         });
     };
 
@@ -157,6 +166,9 @@ export default function BrandingPage({
         form.setData({
             ...form.data,
             app_name: '',
+            organisation_name: '',
+            hero: null,
+            remove_hero: isPlatformScope,
             primary_color: '',
             accent_color: '',
             logo: null,
@@ -248,6 +260,24 @@ export default function BrandingPage({
                                     </div>
                                 ) : null}
 
+                                {isPlatformScope ? (
+                                    <div className="space-y-2">
+                                        <Label htmlFor="organisation_name">Organisation name</Label>
+                                        <Input
+                                            id="organisation_name"
+                                            value={form.data.organisation_name}
+                                            onChange={(event) => form.setData('organisation_name', event.target.value)}
+                                            placeholder="e.g. Tongaat Hulett"
+                                            maxLength={120}
+                                        />
+                                        <p className="text-muted-foreground text-xs">
+                                            Used on the landing and sign-in pages (“Secure access to …”). Setting a logo switches the home page to a branded landing
+                                            page.
+                                        </p>
+                                        <InputError message={form.errors.organisation_name} />
+                                    </div>
+                                ) : null}
+
                                 <ImageField
                                     id="logo"
                                     label="Logo"
@@ -272,6 +302,20 @@ export default function BrandingPage({
                                         removeLabel="Use the PrivacyCure icon"
                                         error={form.errors.icon}
                                         square
+                                    />
+                                ) : null}
+
+                                {isPlatformScope ? (
+                                    <ImageField
+                                        id="hero"
+                                        label="Sign-in & landing image"
+                                        hint="A wide photo behind the sign-in card and the landing page hero. JPG or WEBP, up to 8 MB."
+                                        file={form.data.hero}
+                                        currentUrl={form.data.remove_hero ? null : (platform?.hero_url ?? null)}
+                                        onFile={(file) => form.setData((data) => ({ ...data, hero: file, remove_hero: file ? false : data.remove_hero }))}
+                                        onRemove={() => form.setData((data) => ({ ...data, hero: null, remove_hero: true }))}
+                                        removeLabel="Use the default image"
+                                        error={form.errors.hero}
                                     />
                                 ) : null}
 
