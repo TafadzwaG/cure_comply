@@ -26,11 +26,19 @@ class TenantBrandingUpdateRequest extends FormRequest
 
     public function rules(): array
     {
+        // No SVG: an uploaded SVG served from our own origin can carry script.
+        $image = ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'];
+
         return [
+            'scope' => ['nullable', Rule::in(['tenant', 'platform'])],
             'tenant_id' => ['nullable', 'integer', Rule::exists('tenants', 'id')],
+            'app_name' => ['nullable', 'string', 'max:80'],
             'primary_color' => ['nullable', 'string', 'max:7', 'regex:/^#?[0-9A-Fa-f]{6}$/'],
-            'logo' => ['nullable', 'image', 'max:4096'],
+            'accent_color' => ['nullable', 'string', 'max:7', 'regex:/^#?[0-9A-Fa-f]{6}$/'],
+            'logo' => $image,
             'remove_logo' => ['nullable', 'boolean'],
+            'icon' => $image,
+            'remove_icon' => ['nullable', 'boolean'],
         ];
     }
 
@@ -38,8 +46,23 @@ class TenantBrandingUpdateRequest extends FormRequest
     {
         $this->merge([
             'remove_logo' => $this->boolean('remove_logo'),
+            'remove_icon' => $this->boolean('remove_icon'),
             'primary_color' => TenantBranding::normalizeHex($this->input('primary_color')),
+            'app_name' => is_string($this->input('app_name')) ? trim($this->input('app_name')) : null,
         ]);
+
+        // Only touch accent_color when the form sent it (the profile page's branding tab does not).
+        if ($this->exists('accent_color')) {
+            $this->merge(['accent_color' => TenantBranding::normalizeHex($this->input('accent_color'))]);
+        }
+    }
+
+    /**
+     * Only a super admin can edit the installation-wide branding.
+     */
+    public function isPlatformScope(): bool
+    {
+        return $this->user()?->isSuperAdmin() && $this->input('scope') === 'platform';
     }
 
     public function resolvedTenant(): ?Tenant

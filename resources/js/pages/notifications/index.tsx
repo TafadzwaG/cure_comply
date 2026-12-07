@@ -147,7 +147,7 @@ export default function NotificationsIndex({
                                                         <div className="font-medium">{notification.title}</div>
                                                         <div className="max-w-xl text-sm leading-6 text-muted-foreground">{notification.message}</div>
                                                         {notification.action_url ? (
-                                                            <Link href={route('notifications.open', notification.id)} className="text-xs font-medium text-[#083d77] hover:underline">
+                                                            <Link href={route('notifications.open', notification.id)} className="text-xs font-medium text-brand hover:underline">
                                                                 Open related item
                                                             </Link>
                                                         ) : null}

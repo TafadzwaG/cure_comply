@@ -5,7 +5,7 @@ import { ThemeSwitcher } from '@/components/theme-switcher';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { type BreadcrumbItem as BreadcrumbItemType, SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BellRing, Settings } from 'lucide-react';
+import { BellRing, Grid3x3, Settings } from 'lucide-react';
 
 export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItemType[] }) {
     const { notification_unread_count = 0 } = usePage<SharedData>().props;
@@ -17,6 +17,11 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
             <div className="ml-auto flex items-center gap-2">
+                <Button asChild variant="ghost" size="icon" className="rounded-full" aria-label="All apps" title="All apps">
+                    <Link href="/apps" prefetch>
+                        <Grid3x3 className="size-4" />
+                    </Link>
+                </Button>
                 <Button asChild variant="ghost" size="icon" className="relative rounded-full" aria-label="Open notifications">
                     <Link href={route('notifications.index')}>
                         <BellRing className="size-4" />

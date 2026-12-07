@@ -61,11 +61,11 @@ export default function CoursesCreate() {
         <PlatformLayout>
             <div className="space-y-6">
                 <Card className="rounded-md border-border/60 shadow-none">
-                    <CardContent className="rounded-md bg-gradient-to-r from-[#0F2E52] via-[#123867] to-[#14417A] p-6 text-white">
+                    <CardContent className="rounded-md brand-gradient p-6 text-white">
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                             <div className="max-w-2xl space-y-2">
                                 <div className="inline-flex items-center rounded-md border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-medium text-white">
-                                    PrivacyCure Course Builder
+                                    Course Builder
                                 </div>
                                 <h1 className="text-2xl font-semibold tracking-tight">
                                     Add a new training course

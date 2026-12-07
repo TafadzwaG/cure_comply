@@ -1,0 +1,15 @@
+# Replace APP_HOST with the chosen hostname before installing this file.
+APP_HOST {
+    root * /var/www/cure-compliance/public
+    encode zstd gzip
+    @hidden path /.env* /.git/*
+    respond @hidden 404
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        X-Frame-Options SAMEORIGIN
+        -Server
+    }
+    php_fastcgi unix//run/php/php8.3-fpm.sock
+    file_server
+}

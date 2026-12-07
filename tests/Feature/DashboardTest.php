@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
@@ -37,7 +38,7 @@ class DashboardTest extends TestCase
 
         $this->get('/dashboard')
             ->assertOk()
-            ->assertSee('dashboards/employee');
+            ->assertInertia(fn (Assert $page) => $page->component('dashboards/employee'));
     }
 
     public function test_employee_with_incomplete_profile_is_redirected_to_completion_page()
@@ -136,7 +137,7 @@ class DashboardTest extends TestCase
 
         $this->get(route('tenant.activation.pending'))
             ->assertOk()
-            ->assertSee('auth/tenant-activation-pending');
+            ->assertInertia(fn (Assert $page) => $page->component('auth/tenant-activation-pending'));
     }
 
     public function test_company_admin_with_incomplete_profile_is_redirected_to_completion_page()
@@ -176,7 +177,7 @@ class DashboardTest extends TestCase
 
         $this->get('/dashboard')
             ->assertOk()
-            ->assertSee('dashboards/super-admin');
+            ->assertInertia(fn (Assert $page) => $page->component('dashboards/super-admin'));
     }
 
     public function test_company_admin_receives_the_company_dashboard()
@@ -198,7 +199,7 @@ class DashboardTest extends TestCase
 
         $this->get('/dashboard')
             ->assertOk()
-            ->assertSee('dashboards/company-admin');
+            ->assertInertia(fn (Assert $page) => $page->component('dashboards/company-admin'));
     }
 
     public function test_reviewer_receives_the_reviewer_dashboard()
@@ -220,7 +221,7 @@ class DashboardTest extends TestCase
 
         $this->get('/dashboard')
             ->assertOk()
-            ->assertSee('dashboards/reviewer');
+            ->assertInertia(fn (Assert $page) => $page->component('dashboards/reviewer'));
     }
 
     public function test_impersonated_non_super_admin_with_incomplete_profile_is_redirected_to_completion_page()

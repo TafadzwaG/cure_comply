@@ -1,0 +1,27 @@
+[
+  {
+    "name": "php.zip",
+    "sha": "c1f9280588b7b6ad7b518969022f0b0175f106fab9d0639ad0e4ce7cd47ac1ed",
+    "url": "https://windows.php.net/downloads/releases/php-8.4.28-nts-Win32-vs17-x64.zip"
+  },
+  {
+    "name": "caddy.zip",
+    "sha": "ad93112d335ee687100c4c9f11bced16ca590377976b7fe7883882b9e797e472",
+    "url": "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_windows_amd64.zip"
+  },
+  {
+    "name": "WinSW.exe",
+    "sha": "4ebd9dc3e817f80b2bd8c18f5bfe0d550241c1d08b57bd9694777a6e56a7b24f",
+    "url": "https://github.com/winsw/winsw/releases/download/v2.14.0/WinSW-x64.exe"
+  },
+  {
+    "name": "mysql.zip",
+    "sha": "e9cd98b1d23f122987b1afca26ad942efec5891481103d48ae3cde237fa3ea54",
+    "url": "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13-winx64.zip"
+  },
+  {
+    "name": "vc_redist.x64.exe",
+    "sha": "cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b",
+    "url": "https://aka.ms/vs/17/release/vc_redist.x64.exe"
+  }
+]

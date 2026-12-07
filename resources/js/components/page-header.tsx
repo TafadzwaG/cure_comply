@@ -22,7 +22,7 @@ export function PageHeader({
     title,
     description,
     icon: Icon = LayoutTemplate,
-    eyebrow = 'PrivacyCure Workspace',
+    eyebrow = 'Workspace',
     tone = 'default',
     action,
     children,
@@ -31,7 +31,7 @@ export function PageHeader({
 
     return (
         <div className="rounded-md border border-border/60 shadow-none">
-            <div className={`rounded-md bg-gradient-to-r p-6 text-white ${tone === 'soft' ? 'from-[#34618a] via-[#3e739f] to-[#4883ae]' : 'from-[#0F2E52] via-[#123867] to-[#14417A]'}`}>
+            <div className={`rounded-md p-6 text-white ${tone === 'soft' ? 'brand-gradient-soft' : 'brand-gradient'}`}>
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0 max-w-3xl space-y-3">
                         <div className="flex flex-wrap items-center gap-2">

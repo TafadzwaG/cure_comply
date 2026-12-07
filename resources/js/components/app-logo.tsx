@@ -1,21 +1,26 @@
-import { resolveBranding } from '@/lib/tenant-branding';
-import { SharedData } from '@/types';
-import { usePage } from '@inertiajs/react';
-import privacyCureLogo from '@/images/privacycure-logo.png';
+import { BrandLogo, useBranding } from '@/components/brand-logo';
+import { cn } from '@/lib/utils';
 
 export default function AppLogo() {
-    const { branding, tenant } = usePage<SharedData>().props;
-    const resolvedBranding = resolveBranding(branding);
-    const logoUrl = resolvedBranding.logo_url || privacyCureLogo;
-    const label = tenant?.name ?? 'Cure Compliance';
+    const branding = useBranding();
+    const hasIcon = Boolean(branding.icon_url);
 
     return (
         <div className="flex items-center">
-            <img
-                src={logoUrl}
-                alt={label}
-                className="h-14 w-auto max-w-[14rem] object-contain group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:max-w-[2rem]"
+            <BrandLogo
+                className={cn(
+                    'h-14 max-w-[14rem] group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:max-w-[2rem]',
+                    // With a dedicated icon, the collapsed rail shows that instead of a squashed wordmark.
+                    hasIcon && 'group-data-[collapsible=icon]:hidden',
+                )}
             />
+            {hasIcon ? (
+                <img
+                    src={branding.icon_url as string}
+                    alt={branding.app_name}
+                    className="hidden size-8 object-contain group-data-[collapsible=icon]:block"
+                />
+            ) : null}
         </div>
     );
 }

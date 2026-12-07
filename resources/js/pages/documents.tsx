@@ -111,7 +111,7 @@ export default function DocumentsPage({ documents, featured, categories, filters
             <section className="border-b border-[#c3c6d1]/20 bg-[radial-gradient(circle_at_top_left,_rgba(0,218,243,0.16),_transparent_28%),linear-gradient(180deg,#ffffff_0%,#f2f4f6_100%)] px-6 py-20 dark:border-white/10 dark:bg-[radial-gradient(circle_at_top_left,_rgba(0,218,243,0.16),_transparent_28%),linear-gradient(180deg,#0b2241_0%,#081a33_100%)] lg:px-16 lg:py-28">
                 <div className="mx-auto grid w-full max-w-[1440px] gap-10 lg:grid-cols-[1.1fr_0.9fr]">
                     <div>
-                        <div className="inline-flex items-center gap-2 rounded-full border border-[#00b9ce]/20 bg-[#00daf3]/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#004f58] dark:border-[#00daf3]/20 dark:bg-[#00daf3]/10 dark:text-[#9cf0ff]">
+                        <div className="inline-flex items-center gap-2 rounded-full border border-brand-accent/25 bg-brand-accent/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-brand dark:border-brand-accent/25 dark:bg-brand-accent/10 dark:text-brand-accent">
                             <Sparkles className="size-3.5" />
                             Knowledge hub
                         </div>

@@ -20,8 +20,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withCommands()
     ->withSchedule(function (Schedule $schedule) {
         $schedule->command('policies:send-overdue-reminders')->dailyAt('08:00');
+        // Hourly, because breach notifications have a deadline measured in hours.
+        $schedule->command('privacy:send-deadline-reminders')->hourly()->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->redirectUsersTo('/apps');
+
         $middleware->alias([
             'tenant' => ResolveCurrentTenant::class,
             'tenant.active' => EnsureActiveTenant::class,

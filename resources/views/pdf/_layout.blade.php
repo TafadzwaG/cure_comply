@@ -1,15 +1,18 @@
+@php
+    $brand = $brand ?? \App\Support\TenantBranding::forDocuments(current_tenant());
+@endphp
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>@yield('title', 'PrivacyCure Report')</title>
+    <title>@yield('title', $brand['app_name'].' Report')</title>
     <style>
         @page { margin: 130px 40px 60px 40px; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #0F2E52; }
         header {
             position: fixed; top: -100px; left: 0; right: 0; height: 90px;
-            background: #0F2E52; color: #fff; padding: 18px 24px;
-            border-bottom: 4px solid #00daf3;
+            background: {{ $brand['header_color'] }}; color: {{ $brand['header_foreground'] }}; padding: 18px 24px;
+            border-bottom: 4px solid {{ $brand['accent_color'] }};
         }
         header .brand { font-size: 16px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
         header .tag { font-size: 10px; opacity: .8; }
@@ -37,13 +40,20 @@
 </head>
 <body>
     <header>
-        <div class="brand">PrivacyCure Compliance</div>
+        @if ($brand['logo_data_uri'])
+            <img src="{{ $brand['logo_data_uri'] }}" alt="" style="height: 26px; max-width: 160px; background: #fff; padding: 3px 6px; border-radius: 4px;">
+        @else
+            <div class="brand">{{ $brand['app_name'] }}</div>
+        @endif
         <div class="tag">Compliance reporting suite</div>
         <div class="title">@yield('title', 'Report')</div>
     </header>
 
     <footer>
         Generated {{ now()->format('d M Y H:i') }} · Confidential — do not distribute without authorization.
+        @if ($brand['show_powered_by'])
+            <span style="float: right;">Powered by @if ($brand['powered_by_data_uri'])<img src="{{ $brand['powered_by_data_uri'] }}" alt="PrivacyCure" style="height: 10px; vertical-align: middle;">@else PrivacyCure @endif</span>
+        @endif
     </footer>
 
     @yield('content')

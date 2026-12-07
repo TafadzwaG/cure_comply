@@ -79,6 +79,7 @@ export interface Tenant {
     logo_url?: string | null;
     logo_path?: string | null;
     primary_color?: string | null;
+    accent_color?: string | null;
     branding?: TenantBranding | null;
     created_at?: string;
 }
@@ -86,10 +87,17 @@ export interface Tenant {
 export interface TenantBranding {
     tenant_id?: number | null;
     tenant_name?: string | null;
+    app_name: string;
     logo_url?: string | null;
+    icon_url?: string | null;
+    show_powered_by: boolean;
     primary_color: string;
     primary_foreground: string;
     primary_hsl: string;
+    accent_color: string;
+    accent_hsl: string;
+    accent_foreground: string;
+    accent_soft_color: string;
     soft_color: string;
     soft_border_color: string;
     sidebar_primary: string;

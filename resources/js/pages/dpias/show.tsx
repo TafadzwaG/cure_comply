@@ -25,6 +25,7 @@ import {
     CheckCircle2,
     Download,
     FileText,
+    Loader2,
     Paperclip,
     Pencil,
     Plus,
@@ -34,6 +35,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { RiskBadge } from './risk-badge';
 import {
     type Answers,
@@ -123,6 +125,25 @@ function Workspace({
     const form = useForm({ data: dpia.data, version: dpia.version });
     const answers = form.data.data;
     const [busy, setBusy] = useState(false);
+    const [exportingPdf, setExportingPdf] = useState(false);
+    const downloadPdf = async () => {
+        setExportingPdf(true);
+        try {
+            const response = await fetch(`/dpias/${dpia.id}/pdf`, { credentials: 'same-origin' });
+            if (!response.ok || !(response.headers.get('content-type') ?? '').includes('pdf')) throw new Error();
+            const url = URL.createObjectURL(await response.blob());
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = /filename="?([^";]+)"?/i.exec(response.headers.get('content-disposition') ?? '')?.[1] ?? `${dpia.reference}.pdf`;
+            link.click();
+            URL.revokeObjectURL(url);
+            toast.success('PDF exported.');
+        } catch {
+            toast.error('The PDF could not be created. Please try again.');
+        } finally {
+            setExportingPdf(false);
+        }
+    };
 
     useEffect(() => {
         const unload = (event: BeforeUnloadEvent) => {
@@ -192,11 +213,11 @@ function Workspace({
                     <Button
                         variant="outline"
                         className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-                        disabled={busy}
-                        onClick={() => router.get(`/dpias/${dpia.id}/pdf`, {}, { preserveScroll: true, preserveState: true })}
+                        disabled={busy || exportingPdf}
+                        onClick={downloadPdf}
                     >
-                        <Download data-icon="inline-start" />
-                        Export PDF
+                        {exportingPdf ? <Loader2 className="animate-spin" data-icon="inline-start" /> : <Download data-icon="inline-start" />}
+                        {exportingPdf ? 'Exporting…' : 'Export PDF'}
                     </Button>
                 )}
             </PageHeader>

@@ -318,11 +318,10 @@ class DpiaTest extends TestCase
         $owner = $this->user();
         $dpia = $this->readyDpia($owner);
 
-        $this->get("/dpias/{$dpia->id}/pdf")->assertRedirect();
-        $pdf = ExportRequest::query()->where('source', 'dpias.pdf')->firstOrFail();
-        $this->assertSame('completed', $pdf->status, (string) $pdf->error_message);
-        Storage::disk('private')->assertExists($pdf->file_path);
-        $this->assertStringStartsWith('%PDF', Storage::disk('private')->get($pdf->file_path));
+        // The PDF downloads straight away; only the register export is queued.
+        $pdf = $this->get("/dpias/{$dpia->id}/pdf");
+        $pdf->assertOk()->assertDownload();
+        $this->assertStringStartsWith('%PDF', $pdf->streamedContent());
 
         Queue::fake();
         $this->get('/dpias?export=xlsx')->assertRedirect();

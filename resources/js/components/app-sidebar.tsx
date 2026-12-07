@@ -1,160 +1,46 @@
+import { ModuleTile } from '@/components/module-tile';
 import { NavFooter } from '@/components/nav-footer';
-import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+} from '@/components/ui/sidebar';
+import { type AppModule, buildModules, findActive } from '@/lib/modules';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import {
-    Award,
-    Bell,
-    Building2,
-    CircleHelp,
-    ClipboardCheck,
-    Download,
-    FileCheck2,
-    FileSearch,
-    FileText,
-    GraduationCap,
-    Library,
-    LayoutGrid,
-    ScanSearch,
-    ShieldCheck,
-    SquareKanban,
-    UserRound,
-    UserRoundPlus,
-    Users,
-    UsersRound,
-    Waypoints,
-} from 'lucide-react';
+import { Bell, ChevronsUpDown, CircleHelp, Grid3x3, LayoutGrid, UserRound } from 'lucide-react';
+import { useMemo } from 'react';
 import AppLogo from './app-logo';
+import { PoweredBy } from './brand-logo';
 
 export function AppSidebar() {
-    const { auth, notification_unread_count } = usePage<SharedData>().props;
-    const permissions = auth.permissions ?? [];
+    const page = usePage<SharedData>();
+    const { auth, notification_unread_count } = page.props;
     const roles = auth.user?.roles?.map((role) => role.name) ?? [];
+    const modules = useMemo(() => buildModules(auth.permissions ?? [], roles), [auth.permissions, roles.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+    const active = findActive(modules, page.url);
+    const path = page.url.split('?')[0];
 
-    const can = (permission: string) => permissions.includes(permission);
-    const hasRole = (role: string) => roles.includes(role);
-
-    const makeNav = (items: Array<NavItem & { visible?: boolean }>): NavItem[] =>
-        items.filter((item) => item.visible !== false).map(({ visible: _visible, ...item }) => item);
-
-    const mainNavItems: NavItem[] = hasRole('super_admin')
-        ? makeNav([
-              { title: 'Dashboard', url: '/dashboard', icon: LayoutGrid },
-              { title: 'Tenants', url: '/tenants', icon: Building2, visible: can('manage tenants') },
-              { title: 'Departments', url: '/departments', icon: Waypoints, visible: can('manage departments') },
-
-              { title: 'Employees', url: '/employees', icon: Users, visible: can('manage users') },
-              { title: 'Courses', url: '/courses', icon: GraduationCap, visible: can('manage courses') },
-              { title: 'Courses Assignments', url: '/assignments', icon: SquareKanban, visible: can('assign training') || can('manage courses') },
-            //   { title: 'Assessments ', url: '/tests', icon: ClipboardCheck, visible: can('manage tests') },
-              { title: 'Test Assignments', url: '/tests?tab=assignments', icon: UsersRound, visible: can('manage tests') },
-              { title: 'Assessments Attempts', url: '/test-attempts', icon: ClipboardCheck, visible: can('manage tests') },
-              { title: 'Compliance Frameworks', url: '/frameworks', icon: ShieldCheck, visible: can('manage compliance frameworks') },
-              //   { title: 'Compliance Frameworks', url: '/frameworks', icon: ShieldCheck, visible: can('manage compliance frameworks') },
-              {
-                  title: 'Compliance Submissions',
-                  url: '/submissions',
-                  icon: FileCheck2,
-                  visible: can('manage compliance submissions') || can('answer compliance questions'),
-              },
-              { title: 'Frameworks Evidence', url: '/evidence', icon: FileSearch, visible: can('review evidence') || can('upload evidence') },
-              { title: 'Policies', url: '/policies', icon: FileCheck2, visible: can('view policies') || can('manage policies') || can('assign policies') },
-              { title: 'Files', url: '/files', icon: FileText, visible: can('view file library') || can('manage file library') },
-              { title: 'Documents', url: '/admin/documents', icon: Library, visible: can('manage documents') },
-          ])
-        : hasRole('company_admin')
-          ? makeNav([
-                { title: 'Dashboard', url: '/dashboard', icon: LayoutGrid },
-                { title: 'Employees', url: '/employees', icon: Users, visible: can('manage users') },
-                { title: 'Departments', url: '/departments', icon: Waypoints, visible: can('manage departments') },
-                { title: 'Invitations', url: '/invitations', icon: UserRoundPlus, visible: can('invite employees') },
-                { title: 'Courses', url: '/courses', icon: GraduationCap, visible: can('manage courses') },
-                { title: 'Assignments', url: '/assignments', icon: SquareKanban, visible: can('assign training') },
-                // { title: 'Tests', url: '/tests', icon: ClipboardCheck, visible: hasRole('company_admin') || can('manage tests') || can('take tests') },
-                { title: 'Test Assignments', url: '/tests?tab=assignments', icon: UsersRound, visible: hasRole('company_admin') || can('manage tests') },
-                // { title: 'Compliance', url: '/submissions', icon: ShieldCheck, visible: can('manage compliance submissions') || can('answer compliance questions') },
-                {
-                    title: 'Compliance Submissions',
-                    url: '/submissions',
-                    icon: FileCheck2,
-                    visible: can('manage compliance submissions') || can('answer compliance questions'),
-                },
-                { title: 'Evidence', url: '/evidence', icon: FileSearch, visible: can('upload evidence') || can('review evidence') },
-                { title: 'Policies', url: '/policies', icon: FileCheck2, visible: can('view policies') || can('manage policies') || can('assign policies') },
-                { title: 'Files', url: '/files', icon: FileText, visible: can('view file library') || can('manage file library') },
-            ])
-          : hasRole('reviewer')
-            ? makeNav([
-                  { title: 'Dashboard', url: '/dashboard', icon: LayoutGrid },
-                  { title: 'Evidence', url: '/evidence', icon: FileSearch, visible: can('review evidence') },
-                  {
-                      title: 'Submissions',
-                      url: '/submissions',
-                      icon: FileCheck2,
-                      visible: can('review evidence') || can('manage compliance submissions'),
-                  },
-                  {
-                      title: 'Compliance',
-                      url: '/submissions',
-                      icon: ShieldCheck,
-                      visible: can('review evidence') || can('manage compliance submissions'),
-                  },
-                  { title: 'Policies', url: '/policies', icon: FileCheck2, visible: can('view policies') || can('manage policies') || can('assign policies') },
-                  { title: 'Files', url: '/files', icon: FileText, visible: can('view file library') || can('manage file library') },
-              ])
-            : makeNav([
-                  { title: 'Dashboard', url: '/dashboard', icon: LayoutGrid },
-                  { title: 'My Courses', url: '/courses', icon: GraduationCap, visible: can('take tests') },
-                  { title: 'My Assignments', url: '/assignments', icon: SquareKanban, visible: can('take tests') },
-                  { title: 'My Tests', url: '/tests', icon: ClipboardCheck, visible: can('take tests') },
-                  {
-                      title: 'Assigned Submissions',
-                      url: '/submissions',
-                      icon: FileCheck2,
-                      visible: can('answer compliance questions') || can('upload evidence'),
-                  },
-                  { title: 'Policies', url: '/policies', icon: FileCheck2, visible: can('view policies') || can('manage policies') || can('assign policies') },
-                  { title: 'Files', url: '/files', icon: FileText, visible: can('view file library') || can('manage file library') },
-                  { title: 'Certificates', url: '/certificates', icon: Award, visible: can('take tests') },
-              ]);
-
-    if (can('manage dp1 applications') || can('review dp1 applications') || hasRole('super_admin')) {
-        mainNavItems.push({ title: 'DP1 Applications', url: '/dp1', icon: FileCheck2 });
-    }
-
-    if (can('manage dpias') || can('review dpias') || hasRole('super_admin')) {
-        mainNavItems.push({ title: 'DPIAs', url: '/dpias', icon: ScanSearch });
-    }
-
-    if (can('manage potraz assessments') || hasRole('super_admin')) {
-        mainNavItems.push({ title: 'POTRAZ Assessments', url: '/potraz-assessments', icon: ClipboardCheck });
-    }
-
-    const accountFooterItems: NavItem[] = makeNav([
-        { title: 'Help / Support', url: '/help', icon: CircleHelp },
-        { title: 'Profile', url: '/settings/profile', icon: UserRound },
+    const accountItems: NavItem[] = [
         { title: 'Notifications', url: '/notifications', icon: Bell, badgeCount: notification_unread_count },
-    ]);
-
-    const footerNavItems: NavItem[] = hasRole('super_admin')
-        ? makeNav([
-              { title: 'Users', url: '/users', icon: Users, visible: can('manage tenants') && can('manage users') },
-              { title: 'Reports', url: '/reports', icon: ClipboardCheck, visible: can('view reports') },
-              { title: 'Exports', url: '/exports', icon: Download, visible: can('export reports') },
-              ...accountFooterItems,
-              { title: 'Audit Logs', url: '/audit-logs', icon: FileSearch, visible: can('view audit logs') },
-          ])
-        : hasRole('company_admin')
-          ? makeNav([
-                { title: 'Reports', url: '/reports', icon: ClipboardCheck, visible: can('view reports') },
-                { title: 'Exports', url: '/exports', icon: Download, visible: can('export reports') },
-                ...accountFooterItems,
-            ])
-          : hasRole('reviewer')
-            ? accountFooterItems
-          : accountFooterItems;
+        { title: 'Profile', url: '/settings/profile', icon: UserRound },
+        { title: 'Help / Support', url: '/help', icon: CircleHelp },
+    ];
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -162,22 +48,125 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild className="!h-16 px-3">
-                            <Link href="/dashboard" prefetch>
+                            <Link href="/apps" prefetch aria-label="All apps">
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <ModuleSwitcher modules={modules} current={active.module} />
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <SidebarGroup className="px-2 py-0">
+                    <SidebarMenu>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton asChild isActive={path === '/dashboard'} tooltip="Dashboard">
+                                <Link href="/dashboard" prefetch>
+                                    <LayoutGrid />
+                                    <span>Dashboard</span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton asChild isActive={path === '/apps'} tooltip="All apps">
+                                <Link href="/apps" prefetch>
+                                    <Grid3x3 />
+                                    <span>All apps</span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
+                </SidebarGroup>
+
+                {active.module ? (
+                    <SidebarGroup className="px-2 py-0">
+                        <SidebarGroupLabel>{active.module.name}</SidebarGroupLabel>
+                        <SidebarMenu>
+                            {active.module.items.map((item) => (
+                                <SidebarMenuItem key={item.url}>
+                                    <SidebarMenuButton asChild isActive={active.item?.url === item.url} tooltip={item.title}>
+                                        <Link href={item.url} prefetch>
+                                            <item.icon />
+                                            <span>{item.title}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroup>
+                ) : (
+                    <SidebarGroup className="px-2 py-0">
+                        <SidebarGroupLabel>Apps</SidebarGroupLabel>
+                        <SidebarMenu>
+                            {modules.map((module) => (
+                                <SidebarMenuItem key={module.key}>
+                                    <SidebarMenuButton asChild tooltip={module.name}>
+                                        <Link href={module.items[0].url} prefetch>
+                                            <module.icon />
+                                            <span>{module.name}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroup>
+                )}
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
+                <NavFooter items={accountItems} className="mt-auto" />
                 <NavUser />
+                <PoweredBy className="justify-center pt-1 pb-0.5 group-data-[collapsible=icon]:hidden" />
             </SidebarFooter>
         </Sidebar>
+    );
+}
+
+function ModuleSwitcher({ modules, current }: { modules: AppModule[]; current: AppModule | null }) {
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <SidebarMenuButton
+                    size="lg"
+                    className="data-[state=open]:bg-sidebar-accent border-sidebar-border/70 border"
+                    tooltip={current ? `Switch app (${current.name})` : 'Switch app'}
+                >
+                    {current ? (
+                        <ModuleTile module={current} size="sm" />
+                    ) : (
+                        <span className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
+                            <Grid3x3 className="size-4" />
+                        </span>
+                    )}
+                    <span className="grid flex-1 text-left leading-tight">
+                        <span className="truncate text-sm font-semibold">{current?.name ?? 'All apps'}</span>
+                        <span className="text-muted-foreground truncate text-xs">{current ? current.description : 'Choose an app'}</span>
+                    </span>
+                    <ChevronsUpDown className="ml-auto size-4 opacity-60" />
+                </SidebarMenuButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-64" align="start" side="bottom" sideOffset={6}>
+                <DropdownMenuLabel className="text-muted-foreground text-xs font-medium">Switch app</DropdownMenuLabel>
+                {modules.map((module) => (
+                    <DropdownMenuItem key={module.key} asChild className="gap-3 py-2">
+                        <Link href={module.items[0].url}>
+                            <ModuleTile module={module} size="xs" />
+                            <span className="flex-1">{module.name}</span>
+                            {current?.key === module.key && <span className="bg-primary size-1.5 rounded-full" aria-label="Current app" />}
+                        </Link>
+                    </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild className="gap-3 py-2">
+                    <Link href="/apps">
+                        <Grid3x3 className="size-4" />
+                        All apps
+                    </Link>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }

@@ -398,16 +398,18 @@ class DpiaController extends Controller
         ]);
     }
 
-    public function exportPdf(Request $request, Dpia $dpia): RedirectResponse
+    public function exportPdf(Request $request, Dpia $dpia): StreamedResponse
     {
         $this->authorize('view', $dpia);
         // The finished file is only downloadable from the Exports page, which requires this permission.
         abort_unless($request->user()->can(Permissions::EXPORT_REPORTS), 403);
         $this->event($dpia, 'pdf_requested', 'Revision '.$dpia->revision);
 
-        return $this->queuePdfExport($request, 'dpias.pdf', ['dpia_id' => $dpia->id], [
-            'dpia_id' => $dpia->id,
-            'title' => $dpia->reference.' '.$dpia->title,
+        // Built on the spot and sent straight back, so the page can show a spinner while it works.
+        $binary = app(\App\Services\ExportFileBuilderService::class)->dpiaPdf($dpia->id);
+
+        return response()->streamDownload(fn () => print ($binary), \Illuminate\Support\Str::slug($dpia->reference.' '.$dpia->title).'.pdf', [
+            'Content-Type' => 'application/pdf',
         ]);
     }
 

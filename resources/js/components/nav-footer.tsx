@@ -35,7 +35,7 @@ export function NavFooter({
                 </SidebarMenu>
 
                 {impersonation.active ? (
-                    <div className="mt-4 space-y-3 rounded-2xl border border-[#0D3B73]/20 bg-gradient-to-br from-[#0F2E52] via-[#123867] to-[#14417A] p-4 text-white shadow-sm shadow-[#001833]/15 group-data-[collapsible=icon]:hidden dark:border-white/10">
+                    <div className="mt-4 space-y-3 rounded-2xl border border-[#0D3B73]/20 brand-gradient-br p-4 text-white shadow-sm shadow-[#001833]/15 group-data-[collapsible=icon]:hidden dark:border-white/10">
                         <div className="flex items-start gap-3">
                             <div className="rounded-xl bg-white/12 p-2.5 text-white">
                                 <Eye className="size-4" />

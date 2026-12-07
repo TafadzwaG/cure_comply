@@ -87,7 +87,7 @@ export default function TestsCreate({
                         <div className="space-y-6">
                             <div className="space-y-2">
                                 <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.22em]">
-                                    PrivacyCure assessment builder
+                                    Assessment builder
                                 </Badge>
                                 <h2 className="text-3xl font-semibold tracking-tight">
                                     Create the test shell, then move straight into question building

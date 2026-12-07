@@ -50,10 +50,10 @@ export function EmployeeCourseWorkspace({ workspace }: { workspace: EmployeeCour
     return (
         <div className="space-y-6">
             <Card className="overflow-hidden border-0 shadow-none">
-                <CardContent className="bg-gradient-to-r from-[#0F2E52] via-[#123867] to-[#14417A] p-6 text-white">
+                <CardContent className="brand-gradient p-6 text-white">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                         <div className="max-w-3xl space-y-2">
-                            <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/10">PrivacyCure Learning Workspace</Badge>
+                            <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/10">Learning Workspace</Badge>
                             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Your mandatory and public courses</h1>
                             <p className="text-sm leading-6 text-white/80">
                                 Company-assigned courses are mandatory. Public courses are optional and create your own learning assignment when you start them.

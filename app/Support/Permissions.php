@@ -9,6 +9,9 @@ final class Permissions
     public const MANAGE_DPIAS = 'manage dpias';
     public const REVIEW_DPIAS = 'review dpias';
     public const MANAGE_POTRAZ_ASSESSMENTS = 'manage potraz assessments';
+    public const MANAGE_DATA_BREACHES = 'manage data breaches';
+    public const MANAGE_SUBJECT_REQUESTS = 'manage subject requests';
+    public const MANAGE_PROCESSING_ACTIVITIES = 'manage processing activities';
     public const MANAGE_TENANTS = 'manage tenants';
     public const MANAGE_USERS = 'manage users';
     public const INVITE_EMPLOYEES = 'invite employees';
@@ -44,6 +47,9 @@ final class Permissions
             self::MANAGE_DPIAS,
             self::REVIEW_DPIAS,
             self::MANAGE_POTRAZ_ASSESSMENTS,
+            self::MANAGE_DATA_BREACHES,
+            self::MANAGE_SUBJECT_REQUESTS,
+            self::MANAGE_PROCESSING_ACTIVITIES,
             self::MANAGE_TENANTS,
             self::MANAGE_USERS,
             self::INVITE_EMPLOYEES,

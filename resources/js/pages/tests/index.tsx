@@ -368,9 +368,9 @@ function EmployeeTestsIndex({ workspace }: { workspace: EmployeeWorkspace }) {
     return (
         <div className="space-y-6">
             <Card className="overflow-hidden border-0 shadow-none">
-                <CardContent className="bg-gradient-to-r from-[#0F2E52] via-[#123867] to-[#14417A] p-6 text-white">
+                <CardContent className="brand-gradient p-6 text-white">
                     <div className="space-y-2">
-                        <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/10">PrivacyCure Test Workspace</Badge>
+                        <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/10">Test Workspace</Badge>
                         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Your assigned and public tests</h1>
                         <p className="max-w-3xl text-sm leading-6 text-white/80">
                             Mandatory tests appear separately from public assessments so you can see what is required, what is optional, and whether your next action is to take or retake.

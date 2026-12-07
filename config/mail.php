@@ -37,6 +37,11 @@ return [
 
     'mailers' => [
 
+        'polling_smtp' => [
+            'transport' => 'polling_smtp',
+            'secret' => env('MAIL_RELAY_SECRET'),
+        ],
+
         'smtp' => [
             'transport' => 'smtp',
             'url' => env('MAIL_URL'),

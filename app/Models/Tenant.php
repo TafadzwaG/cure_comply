@@ -25,6 +25,7 @@ class Tenant extends Model
         'contact_phone',
         'logo_path',
         'primary_color',
+        'accent_color',
         'status',
     ];
 

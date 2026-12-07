@@ -11,8 +11,8 @@ import { router, usePage } from '@inertiajs/react';
 import { Clock3, LogOut, ShieldAlert } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const IDLE_LOGOUT_AFTER_MS = 3 * 60 * 1000;
-const IDLE_WARNING_AFTER_MS = 2 * 60 * 1000;
+const IDLE_LOGOUT_AFTER_MS = 20 * 60 * 1000;
+const IDLE_WARNING_AFTER_MS = 19 * 60 * 1000;
 const WARNING_COUNTDOWN_SECONDS = Math.floor((IDLE_LOGOUT_AFTER_MS - IDLE_WARNING_AFTER_MS) / 1000);
 const ACTIVITY_RESET_THROTTLE_MS = 1000;
 const ACTIVITY_EVENTS: Array<keyof WindowEventMap> = [
@@ -190,7 +190,7 @@ export default function IdleSessionGuard() {
                             {formatCountdown(countdownSeconds)}
                         </p>
                         <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                            For your account&apos;s security, inactive sessions end after 3 minutes.
+                            For your account&apos;s security, inactive sessions end after 20 minutes.
                         </p>
                     </div>
 

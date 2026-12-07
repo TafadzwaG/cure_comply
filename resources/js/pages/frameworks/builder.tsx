@@ -156,7 +156,7 @@ export function FrameworkBuilder({
                             <div className="space-y-2">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.22em]">
-                                        PrivacyCure framework builder
+                                        Framework builder
                                     </Badge>
                                     <StatusPill value={framework.status} />
                                     <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.22em]">

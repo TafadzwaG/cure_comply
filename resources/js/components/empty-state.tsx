@@ -15,7 +15,7 @@ export function EmptyState({
 }) {
     return (
         <div className="rounded-xl border border-dashed border-[#c3c6d1]/60 bg-[#f2f4f6] p-6 text-center dark:border-neutral-700 dark:bg-neutral-900">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#d6e3ff] text-[#083d77] dark:bg-[#083d77]/20 dark:text-[#a9c7ff]">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-brand/12 text-brand dark:bg-brand/25 dark:text-white">
                 <Icon className="size-5" />
             </div>
             <h3 className="text-sm font-semibold text-[#002753] dark:text-white">{title}</h3>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <title>Connect to Cure Compliance</title>
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body>
+  <main>
+    <div class="brand"><img src="../assets/logo.png" alt="" width="48" height="48"><span>CURE COMPLIANCE<small>DESKTOP</small></span></div>
+    <p class="eyebrow">YOUR OFFICE WORKSPACE</p>
+    <h1>Connect to your team.</h1>
+    <p class="intro">Use the connection file from your administrator, or enter your office server address.</p>
+    <button id="import-office" type="button" class="secondary">Import office connection file</button>
+    <form id="connection-form">
+      <label for="server-url">Office server address</label>
+      <input id="server-url" name="server" type="url" placeholder="https://compliance.company.internal" autocomplete="off" spellcheck="false" required maxlength="2048" aria-describedby="address-help">
+      <p id="address-help" class="hint">Use your office network or your organization’s VPN.</p>
+      <button id="connect" type="submit">Connect to workspace <span aria-hidden="true">→</span></button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+    <footer><span id="version"></span><span>Secure connection · Shared workspace</span></footer>
+  </main>
+  <script src="setup.js"></script>
+</body>
+</html>

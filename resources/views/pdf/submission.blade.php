@@ -13,6 +13,7 @@
     $evidenceCount = $submission->responses->sum(fn ($response) => $response->evidenceFiles->count());
     $label = fn ($value) => \Illuminate\Support\Str::of((string) $value)->replace('_', ' ')->title();
     $documentTitle = $submission->title ?: 'Compliance submission';
+    $brand = \App\Support\TenantBranding::forDocuments($submission->tenant);
 @endphp
 <!doctype html>
 <html lang="en">
@@ -26,8 +27,8 @@
 
         header {
             position: fixed; top: -48px; left: 0; right: 0; height: 36px;
-            background: #0F2E52; color: #fff; padding: 7px 12px;
-            border-bottom: 2px solid #00daf3;
+            background: {{ $brand['header_color'] }}; color: {{ $brand['header_foreground'] }}; padding: 7px 12px;
+            border-bottom: 2px solid {{ $brand['accent_color'] }};
         }
         header table { width: 100%; border-collapse: collapse; margin: 0; }
         header td { border: none; padding: 0; vertical-align: middle; color: #fff; }
@@ -86,7 +87,11 @@
         <table>
             <tr>
                 <td>
-                    <div class="brand">PrivacyCure Compliance</div>
+                    @if ($brand['logo_data_uri'])
+                        <img src="{{ $brand['logo_data_uri'] }}" alt="" style="height: 22px; max-width: 120px; background: #fff; padding: 2px 4px; border-radius: 3px;">
+                    @else
+                        <div class="brand">{{ $brand['app_name'] }}</div>
+                    @endif
                     <div class="tag">Compliance submission report</div>
                 </td>
                 <td class="doc">
@@ -99,6 +104,9 @@
 
     <footer>
         Generated {{ now()->format('d M Y H:i') }} · Confidential — do not distribute without authorization.
+        @if ($brand['show_powered_by'])
+            <span style="float: right;">Powered by @if ($brand['powered_by_data_uri'])<img src="{{ $brand['powered_by_data_uri'] }}" alt="PrivacyCure" style="height: 8px; vertical-align: middle;">@else PrivacyCure @endif</span>
+        @endif
     </footer>
 
     <h1>{{ $documentTitle }}</h1>

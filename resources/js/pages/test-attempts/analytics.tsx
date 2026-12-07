@@ -134,7 +134,7 @@ export default function TestAttemptsAnalytics({
                     title="Test analytics"
                     description="Pass/fail performance and time-on-task broken down per compliance framework."
                     icon={BarChart3}
-                    eyebrow="PrivacyCure Insights"
+                    eyebrow="Insights"
                 >
                     <Button asChild size="sm" className="bg-white text-[#0F2E52] hover:bg-white/90 hover:text-black">
                         <Link href={route('test-attempts.index')}>

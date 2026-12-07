@@ -3,8 +3,7 @@ import { PhoneInput } from '@/components/phone-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import privacyCureLogo from '@/images/privacycure-logo.png';
-import privacyCureLogoWhite from '@/images/privacycure-logo-white.png';
+import { BrandLogo, PoweredBy, useBranding } from '@/components/brand-logo';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, Check, LoaderCircle, ShieldCheck } from 'lucide-react';
 
@@ -135,6 +134,7 @@ function FormInput({
 }
 
 export default function Register() {
+    const { app_name: appName } = useBranding();
     const form = useForm({
         company_name: '',
         registration_number: '',
@@ -179,97 +179,26 @@ export default function Register() {
 
     return (
         <>
-            <Head title="Create Your Company Workspace | Privacy Cure">
+            <Head title="Create Your Company Workspace">
                 <style>{`
                     .register-page {
                         --reg-paper: #f5f7fb;
                         --reg-paper-2: #eaf0f9;
                         --reg-ink: #1a2540;
                         --reg-muted: #5a6478;
-                        --reg-navy: #0e2a5e;
+                        --reg-navy: color-mix(in srgb, var(--brand) 70%, black);
                         --reg-accent: #1f4694;
-                        --reg-cyan: #00daf3;
-                        --reg-scroll-track: rgba(14, 42, 94, 0.08);
-                        --reg-scroll-thumb: rgba(31, 70, 148, 0.32);
-                        --reg-scroll-thumb-hover: rgba(31, 70, 148, 0.5);
+                        --reg-cyan: var(--brand-accent);
                         min-height: 100vh;
                         background: var(--reg-paper);
                         color: var(--reg-ink);
                         font-family: var(--font-sans);
-                        scrollbar-width: thin;
-                        scrollbar-color: var(--reg-scroll-thumb) var(--reg-scroll-track);
                     }
                     .dark .register-page {
                         --reg-paper: #0b1220;
                         --reg-paper-2: #111827;
                         --reg-ink: #f5f7fb;
                         --reg-muted: #9ca3af;
-                        --reg-scroll-track: rgba(168, 193, 237, 0.1);
-                        --reg-scroll-thumb: rgba(168, 193, 237, 0.34);
-                        --reg-scroll-thumb-hover: rgba(0, 218, 243, 0.48);
-                    }
-                    .register-page::-webkit-scrollbar {
-                        width: 4px;
-                    }
-                    .register-page::-webkit-scrollbar-track {
-                        background: var(--reg-scroll-track);
-                    }
-                    .register-page::-webkit-scrollbar-thumb {
-                        background: var(--reg-scroll-thumb);
-                        border-radius: 999px;
-                        border: 1px solid var(--reg-paper);
-                    }
-                    .register-page::-webkit-scrollbar-thumb:hover {
-                        background: var(--reg-scroll-thumb-hover);
-                    }
-                    .register-scrollbar {
-                        scrollbar-width: thin;
-                        scrollbar-color: var(--reg-scroll-thumb) var(--reg-scroll-track);
-                    }
-                    .register-scrollbar-x::-webkit-scrollbar {
-                        height: 3px;
-                    }
-                    .register-scrollbar-y::-webkit-scrollbar {
-                        width: 4px;
-                    }
-                    .register-scrollbar::-webkit-scrollbar-track {
-                        background: var(--reg-scroll-track);
-                        border-radius: 999px;
-                    }
-                    .register-scrollbar::-webkit-scrollbar-thumb {
-                        background: var(--reg-scroll-thumb);
-                        border-radius: 999px;
-                    }
-                    .register-scrollbar::-webkit-scrollbar-thumb:hover {
-                        background: var(--reg-scroll-thumb-hover);
-                    }
-                    .register-select-content {
-                        --reg-scroll-track: rgba(14, 42, 94, 0.08);
-                        --reg-scroll-thumb: rgba(31, 70, 148, 0.32);
-                        --reg-scroll-thumb-hover: rgba(31, 70, 148, 0.5);
-                    }
-                    .register-select-content [data-radix-select-viewport] {
-                        scrollbar-width: thin;
-                        scrollbar-color: var(--reg-scroll-thumb) var(--reg-scroll-track);
-                    }
-                    .register-select-content [data-radix-select-viewport]::-webkit-scrollbar {
-                        width: 4px;
-                    }
-                    .register-select-content [data-radix-select-viewport]::-webkit-scrollbar-track {
-                        background: var(--reg-scroll-track);
-                        border-radius: 999px;
-                    }
-                    .register-select-content [data-radix-select-viewport]::-webkit-scrollbar-thumb {
-                        background: var(--reg-scroll-thumb);
-                        border-radius: 999px;
-                    }
-                    .register-select-content [data-radix-select-viewport]::-webkit-scrollbar-thumb:hover {
-                        background: var(--reg-scroll-thumb-hover);
-                    }
-                    .dark .register-select-content {
-                        --reg-scroll-track: rgba(168, 193, 237, 0.1);
-                        --reg-scroll-thumb: rgba(168, 193, 237, 0.34);
-                        --reg-scroll-thumb-hover: rgba(0, 218, 243, 0.48);
                     }
                     .register-page h1,
                     .register-page h2,
@@ -641,12 +570,14 @@ export default function Register() {
             <div className="register-page">
                 <header className="register-topbar">
                     <div className="register-topbar-inner">
-                        <Link href={route('home')} className="inline-flex items-center">
-                            <img src={privacyCureLogo} alt="Privacy Cure Compliance" className="h-10 w-auto dark:hidden" />
-                            <img src={privacyCureLogoWhite} alt="Privacy Cure Compliance" className="hidden h-10 w-auto dark:block" />
-                        </Link>
+                        <div className="flex flex-col gap-1.5">
+                            <Link href={route('home')} className="inline-flex items-center">
+                                <BrandLogo className="h-10 max-w-[12rem]" />
+                            </Link>
+                            <PoweredBy />
+                        </div>
 
-                        <nav className="register-steps register-scrollbar register-scrollbar-x" aria-label="Onboarding progress">
+                        <nav className="register-steps" aria-label="Onboarding progress">
                             {onboardingSteps.map((step, i) => (
                                 <span key={step.num} className="contents">
                                     {i > 0 ? <span className="register-step-sep" aria-hidden="true" /> : null}
@@ -670,7 +601,7 @@ export default function Register() {
                             Create your company <em>workspace</em>.
                         </h1>
                         <p className="register-lede">
-                            Establish your organisation&apos;s compliance perimeter in one step. Privacy Cure adapts to Zimbabwean regulatory frameworks
+                            Establish your organisation&apos;s compliance perimeter in one step. {appName} adapts to Zimbabwean regulatory frameworks
                             and keeps evidence review-ready from day one.
                         </p>
 
@@ -911,7 +842,7 @@ export default function Register() {
                 </div>
 
                 <footer className="register-footer">
-                    <p className="register-footer-copy">&copy; 2026 Privacy Cure Compliance. All rights reserved.</p>
+                    <p className="register-footer-copy">&copy; {new Date().getFullYear()} {appName}. All rights reserved.</p>
                     <div className="register-footer-links">
                         <Link href={route('privacy-policy')} className="register-footer-link">
                             Privacy policy

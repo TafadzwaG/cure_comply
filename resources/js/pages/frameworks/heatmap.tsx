@@ -60,7 +60,7 @@ export default function FrameworkHeatmap({ framework, sections }: Props) {
                     title={`Question failure heatmap`}
                     description={`${framework.name}${framework.version ? ' · v' + framework.version : ''} — identify weak controls across all submissions.`}
                     icon={Thermometer}
-                    eyebrow="PrivacyCure Insights"
+                    eyebrow="Insights"
                 >
                     <Button asChild size="sm" className="bg-white text-[#0F2E52] hover:bg-white/90 hover:text-black">
                         <Link href={route('frameworks.show', framework.id)}>

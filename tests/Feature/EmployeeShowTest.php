@@ -3,9 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\AuditLog;
-use App\Models\ComplianceResponse;
 use App\Models\ComplianceFramework;
 use App\Models\ComplianceQuestion;
+use App\Models\ComplianceResponse;
 use App\Models\ComplianceSection;
 use App\Models\ComplianceSubmission;
 use App\Models\Course;
@@ -23,6 +23,7 @@ use App\Models\TestAttempt;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class EmployeeShowTest extends TestCase
@@ -202,7 +203,7 @@ class EmployeeShowTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('employees/show')
+            ->assertInertia(fn (Assert $page) => $page->component('employees/show'))
             ->assertSee('Risk and Compliance')
             ->assertSee('Bulawayo')
             ->assertSee('EMP-447')

@@ -114,7 +114,7 @@ export default function TenantsIndex({
                                     key={tab.label}
                                     href={tab.href}
                                     className={cn(
-                                        'flex min-h-10 items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#083d77]/30 focus-visible:ring-offset-2',
+                                        'flex min-h-10 items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:ring-offset-2',
                                         tab.active
                                             ? 'bg-white text-foreground shadow-sm dark:bg-neutral-700 dark:text-neutral-100'
                                             : 'text-neutral-500 hover:bg-neutral-200/60 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-700/60 dark:hover:text-neutral-100',

@@ -40,6 +40,8 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', fn () => Inertia::render('welcome'))->name('home');
+Route::get('desktop/health', \App\Http\Controllers\DesktopHealthController::class)
+    ->middleware('throttle:60,1')->name('desktop.health');
 Route::get('pricing', fn () => Inertia::render('pricing'))->name('pricing');
 Route::get('resources', fn () => Inertia::render('resources'))->name('resources');
 Route::get('documents', [PublicDocumentController::class, 'index'])->name('documents.public');
@@ -64,6 +66,7 @@ Route::middleware(['auth', 'throttle:api', 'tenant', 'impersonation.audit'])->gr
 
         Route::middleware('employee.profile.complete')->group(function () {
             Route::get('dashboard', DashboardController::class)->name('dashboard');
+            Route::get('apps', fn () => Inertia::render('apps'))->name('apps');
             Route::get('dp1', [\App\Http\Controllers\Dp1ApplicationController::class, 'index'])->name('dp1.index');
             Route::post('dp1', [\App\Http\Controllers\Dp1ApplicationController::class, 'store'])->name('dp1.store');
             Route::get('dp1/{dp1}', [\App\Http\Controllers\Dp1ApplicationController::class, 'show'])->name('dp1.show');
@@ -97,6 +100,23 @@ Route::middleware(['auth', 'throttle:api', 'tenant', 'impersonation.audit'])->gr
                 Route::get('{dpia}/attachments/{attachment}', 'download')->name('attachments.download');
                 Route::get('{dpia}/pdf', 'exportPdf')->name('pdf');
             });
+            // Privacy registers: breaches, data subject requests and the record of processing activities.
+            foreach ([
+                ['breaches', 'breach', \App\Http\Controllers\DataBreachController::class],
+                ['subject-requests', 'subjectRequest', \App\Http\Controllers\DataSubjectRequestController::class],
+                ['processing-activities', 'processingActivity', \App\Http\Controllers\ProcessingActivityController::class],
+            ] as [$prefix, $param, $controller]) {
+                Route::controller($controller)->prefix($prefix)->name($prefix.'.')->group(function () use ($param) {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('/', 'store')->name('store');
+                    Route::get('{'.$param.'}', 'show')->name('show');
+                    Route::patch('{'.$param.'}', 'update')->name('update');
+                    Route::delete('{'.$param.'}', 'destroy')->name('destroy');
+                    Route::post('{'.$param.'}/transition', 'transition')->name('transition');
+                    Route::post('{'.$param.'}/attachments', 'upload')->middleware('throttle:uploads')->name('attachments.store');
+                    Route::get('{'.$param.'}/attachments/{attachment}', 'download')->whereNumber('attachment')->name('attachments.download');
+                });
+            }
             Route::get('certificates', [EmployeeCertificateController::class, 'index'])->name('certificates.index');
             Route::get('certificates/course/{assignment}', [EmployeeCertificateController::class, 'showCourse'])->name('certificates.course.show');
             Route::get('certificates/test/{testAttempt}', [EmployeeCertificateController::class, 'showTest'])->name('certificates.test.show');

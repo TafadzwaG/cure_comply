@@ -1231,7 +1231,7 @@ export default function Welcome() {
                         padding: 28px 28px 28px 24px;
                         background: var(--cream);
                         border: 1px solid rgba(14,42,94,0.1);
-                        border-radius: 16px;
+                        border-radius: 6px;
                         position: relative;
                         transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
                     }
@@ -1484,7 +1484,7 @@ export default function Welcome() {
                     .cure-method-step {
                         background: var(--cream);
                         border: 1px solid rgba(14,42,94,0.1);
-                        border-radius: 16px;
+                        border-radius: 6px;
                         padding: 24px 22px 20px;
                         min-height: 0;
                         display: flex;
@@ -1709,7 +1709,7 @@ export default function Welcome() {
                     .cure-lens-card {
                         background: rgba(255,255,255,0.035);
                         border: 1px solid rgba(168,193,237,0.14);
-                        border-radius: 16px;
+                        border-radius: 6px;
                         padding: 24px 22px 20px;
                         display: flex;
                         flex-direction: column;
@@ -1798,7 +1798,7 @@ export default function Welcome() {
                         justify-content: space-between;
                         gap: 16px 24px;
                         padding: 16px 20px;
-                        border-radius: 12px;
+                        border-radius: 6px;
                         border: 1px solid rgba(168,193,237,0.14);
                         background: rgba(6,18,36,0.55);
                     }
@@ -1846,7 +1846,7 @@ export default function Welcome() {
                     .cure-ledger-card {
                         background: var(--cream);
                         border: 1px solid rgba(37,38,39,0.14);
-                        border-radius: 18px;
+                        border-radius: 6px;
                         padding: 28px;
                     }
                     .cure-ledger-head {
@@ -1865,7 +1865,7 @@ export default function Welcome() {
                     .cure-ledger-stat .cell {
                         background: var(--paper);
                         border: 1px solid rgba(37,38,39,0.10);
-                        border-radius: 12px;
+                        border-radius: 4px;
                         padding: 14px;
                     }
                     .cure-ledger-stat .label {

@@ -7,7 +7,9 @@ use App\Models\ComplianceSubmission;
 use App\Models\Dpia;
 use App\Models\ExportRequest;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Dompdf\Dompdf;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
@@ -22,24 +24,37 @@ class ExportFileBuilderService
         $rows = $payload['rows'] ?? [];
 
         $relativePath = 'exports/'.$exportRequest->id.'/'.($exportRequest->file_name ?? 'export.xlsx');
-        $absolutePath = Storage::disk('private')->path($relativePath);
-
-        if (! is_dir(dirname($absolutePath))) {
-            mkdir(dirname($absolutePath), 0777, true);
+        $absolutePath = tempnam(sys_get_temp_dir(), 'cure-export-');
+        if ($absolutePath === false) {
+            throw new RuntimeException('Unable to create temporary export file.');
         }
 
-        $writer = new Writer;
-        $writer->openToFile($absolutePath);
-        $writer->addRow(new Row(array_map(fn ($heading) => Cell::fromValue($heading), $headings)));
+        try {
+            $writer = new Writer;
+            $writer->openToFile($absolutePath);
+            $writer->addRow(new Row(array_map(fn ($heading) => Cell::fromValue($heading), $headings)));
 
-        foreach ($rows as $row) {
-            $writer->addRow(new Row(array_map(fn ($value) => Cell::fromValue($value), array_values($row))));
-        }
+            foreach ($rows as $row) {
+                $writer->addRow(new Row(array_map(fn ($value) => Cell::fromValue($value), array_values($row))));
+            }
 
-        $writer->close();
+            $writer->close();
 
-        if (! Storage::disk('private')->exists($relativePath)) {
-            throw new RuntimeException("Unable to write export to [{$relativePath}].");
+            $stream = fopen($absolutePath, 'rb');
+            if ($stream === false) {
+                throw new RuntimeException('Unable to read temporary export file.');
+            }
+            try {
+                if (! Storage::disk('private')->put($relativePath, $stream)) {
+                    throw new RuntimeException("Unable to write export to [{$relativePath}].");
+                }
+            } finally {
+                fclose($stream);
+            }
+        } finally {
+            if (is_file($absolutePath)) {
+                unlink($absolutePath);
+            }
         }
 
         return $relativePath;
@@ -72,7 +87,7 @@ class ExportFileBuilderService
         $headings = $payload['headings'] ?? [];
 
         if ($headings === [] && ! empty($payload['rows'][0]) && is_array($payload['rows'][0]) && ! array_is_list($payload['rows'][0])) {
-            $headings = array_map(fn ($key) => \Illuminate\Support\Str::headline((string) $key), array_keys($payload['rows'][0]));
+            $headings = array_map(fn ($key) => Str::headline((string) $key), array_keys($payload['rows'][0]));
         }
 
         return Pdf::loadView('reports.generic', [
@@ -118,7 +133,7 @@ class ExportFileBuilderService
         return $dompdf->output();
     }
 
-    protected function dpiaPdf(int $dpiaId): string
+    public function dpiaPdf(int $dpiaId): string
     {
         $dpia = Dpia::query()
             ->with(['tenant:id,name', 'owner:id,name', 'reviewer:id,name', 'risks', 'attachments'])
@@ -129,7 +144,7 @@ class ExportFileBuilderService
             'sections' => config('dpia.sections'),
             'screeningQuestions' => config('dpia.screening'),
             'forms' => app(DpiaFormService::class),
-        ])->setPaper('a4', 'landscape')->getDomPDF();
+        ])->setPaper('letter', 'portrait')->getDomPDF();
 
         $dompdf->render();
         $this->stampPageNumbers($dompdf);
@@ -140,16 +155,16 @@ class ExportFileBuilderService
     /**
      * CSS counter(pages) is not supported by dompdf, so draw "Page X of Y" in the footer after layout.
      */
-    protected function stampPageNumbers(\Dompdf\Dompdf $dompdf): void
+    protected function stampPageNumbers(Dompdf $dompdf): void
     {
         $canvas = $dompdf->getCanvas();
         $metrics = $dompdf->getFontMetrics();
-        $font = $metrics->getFont('DejaVu Sans');
-        $size = 5;
-        $text = 'Page {PAGE_NUM} of {PAGE_COUNT}';
-        $width = $metrics->getTextWidth('Page 00 of 00', $font, $size);
+        $font = $metrics->getFont('DejaVu Serif') ?: $metrics->getFont('DejaVu Sans');
+        $size = 8;
+        $text = '{PAGE_NUM}';
+        $width = $metrics->getTextWidth('00', $font, $size);
 
-        // Right-aligned with the 28px (21pt) side margin, on the footer line.
-        $canvas->page_text($canvas->get_width() - 21 - $width, $canvas->get_height() - 18.5, $text, $font, $size, [0.39, 0.45, 0.55]);
+        // Right-aligned near the bottom margin, matching the formal DPIA report layout.
+        $canvas->page_text($canvas->get_width() - 64 - $width, $canvas->get_height() - 36, $text, $font, $size, [0.2, 0.2, 0.2]);
     }
 }

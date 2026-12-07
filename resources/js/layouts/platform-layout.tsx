@@ -1,6 +1,7 @@
 import PendingFrameworksDialog from '@/components/pending-frameworks-dialog';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
+import AppTopbarLayout from '@/layouts/app/app-topbar-layout';
 import { SharedData } from '@/types';
 import { router, usePage } from '@inertiajs/react';
 import {
@@ -13,11 +14,12 @@ import {
 } from 'lucide-react';
 import { PropsWithChildren } from 'react';
 
-export default function PlatformLayout({ children }: PropsWithChildren) {
+export default function PlatformLayout({ children, sidebar = true }: PropsWithChildren<{ sidebar?: boolean }>) {
     const { auth, impersonation, flash } = usePage<SharedData>().props;
+    const Layout = sidebar ? AppLayout : AppTopbarLayout;
 
     return (
-        <AppLayout>
+        <Layout>
             <div className="space-y-4 p-4 md:p-6">
                 {impersonation.active ? (
                     <div
@@ -123,6 +125,6 @@ export default function PlatformLayout({ children }: PropsWithChildren) {
 
                 <PendingFrameworksDialog frameworks={flash?.pendingFrameworks} />
             </div>
-        </AppLayout>
+        </Layout>
     );
 }

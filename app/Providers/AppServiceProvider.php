@@ -34,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(CurrentTenantResolver::class, fn () => new CurrentTenantResolver());
 
+        // Platform branding is memoised statically; start each application instance clean.
+        \App\Support\PlatformBranding::flush();
+
         // Raise PHP execution & memory limits app-wide for long-running web requests,
         // imports, and exports. CLI (artisan, queue) is left untouched.
         if (PHP_SAPI !== 'cli') {
@@ -49,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Facades\Mail::extend('polling_smtp', fn () => new \App\Mail\Transport\PollingSmtpTransport);
+        \Illuminate\Support\Facades\Route::post('/internal/smtp-relay', \App\Http\Controllers\SmtpRelayController::class)
+            ->middleware('throttle:120,1');
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(ExportRequest::class, ExportRequestPolicy::class);
         Gate::policy(CourseModule::class, CourseModulePolicy::class);

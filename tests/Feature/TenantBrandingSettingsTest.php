@@ -172,6 +172,105 @@ class TenantBrandingSettingsTest extends TestCase
         $this->assertStringContainsString('Branded Tenant', $html);
     }
 
+    public function test_super_admin_can_set_platform_branding_used_as_workspace_default(): void
+    {
+        Storage::fake('public');
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $superAdmin = User::factory()->create();
+        $superAdmin->assignRole('super_admin');
+
+        $this->actingAs($superAdmin)
+            ->post(route('settings.branding.update'), [
+                'scope' => 'platform',
+                'app_name' => 'Acme Privacy Hub',
+                'primary_color' => '#14532D',
+                'accent_color' => '#84CC16',
+                'logo' => $this->fakePngUpload('acme.png'),
+                'icon' => $this->fakePngUpload('acme-icon.png'),
+            ])
+            ->assertRedirect();
+
+        $settings = \App\Support\PlatformBranding::settings();
+        $this->assertSame('Acme Privacy Hub', $settings['app_name']);
+        $this->assertSame('#14532D', $settings['primary_color']);
+        Storage::disk('public')->assertExists($settings['logo_path']);
+        Storage::disk('public')->assertExists($settings['icon_path']);
+
+        // A workspace with no branding of its own inherits the platform's.
+        $tenant = Tenant::factory()->create(['status' => 'active']);
+        $payload = \App\Support\TenantBranding::payload($tenant);
+
+        $this->assertSame('Acme Privacy Hub', $payload['app_name']);
+        $this->assertSame('#14532D', $payload['primary_color']);
+        $this->assertSame('#84CC16', $payload['accent_color']);
+        $this->assertSame(Storage::disk('public')->url($settings['logo_path']), $payload['logo_url']);
+        $this->assertTrue($payload['show_powered_by']);
+
+        // ...and its own colors win where set.
+        $tenant->update(['primary_color' => '#8B1E2D']);
+        $this->assertSame('#8B1E2D', \App\Support\TenantBranding::payload($tenant->fresh())['primary_color']);
+        $this->assertSame('#84CC16', \App\Support\TenantBranding::payload($tenant->fresh())['accent_color']);
+    }
+
+    public function test_company_admin_cannot_change_platform_branding(): void
+    {
+        Storage::fake('public');
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $tenant = Tenant::factory()->create(['status' => 'active']);
+        $companyAdmin = User::factory()->forTenant($tenant)->create();
+        $companyAdmin->assignRole('company_admin');
+
+        EmployeeProfile::factory()->create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $companyAdmin->id,
+            'job_title' => 'Company Administrator',
+            'branch' => 'Harare',
+            'phone' => '+263771000000',
+        ]);
+
+        $this->actingAs($companyAdmin)
+            ->post(route('settings.branding.update'), [
+                'scope' => 'platform',
+                'app_name' => 'Hijacked',
+                'primary_color' => '#FF0000',
+            ])
+            ->assertRedirect();
+
+        // The request is treated as an edit of the admin's own workspace instead.
+        $this->assertNull(\App\Support\PlatformBranding::settings()['app_name']);
+        $this->assertSame('#FF0000', $tenant->fresh()->primary_color);
+    }
+
+    public function test_default_branding_does_not_show_powered_by(): void
+    {
+        $payload = \App\Support\TenantBranding::payload(null);
+
+        $this->assertNull($payload['logo_url']);
+        $this->assertFalse($payload['show_powered_by']);
+        $this->assertSame('PrivacyCure Compliance', $payload['app_name']);
+    }
+
+    public function test_saving_without_accent_color_keeps_the_existing_accent(): void
+    {
+        Storage::fake('public');
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $superAdmin = User::factory()->create();
+        $superAdmin->assignRole('super_admin');
+        $tenant = Tenant::factory()->create(['status' => 'active', 'accent_color' => '#F59E0B']);
+
+        $this->actingAs($superAdmin)
+            ->post(route('settings.branding.update'), [
+                'tenant_id' => $tenant->id,
+                'primary_color' => '#123456',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('#F59E0B', $tenant->fresh()->accent_color);
+    }
+
     protected function fakePngUpload(string $name): UploadedFile
     {
         $path = tempnam(sys_get_temp_dir(), 'tenant-logo-');

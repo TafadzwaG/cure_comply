@@ -11,6 +11,7 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ExportRequestFlowTest extends TestCase
@@ -171,7 +172,7 @@ class ExportRequestFlowTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('exports/index')
+            ->assertInertia(fn (Assert $page) => $page->component('exports/index'))
             ->assertSee('employees-index-20260412.xlsx')
             ->assertSee('Employees');
     }

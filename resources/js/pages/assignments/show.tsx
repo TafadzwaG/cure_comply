@@ -247,7 +247,7 @@ export default function AssignmentShow({ assignment, completedLessonIds, progres
 
                 {/* Hero strip */}
                 <Card className="overflow-hidden border-0 shadow-none">
-                    <CardContent className="bg-gradient-to-r from-[#0F2E52] via-[#123867] to-[#14417A] p-6 text-white">
+                    <CardContent className="brand-gradient p-6 text-white">
                         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                             <div className="flex items-center gap-5">
                                 <ProgressDonut value={progress.percentage} />

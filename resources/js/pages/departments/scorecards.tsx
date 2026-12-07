@@ -144,7 +144,7 @@ export default function DepartmentScorecards({ scorecards, tenants, isSuperAdmin
                     title="Department scorecards"
                     description="Per-department training, testing, evidence, and composite risk — at a glance."
                     icon={Target}
-                    eyebrow="PrivacyCure Workforce"
+                    eyebrow="Workforce"
                 >
                     <Button asChild size="sm" className="bg-white text-[#0F2E52] hover:bg-white/90 hover:text-black">
                         <Link href={route('departments.index')}>

@@ -1,11 +1,27 @@
+@php
+    $branding = $page['props']['branding'] ?? \App\Support\TenantBranding::payload(current_tenant());
+    $brandIcon = $branding['icon_url'] ?? null;
+    $brandVars = collect([
+        '--brand' => $branding['primary_color'] ?? null,
+        '--brand-foreground' => $branding['primary_foreground'] ?? null,
+        '--brand-soft' => $branding['soft_color'] ?? null,
+        '--brand-soft-border' => $branding['soft_border_color'] ?? null,
+        '--brand-accent' => $branding['accent_color'] ?? null,
+        '--brand-accent-foreground' => $branding['accent_foreground'] ?? null,
+        '--brand-accent-soft' => $branding['accent_soft_color'] ?? null,
+        '--primary' => $branding['primary_hsl'] ?? null,
+        '--primary-foreground' => $branding['primary_foreground'] ?? null,
+        '--ring' => $branding['ring_color'] ?? null,
+    ])->filter()->map(fn ($value, $name) => $name.': '.$value)->implode('; ');
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" style="{{ $brandVars }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <title inertia>{{ $branding['app_name'] ?? config('app.name', 'Laravel') }}</title>
 
         {{-- Apply the saved theme before first paint so there is no light/dark flash. --}}
         <script>
@@ -20,16 +36,17 @@
             })();
         </script>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+        @if ($brandIcon)
+            <link rel="icon" href="{{ $brandIcon }}">
+            <link rel="apple-touch-icon" href="{{ $brandIcon }}">
+        @else
+            <link rel="icon" href="/favicon.ico" sizes="any">
+            <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+            <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+        @endif
         <link rel="manifest" href="/site.webmanifest">
-        <meta name="theme-color" content="#0e2a5e">
-
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+        <meta name="theme-color" content="{{ $branding['primary_color'] ?? '#0e2a5e' }}">
 
         @routes
         @viteReactRefresh
