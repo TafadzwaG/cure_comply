@@ -13,7 +13,7 @@
     $evidenceCount = $submission->responses->sum(fn ($response) => $response->evidenceFiles->count());
     $label = fn ($value) => \Illuminate\Support\Str::of((string) $value)->replace('_', ' ')->title();
     $documentTitle = $submission->title ?: 'Compliance submission';
-    $brand = \App\Support\TenantBranding::forDocuments($submission->tenant);
+    $brand = $brand ?? \App\Support\TenantBranding::forDocuments($submission->tenant);
 @endphp
 <!doctype html>
 <html lang="en">
@@ -21,107 +21,42 @@
     <meta charset="utf-8">
     <title>{{ $documentTitle }}</title>
     <style>
-        @page { margin: 62px 28px 34px 28px; }
-        * { box-sizing: border-box; }
-        body { font-family: DejaVu Sans, sans-serif; font-size: 8px; line-height: 1.35; color: #0F2E52; margin: 0; }
-
-        header {
-            position: fixed; top: -48px; left: 0; right: 0; height: 36px;
-            background: {{ $brand['header_color'] }}; color: {{ $brand['header_foreground'] }}; padding: 7px 12px;
-            border-bottom: 2px solid {{ $brand['accent_color'] }};
-        }
-        header table { width: 100%; border-collapse: collapse; margin: 0; }
-        header td { border: none; padding: 0; vertical-align: middle; color: #fff; }
-        header .brand { font-size: 9px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
-        header .tag { font-size: 6.5px; color: #b9cbe3; }
-        header .doc { text-align: right; font-size: 9.5px; font-weight: bold; }
-        header .doc span { display: block; font-size: 6.5px; font-weight: normal; color: #b9cbe3; }
-
-        footer {
-            position: fixed; bottom: -24px; left: 0; right: 0; height: 16px;
-            font-size: 6.5px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 4px;
-        }
-
-        h1 { font-size: 13px; margin: 0 0 2px; }
-        h2 {
-            font-size: 9.5px; margin: 10px 0 0; padding: 4px 6px;
-            background: #0F2E52; color: #fff; text-transform: uppercase; letter-spacing: .4px;
-        }
-        h2 .meta { float: right; font-weight: normal; text-transform: none; letter-spacing: 0; color: #b9cbe3; }
-        .muted { color: #64748b; }
-
-        table { width: 100%; border-collapse: collapse; }
-        th, td { text-align: left; padding: 3px 5px; vertical-align: top; }
-
-        .summary { margin: 4px 0 6px; }
-        .summary td { width: 16.66%; border: 1px solid #e2e8f0; padding: 4px 6px; }
-        .summary .k { font-size: 6.5px; text-transform: uppercase; letter-spacing: .4px; color: #64748b; }
-        .summary .v { font-size: 9px; font-weight: bold; margin-top: 1px; }
-
-        .scores { margin-bottom: 4px; }
-        .scores th { background: #f1f5f9; font-size: 6.5px; text-transform: uppercase; letter-spacing: .4px; color: #475569; border-bottom: 1px solid #cbd5e1; }
-        .scores td { border-bottom: 1px solid #e2e8f0; }
-
-        .questions thead { display: table-header-group; }
-        .questions tr { page-break-inside: avoid; }
-        .questions th {
-            background: #f1f5f9; font-size: 6.5px; text-transform: uppercase; letter-spacing: .4px;
-            color: #475569; border-bottom: 1px solid #cbd5e1;
-        }
-        .questions td { border-bottom: 1px solid #e2e8f0; }
-        .questions tr.alt td { background: #f8fafc; }
-        .questions .num { color: #64748b; }
-        .questions .req { color: #b45309; font-size: 6.5px; }
-        .questions .files { color: #475569; font-size: 7px; }
-
-        .pill { display: inline-block; padding: 1px 5px; border-radius: 6px; font-size: 6.5px; font-weight: bold; text-transform: uppercase; }
-        .pill.brand { background: #e0edff; color: #14417A; }
-        .pill.ok { background: #d1fae5; color: #065f46; }
-        .pill.warn { background: #fef3c7; color: #92400e; }
-        .pill.bad { background: #fee2e2; color: #991b1b; }
-        .pill.muted { background: #f1f5f9; color: #64748b; }
+        @include('pdf.partials.styles', ['baseSize' => '7.5pt'])
+        table.data th, table.data td { padding: 3.5pt 5pt; }
+        table.data .req { color: #B45309; font-size: 6.5pt; margin-top: 1pt; }
+        table.data .files { color: #475569; font-size: 6.8pt; }
+        table.data .answer-text { margin-top: 2pt; }
     </style>
 </head>
 <body>
-    <header>
-        <table>
-            <tr>
-                <td>
-                    @if ($brand['logo_data_uri'])
-                        <img src="{{ $brand['logo_data_uri'] }}" alt="" style="height: 22px; max-width: 120px; background: #fff; padding: 2px 4px; border-radius: 3px;">
-                    @else
-                        <div class="brand">{{ $brand['app_name'] }}</div>
-                    @endif
-                    <div class="tag">Compliance submission report</div>
-                </td>
-                <td class="doc">
-                    {{ \Illuminate\Support\Str::limit($documentTitle, 90) }}
-                    <span>{{ $submission->tenant?->name ?? 'Platform' }} · {{ $submission->framework?->name ?? 'Framework' }}</span>
-                </td>
-            </tr>
-        </table>
-    </header>
+    @include('pdf.partials.header', [
+        'documentType' => 'Compliance submission report',
+        'headerTitle' => $documentTitle,
+        'headerSubtitle' => ($submission->framework?->name ?? 'Framework').' · '.$brand['organisation_name'],
+    ])
+    @include('pdf.partials.footer')
 
-    <footer>
-        Generated {{ now()->format('d M Y H:i') }} · Confidential — do not distribute without authorization.
-        @if ($brand['show_powered_by'])
-            <span style="float: right;">Powered by @if ($brand['powered_by_data_uri'])<img src="{{ $brand['powered_by_data_uri'] }}" alt="PrivacyCure" style="height: 8px; vertical-align: middle;">@else PrivacyCure @endif</span>
-        @endif
-    </footer>
-
-    <h1>{{ $documentTitle }}</h1>
-    <div class="muted">
-        {{ $submission->framework?->name ?? '—' }}@if($submission->framework?->version) (v{{ $submission->framework->version }})@endif
-        · {{ $submission->tenant?->name ?? 'Platform' }}
+    <div class="title-block">
+        <div class="eyebrow">Compliance submission report</div>
+        <h1 class="doc-title">{{ $documentTitle }}</h1>
+        <div class="doc-subtitle">
+            {{ $submission->framework?->name ?? '—' }}@if($submission->framework?->version) (v{{ $submission->framework->version }})@endif
+            · {{ $submission->tenant?->name ?? $brand['organisation_name'] }}
+        </div>
     </div>
 
-    <table class="summary">
+    <table class="kpis">
         <tr>
             <td><div class="k">Status</div><div class="v"><span class="pill brand">{{ $label($statusValue) }}</span></div></td>
+            <td class="gap"></td>
             <td><div class="k">Reporting period</div><div class="v">{{ $submission->reporting_period ?: '—' }}</div></td>
+            <td class="gap"></td>
             <td><div class="k">Submitted</div><div class="v">{{ optional($submission->submitted_at)->format('d M Y H:i') ?: '—' }}</div></td>
+            <td class="gap"></td>
             <td><div class="k">Answered</div><div class="v">{{ $answeredCount }} / {{ $totalQuestions }}</div></td>
+            <td class="gap"></td>
             <td><div class="k">Evidence files</div><div class="v">{{ $evidenceCount }}</div></td>
+            <td class="gap"></td>
             <td>
                 <div class="k">Overall score</div>
                 <div class="v">
@@ -136,10 +71,11 @@
     </table>
 
     @if($submission->sectionScores && $submission->sectionScores->count())
-        <table class="scores">
+        <h2 class="section">Section scores</h2>
+        <table class="data">
             <thead>
                 <tr>
-                    <th style="width:70%;">Section score</th>
+                    <th style="width:70%;">Section</th>
                     <th style="width:10%;">Score</th>
                     <th style="width:12%;">Rating</th>
                     <th style="width:8%;">Weight</th>
@@ -147,7 +83,7 @@
             </thead>
             <tbody>
                 @foreach($submission->sectionScores as $sectionScore)
-                    <tr>
+                    <tr class="{{ $loop->even ? 'alt' : '' }}">
                         <td>{{ $sectionScore->section?->name ?? 'Section' }}</td>
                         <td>{{ round((float) $sectionScore->score, 1) }}%</td>
                         <td>{{ $label($sectionScore->rating?->value ?? $sectionScore->rating ?? '—') }}</td>
@@ -162,11 +98,11 @@
         @php
             $sectionAnswered = $section->questions->filter(fn ($question) => filled($responsesByQuestion->get($question->id)?->answer_value) || filled($responsesByQuestion->get($question->id)?->answer_text))->count();
         @endphp
-        <h2>
+        <h2 class="section">
             {{ $sectionIndex + 1 }}. {{ $section->name }}
             <span class="meta">{{ $sectionAnswered }} of {{ $section->questions->count() }} answered</span>
         </h2>
-        <table class="questions">
+        <table class="data">
             <thead>
                 <tr>
                     <th style="width:8%;">#</th>
@@ -202,7 +138,7 @@
                             @if(filled($answerValue))
                                 <span class="pill {{ $pill }}">{{ $label($answerValue) }}</span>
                                 @if(filled($answerText))
-                                    <div style="margin-top:2px;">{{ $answerText }}</div>
+                                    <div class="answer-text">{{ $answerText }}</div>
                                 @endif
                             @elseif(filled($answerText))
                                 {{ $answerText }}

@@ -1,28 +1,45 @@
+@php
+    $brand = $brand ?? \App\Support\TenantBranding::forDocuments($application->tenant);
+    $isFinal = in_array($application->status, ['ready', 'submitted']);
+@endphp
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>DP1 Application {{ $application->id }}</title>
+    <title>DP1 Application {{ $application->id }} · {{ $brand['organisation_name'] }}</title>
     <style>
-        @page { margin: 40px 42px; }
-        body { font-family: DejaVu Sans, sans-serif; font-size: 10px; line-height: 1.5; color: #17212c; }
-        h1 { font-size: 16px; margin: 0 0 8px; } h2 { font-size: 13px; padding: 8px; background: #edf1f5; margin: 22px 0 12px; }
-        h3 { font-size: 11px; margin: 14px 0 6px; } p { margin: 0 0 8px; overflow-wrap: anywhere; }
-        .label { font-weight: bold; margin-bottom: 2px; } .answer { white-space: pre-wrap; margin-bottom: 10px; }
-        .muted { color: #536171; } .section { page-break-before: always; } .signature { margin: 22px 0; }
-        h2, h3, .label { page-break-after: avoid; } .office { page-break-before: always; }
+        @include('pdf.partials.styles', ['baseSize' => '8.5pt'])
+        p { margin: 0 0 6pt; overflow-wrap: anywhere; }
+        h2.section { margin-top: 4pt; }
+        h3.sub { margin-top: 10pt; }
+        .label { font-size: 7pt; font-weight: bold; letter-spacing: .3pt; text-transform: uppercase; color: #64748B; margin: 0 0 1pt; page-break-after: avoid; }
+        .answer { white-space: pre-wrap; margin: 0 0 8pt; padding: 0 0 5pt; border-bottom: 0.6pt solid #E2E8F0; }
+        .new-page { page-break-before: always; }
+        .signature { margin: 18pt 0; }
+        .office { page-break-before: always; }
+        .draft { margin: 8pt 0; padding: 6pt 9pt; border-left: 3pt solid {{ $brand['accent_color'] }}; background: {{ $brand['accent_soft'] }}; font-weight: bold; }
+        .notice { margin: 8pt 0 0; padding: 6pt 9pt; background: {{ $brand['primary_soft'] }}; color: #475569; font-size: 8pt; }
     </style>
 </head>
 <body>
-<h1>DATA PROTECTION AUTHORITY OF ZIMBABWE</h1>
-<p><strong>APPLICATION / RENEWAL FORM (FIRST SCHEDULE) DP1</strong><br>REGISTRATION &amp; LICENCING AS A DATA CONTROLLER</p>
-<p>{{ $application->application_type === 'renewal' ? 'Renewal' : 'New application' }} · Application {{ $application->id }} · Revision {{ $application->content_revision }}</p>
-@unless(in_array($application->status, ['ready', 'submitted']))<p><strong>DRAFT FOR REVIEW — NOT SIGNED</strong></p>@endunless
-<p class="muted">Before completing this application, consult the registration guide available from POTRAZ. This export records the applicant’s answers; it is not a licence or a regulatory approval.</p>
+@include('pdf.partials.header', [
+    'documentType' => 'DP1 · Data controller registration',
+    'headerTitle' => ($data['entity_name'] ?? null) ?: $brand['organisation_name'],
+    'headerSubtitle' => 'Application '.$application->id.' · Revision '.$application->content_revision,
+])
+@include('pdf.partials.footer')
+
+<div class="title-block">
+    <div class="eyebrow">Data Protection Authority of Zimbabwe</div>
+    <h1 class="doc-title">Application / Renewal Form (First Schedule) DP1</h1>
+    <div class="doc-subtitle">Registration &amp; licensing as a data controller · {{ $application->application_type === 'renewal' ? 'Renewal' : 'New application' }} · Application {{ $application->id }} · Revision {{ $application->content_revision }}</div>
+    @unless($isFinal)<div class="draft">Draft for review — not signed</div>@endunless
+    <div class="notice">Before completing this application, consult the registration guide available from POTRAZ. This export records the applicant’s answers; it is not a licence or a regulatory approval.</div>
+</div>
 @foreach($sections as $index => $section)
-    <div class="{{ in_array($index, [1, 2, 5], true) ? 'section' : '' }}">
-        <h2>SECTION {{ $index + 1 }} — {{ strtoupper($section['title']) }}</h2>
-        @if(in_array($index, [4, 5]))<p class="muted">{{ $section['description'] }}</p>@endif
+    <div class="{{ in_array($index, [1, 2, 5], true) ? 'new-page' : '' }}">
+        <h2 class="section">Section {{ $index + 1 }} — {{ $section['title'] }}</h2>
+        @if(in_array($index, [4, 5]))<p class="section-note">{{ $section['description'] }}</p>@endif
         @foreach($section['fields'] as $field)
             @if($forms->visible($field, $data) && $field['key'] !== 'declaration_confirmed')
                 <p class="label">{{ $field['label'] }}</p>
@@ -31,7 +48,7 @@
         @endforeach
         @if(isset($section['repeat']) && $forms->visible($section['repeat'], $data))
             @forelse(($data[$section['repeat']['key']] ?? []) as $row)
-                <h3>{{ $section['repeat']['label'] }} {{ $loop->iteration }}</h3>
+                <h3 class="sub">{{ $section['repeat']['label'] }} {{ $loop->iteration }}</h3>
                 @foreach($section['repeat']['fields'] as $field)
                     <p class="label">{{ $field['label'] }}</p>
                     <p class="answer">{{ is_array($row[$field['key']] ?? null) ? implode('; ', $row[$field['key']]) : (($row[$field['key']] ?? '') ?: '—') }}</p>
@@ -48,7 +65,7 @@
     </div>
 @endforeach
 <div class="office">
-    <h2>FOR OFFICE USE ONLY</h2>
+    <h2 class="section">For office use only</h2>
     <p class="signature">Fee Class / Tier: __________________ Total Fee: ______________ Receipt No: ______________</p>
     <p class="signature">Licence / Registration Number: _____________________________________________________</p>
     <p class="signature">Recommending Officer: __________________________ Date: _____________________________</p>

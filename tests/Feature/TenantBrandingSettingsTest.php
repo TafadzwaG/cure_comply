@@ -320,6 +320,46 @@ class TenantBrandingSettingsTest extends TestCase
         $this->assertNull(\App\Support\TenantBranding::webUrl(null));
     }
 
+    public function test_report_documents_use_the_tenant_logo_and_colors(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('tenant-branding/report-logo.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='));
+
+        $tenant = Tenant::factory()->create([
+            'name' => 'Hippo Valley Estates',
+            'primary_color' => '#24337A',
+            'accent_color' => '#EA1C2D',
+            'logo_path' => 'tenant-branding/report-logo.png',
+        ]);
+
+        $brand = \App\Support\TenantBranding::forDocuments($tenant);
+
+        $this->assertSame('Hippo Valley Estates', $brand['organisation_name']);
+        $this->assertSame('#24337A', $brand['ink']);
+        $this->assertSame('#EA1C2D', $brand['accent_text']);
+        $this->assertStringStartsWith('data:image/png;base64,', $brand['logo_data_uri']);
+        $this->assertTrue($brand['show_powered_by']);
+
+        $pdf = app(\App\Services\BrandedPdf::class)->render('reports.generic', [
+            'title' => 'Evidence register',
+            'headings' => ['Reference', 'Status'],
+            'rows' => [['EV-1', 'Approved']],
+        ], $tenant);
+
+        $this->assertStringStartsWith('%PDF', $pdf);
+    }
+
+    public function test_report_documents_fall_back_to_the_privacycure_look(): void
+    {
+        $brand = \App\Support\TenantBranding::forDocuments(null);
+
+        $this->assertSame('#0F2E52', $brand['ink']);
+        // The stock cyan accent is darkened so small text stays legible on white.
+        $this->assertNotSame(\App\Support\TenantBranding::DEFAULT_ACCENT_COLOR, $brand['accent_text']);
+        $this->assertNotNull($brand['logo_data_uri']);
+        $this->assertFalse($brand['show_powered_by']);
+    }
+
     protected function fakePngUpload(string $name): UploadedFile
     {
         $path = tempnam(sys_get_temp_dir(), 'tenant-logo-');

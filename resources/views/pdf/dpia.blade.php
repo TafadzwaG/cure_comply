@@ -1,4 +1,5 @@
 @php
+    $brand = $brand ?? \App\Support\TenantBranding::forDocuments($dpia->tenant);
     $data = $dpia->data ?? [];
     $screening = $dpia->screening ?? [];
     $organisation = $dpia->tenant?->name ?: 'the organisation';
@@ -84,153 +85,98 @@
     <meta charset="utf-8">
     <title>{{ $dpia->reference }} · {{ $dpia->title }}</title>
     <style>
-        @page { margin: 72px 64px 56px 64px; size: letter; }
-        * { box-sizing: border-box; }
-        body {
-            font-family: DejaVu Serif, Times New Roman, serif;
-            font-size: 11px;
-            line-height: 1.45;
-            color: #000;
-            margin: 0;
-        }
+        @include('pdf.partials.styles', ['baseSize' => '9.5pt'])
 
-        .page-break { page-break-before: always; }
-        .cover {
-            page-break-after: always;
-            padding-top: 260px;
-            text-align: left;
-        }
-        .cover h1 {
-            font-size: 34px;
-            font-weight: bold;
-            line-height: 1.15;
-            margin: 0 0 18px;
-        }
-        .cover .subtitle {
-            font-size: 22px;
-            font-weight: bold;
-            margin: 0;
-        }
+        /* Formal report body: serif text, sans headings. */
+        body { font-family: DejaVu Serif, Times New Roman, serif; line-height: 1.5; color: #1E293B; }
+        h1.section, h2, h3, .meta-table, .risk-table, .measures-table, .cover { font-family: DejaVu Sans, sans-serif; }
+
+        .cover { page-break-after: always; position: relative; }
+        .cover-mask { position: absolute; left: -{{ \App\Services\BrandedPdf::MARGIN_SIDE }}pt; right: -{{ \App\Services\BrandedPdf::MARGIN_SIDE }}pt; background: #FFFFFF; z-index: 100; }
+        .cover .logo img { height: 46pt; max-width: 220pt; }
+        .cover .band { margin-top: 150pt; border-left: 4pt solid {{ $brand['accent_color'] }}; padding: 4pt 0 4pt 14pt; }
+        .cover .kind { font-size: 8pt; font-weight: bold; letter-spacing: 1.5pt; text-transform: uppercase; color: {{ $brand['accent_text'] }}; }
+        .cover h1 { font-size: 26pt; line-height: 1.15; color: {{ $brand['ink'] }}; margin: 6pt 0 8pt; }
+        .cover .status { font-size: 12pt; color: #475569; }
+        .cover table.cover-meta { width: 100%; border-collapse: collapse; margin-top: 60pt; }
+        .cover table.cover-meta td { padding: 7pt 8pt; border-top: 0.6pt solid {{ $brand['primary_border'] }}; font-size: 9pt; vertical-align: top; }
+        .cover table.cover-meta td.k { width: 30%; font-size: 7pt; font-weight: bold; letter-spacing: .5pt; text-transform: uppercase; color: #64748B; }
+        .cover .confidential { margin-top: 40pt; font-size: 8pt; color: #64748B; }
 
         h1.section {
-            font-size: 14px;
-            font-weight: bold;
-            text-transform: uppercase;
-            margin: 0 0 10px;
+            font-size: 13pt; font-weight: bold; text-transform: uppercase; letter-spacing: .3pt;
+            color: {{ $brand['ink'] }}; border-bottom: 1.5pt solid {{ $brand['accent_color'] }};
+            padding-bottom: 4pt; margin: 0 0 10pt;
         }
-        h2 {
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: uppercase;
-            margin: 18px 0 8px;
-        }
-        h3 {
-            font-size: 11px;
-            font-weight: bold;
-            margin: 12px 0 6px;
-        }
-        p { margin: 0 0 8px; text-align: justify; }
-        ol, ul { margin: 0 0 10px 18px; padding: 0; }
-        li { margin: 0 0 4px; text-align: justify; }
+        h2 { font-size: 10.5pt; font-weight: bold; text-transform: uppercase; color: {{ $brand['ink'] }}; margin: 16pt 0 6pt; }
+        h3 { font-size: 9.5pt; font-weight: bold; color: {{ $brand['ink'] }}; margin: 12pt 0 5pt; page-break-after: avoid; }
+        p { margin: 0 0 7pt; text-align: justify; }
+        ol, ul { margin: 0 0 9pt 16pt; padding: 0; }
+        li { margin: 0 0 3pt; text-align: justify; }
 
-        .meta-table, .qa-table, .risk-table, .measures-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 0 0 14px;
-        }
-        .meta-table td {
-            border: 1px solid #000;
-            padding: 7px 8px;
-            vertical-align: top;
-            font-size: 10px;
-        }
-        .meta-table td.k {
-            width: 42%;
-            font-weight: bold;
-            text-transform: uppercase;
-            background: #f3f3f3;
-        }
+        .meta-table, .qa-table, .risk-table, .measures-table { width: 100%; border-collapse: collapse; margin: 0 0 12pt; }
+        .meta-table td { border: 0.6pt solid #CBD5E1; padding: 6pt 8pt; vertical-align: top; font-size: 8.5pt; }
+        .meta-table td.k { width: 40%; font-size: 7.5pt; font-weight: bold; letter-spacing: .3pt; text-transform: uppercase; color: {{ $brand['ink'] }}; background: {{ $brand['primary_soft'] }}; }
 
-        .qa-table td {
-            border: none;
-            padding: 4px 0;
-            vertical-align: top;
-        }
-        .qa-table td.q {
-            font-weight: bold;
-            padding-top: 8px;
-        }
-        .qa-table td.a {
-            padding-left: 4px;
-            white-space: pre-line;
-        }
+        .qa-table td { border: none; padding: 4pt 0; vertical-align: top; }
+        .qa-table td.q { font-weight: bold; padding-top: 8pt; }
+        .qa-table td.a { padding-left: 4pt; white-space: pre-line; }
 
-        .checks { margin: 2px 0 6px; }
-        .check {
-            display: inline-block;
-            margin-right: 14px;
-            font-size: 11px;
-        }
+        .checks { margin: 2pt 0 6pt; }
+        .check { display: inline-block; margin-right: 14pt; font-size: 9pt; }
         .box {
-            display: inline-block;
-            width: 11px;
-            height: 11px;
-            border: 1px solid #000;
-            text-align: center;
-            line-height: 10px;
-            font-size: 9px;
-            font-weight: bold;
-            margin-right: 3px;
-            vertical-align: -1px;
+            display: inline-block; width: 9pt; height: 9pt; border: 0.8pt solid {{ $brand['ink'] }};
+            text-align: center; line-height: 8pt; font-size: 7pt; font-weight: bold;
+            color: {{ $brand['ink'] }}; margin-right: 3pt; vertical-align: -1pt;
         }
 
-        .risk-table th, .risk-table td,
-        .measures-table th, .measures-table td,
-        .liability-table th, .liability-table td {
-            border: 1px solid #000;
-            padding: 5px 6px;
-            vertical-align: top;
-            font-size: 9.5px;
+        .risk-table thead, .measures-table thead { display: table-header-group; }
+        .risk-table tr, .measures-table tr { page-break-inside: avoid; }
+        .risk-table th, .risk-table td, .measures-table th, .measures-table td { border: 0.6pt solid #CBD5E1; padding: 5pt 6pt; vertical-align: top; font-size: 8pt; }
+        .risk-table th, .measures-table th {
+            background: {{ $brand['ink'] }}; color: #FFFFFF; border-color: {{ $brand['ink'] }};
+            font-size: 7pt; font-weight: bold; letter-spacing: .3pt; text-transform: uppercase; text-align: left;
         }
-        .risk-table th, .measures-table th, .liability-table th {
-            background: #efefef;
-            font-weight: bold;
-            text-align: left;
-        }
+        .risk-table tbody tr:nth-child(even) td, .measures-table tbody tr:nth-child(even) td { background: {{ $brand['primary_soft'] }}; }
 
-        .note {
-            margin: 10px 0;
-            padding: 8px 10px;
-            border: 1px solid #000;
-            font-size: 10px;
-        }
-        .muted { color: #444; }
+        .note { margin: 10pt 0; padding: 8pt 10pt; border-left: 3pt solid {{ $brand['accent_color'] }}; background: {{ $brand['accent_soft'] }}; font-size: 9pt; }
+        .muted { color: #475569; }
         .pre { white-space: pre-line; }
-        .small { font-size: 10px; }
+        .small { font-size: 8.5pt; }
         .center { text-align: center; }
-        .no-break { page-break-inside: avoid; }
-        footer {
-            position: fixed;
-            bottom: -36px;
-            left: 0;
-            right: 0;
-            font-size: 8px;
-            color: #555;
-            border-top: 0.5px solid #999;
-            padding-top: 4px;
-        }
     </style>
 </head>
 <body>
-    <footer>
-        {{ $dpia->reference }} · {{ $organisation }} · Confidential
-    </footer>
-
     {{-- Cover --}}
     <div class="cover">
-        <h1>{{ $documentStatus }}</h1>
-        <p class="subtitle">{{ $dpia->title }}</p>
+        {{-- dompdf repeats fixed elements on every page; blank out the running header and footer here. --}}
+        <div class="cover-mask" style="top: -{{ \App\Services\BrandedPdf::MARGIN_TOP }}pt; height: {{ \App\Services\BrandedPdf::MARGIN_TOP - 4 }}pt;"></div>
+        <div class="logo">
+            @if ($brand['logo_data_uri'])
+                <img src="{{ $brand['logo_data_uri'] }}" alt="{{ $brand['organisation_name'] }}">
+            @endif
+        </div>
+        <div class="band">
+            <div class="kind">Data Protection Impact Assessment</div>
+            <h1>{{ $dpia->title }}</h1>
+            <div class="status">{{ $documentStatus }}</div>
+        </div>
+        <table class="cover-meta">
+            <tr><td class="k">Organisation</td><td>{{ $organisation }}</td></tr>
+            <tr><td class="k">Reference</td><td>{{ $dpia->reference }} · Revision {{ $dpia->revision }}</td></tr>
+            <tr><td class="k">DPIA owner</td><td>{{ $ownerName }}</td></tr>
+            <tr><td class="k">Date</td><td>{{ optional($dpia->approved_at ?? $dpia->updated_at)->format('d F Y') ?? now()->format('d F Y') }}</td></tr>
+        </table>
+        <div class="confidential">Confidential. Prepared under the Cyber and Data Protection Act [Chapter 12:07].</div>
     </div>
+
+    {{-- Running header and footer start after the cover. --}}
+    @include('pdf.partials.header', [
+        'documentType' => 'Data Protection Impact Assessment',
+        'headerTitle' => $dpia->title,
+        'headerSubtitle' => $dpia->reference.' · '.$organisation,
+    ])
+    @include('pdf.partials.footer')
 
     {{-- Disclaimer --}}
     <h1 class="section">Disclaimer</h1>

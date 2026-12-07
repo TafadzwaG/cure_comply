@@ -4,6 +4,8 @@
     $remarks = fn ($key) => $answers[$key]['remarks'] ?? '';
     $percent = fn ($value) => $value === null ? '' : rtrim(rtrim(number_format($value, 1), '0'), '.').'%';
     $date = fn ($value) => $value ? $value->format('j F Y') : '';
+    // The checklist keeps the regulator's published layout; the workspace identity sits in the footer.
+    $brand = $brand ?? \App\Support\TenantBranding::forDocuments($assessment->tenant);
 @endphp
 <!doctype html>
 <html lang="en">
@@ -51,6 +53,12 @@
         .rem { font-size: 9pt; }
 
         .signature { margin-top: 18pt; }
+
+        .brand-footer { position: fixed; bottom: -38pt; left: 0; right: 0; height: 20pt; border-top: 0.6pt solid {{ $brand['primary_border'] }}; padding-top: 5pt; }
+        .brand-footer table { width: auto; }
+        .brand-footer td { border: none; padding: 0 6pt 0 0; font-size: 7pt; color: #64748b; vertical-align: middle; }
+        .brand-footer img { height: 13pt; max-width: 90pt; }
+        .brand-footer .rule { width: 2pt; background: {{ $brand['accent_color'] }}; padding: 0; }
         .page-break { page-break-before: always; }
     </style>
 </head>
@@ -61,6 +69,13 @@
         <div class="line1">{{ $document['header_line_1'] }}</div>
         <div class="line2">{{ $document['header_line_2'] }}</div>
         <img class="crest" src="{{ $crest }}" alt="">
+    </div>
+    <div class="brand-footer">
+        <table><tr>
+            @if ($brand['logo_data_uri'])<td><img src="{{ $brand['logo_data_uri'] }}" alt=""></td>@endif
+            <td class="rule"></td>
+            <td>Prepared by {{ $brand['organisation_name'] }} · Confidential @if ($brand['show_powered_by'])· Powered by PrivacyCure @endif</td>
+        </tr></table>
     </div>
 
     <h1>{{ $document['title'] }}</h1>

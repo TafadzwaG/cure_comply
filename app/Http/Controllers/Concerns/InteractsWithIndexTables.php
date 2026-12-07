@@ -108,7 +108,10 @@ trait InteractsWithIndexTables
 
     protected function exportTable(string $filename, array $headings, array $rows): StreamedResponse
     {
-        return (new ArrayXlsxExport($headings, $rows))->download($filename);
+        // "evidence-2026-12-07.xlsx" -> "Evidence"
+        $title = \Illuminate\Support\Str::of($filename)->beforeLast('.')->replaceMatches('/[-_]?\d{4}-\d{2}-\d{2}.*$/', '')->headline()->value();
+
+        return (new ArrayXlsxExport($headings, $rows))->download($filename, $title ?: 'Export');
     }
 
     protected function queueTableExport(Request $request, string $source, array $filters, array $headings, array $rows, ?string $title = null): RedirectResponse

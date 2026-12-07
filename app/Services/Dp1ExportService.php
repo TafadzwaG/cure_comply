@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Dp1Application;
-use Barryvdh\DomPDF\Facade\Pdf;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
@@ -21,7 +20,7 @@ class Dp1ExportService
         }
 
         return $format === 'pdf'
-            ? Pdf::loadView('pdf.dp1', ['application' => $application, 'data' => $application->data, 'sections' => config('dp1.sections'), 'forms' => app(Dp1FormService::class)])->setPaper('a4')->output()
+            ? app(BrandedPdf::class)->render('pdf.dp1', ['application' => $application, 'data' => $application->data, 'sections' => config('dp1.sections'), 'forms' => app(Dp1FormService::class)], $application->tenant)
             : $this->docx($application);
     }
 

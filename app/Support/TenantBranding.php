@@ -110,28 +110,64 @@ class TenantBranding
 
     /**
      * Branding for server-rendered documents (PDF exports). Logos are inlined as data
-     * URIs because dompdf does not fetch remote images.
+     * URIs because dompdf does not fetch remote images, and tints are plain hex
+     * because dompdf has no color-mix() or alpha blending on table cells.
      *
-     * @return array{app_name: string, primary_color: string, header_color: string, header_foreground: string, accent_color: string, logo_data_uri: ?string, show_powered_by: bool, powered_by_data_uri: ?string}
+     * @return array<string, mixed>
      */
     public static function forDocuments(?Tenant $tenant): array
     {
         $payload = self::payload($tenant);
         $logoPath = $tenant?->logo_path ?: PlatformBranding::settings()['logo_path'];
-        $logo = self::publicImageDataUri($logoPath);
-        $isDefaultPrimary = $payload['primary_color'] === self::DEFAULT_PRIMARY_COLOR;
+        $customLogo = self::publicImageDataUri($logoPath);
+        $primary = $payload['primary_color'];
+        $accent = $payload['accent_color'];
+        $isDefaultPrimary = $primary === self::DEFAULT_PRIMARY_COLOR;
+
+        // Headings and rules: the brand color, unless it is too light to read on white.
+        $ink = $isDefaultPrimary ? '#0F2E52' : (self::contrastText($primary) === '#FFFFFF' ? $primary : '#0F172A');
 
         return [
             'app_name' => $payload['app_name'],
-            'primary_color' => $payload['primary_color'],
-            // Keep the original deep navy header for the stock PrivacyCure look.
-            'header_color' => $isDefaultPrimary ? '#0F2E52' : $payload['primary_color'],
+            'organisation_name' => $payload['organisation_name'],
+            'primary_color' => $primary,
+            'primary_foreground' => $payload['primary_foreground'],
+            'accent_color' => $accent,
+            'accent_foreground' => $payload['accent_foreground'],
+            'ink' => $ink,
+            'primary_soft' => self::mixWithWhite($primary, 0.06),
+            'primary_tint' => self::mixWithWhite($primary, 0.14),
+            'primary_border' => self::mixWithWhite($primary, 0.28),
+            'accent_soft' => self::mixWithWhite($accent, 0.12),
+            // Accent for small text: bright accents (e.g. the stock cyan) are darkened to stay legible on white.
+            'accent_text' => self::contrastText($accent) === '#FFFFFF' ? $accent : self::darken($accent, 0.45),
+            // Kept for older templates: a solid band behind light text.
+            'header_color' => $isDefaultPrimary ? '#0F2E52' : $primary,
             'header_foreground' => $isDefaultPrimary ? '#FFFFFF' : $payload['primary_foreground'],
-            'accent_color' => $payload['accent_color'],
-            'logo_data_uri' => $logo,
-            'show_powered_by' => $logo !== null,
-            'powered_by_data_uri' => $logo !== null ? self::fileDataUri(resource_path('js/images/privacycure-mark.png')) : null,
+            // The tenant's or white-label logo, else the PrivacyCure wordmark.
+            'logo_data_uri' => $customLogo ?? self::fileDataUri(resource_path('js/images/privacycure-mark.png')),
+            'has_custom_logo' => $customLogo !== null,
+            'show_powered_by' => $customLogo !== null,
+            'powered_by_data_uri' => $customLogo !== null ? self::fileDataUri(resource_path('js/images/privacycure-mark.png')) : null,
         ];
+    }
+
+    /** Blend a hex color with white: $weight 0 is white, 1 is the color itself. */
+    public static function mixWithWhite(string $hex, float $weight): string
+    {
+        [$r, $g, $b] = self::hexToRgb($hex);
+        $mix = static fn (int $channel) => (int) round(255 - (255 - $channel) * $weight);
+
+        return sprintf('#%02X%02X%02X', $mix($r), $mix($g), $mix($b));
+    }
+
+    /** Darken a hex color towards black by $amount (0 to 1). */
+    public static function darken(string $hex, float $amount): string
+    {
+        [$r, $g, $b] = self::hexToRgb($hex);
+        $shade = static fn (int $channel) => (int) round($channel * (1 - $amount));
+
+        return sprintf('#%02X%02X%02X', $shade($r), $shade($g), $shade($b));
     }
 
     protected static function publicImageDataUri(?string $path): ?string

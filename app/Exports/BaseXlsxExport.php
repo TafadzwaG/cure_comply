@@ -2,8 +2,6 @@
 
 namespace App\Exports;
 
-use OpenSpout\Common\Entity\Cell;
-use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -17,17 +15,16 @@ abstract class BaseXlsxExport
 
     abstract public function rows(): array;
 
-    public function download(string $filename): StreamedResponse
+    /**
+     * Stream the sheet in the current workspace's branding. With a title, a title block
+     * sits above the table; without one the header stays on row 1 (import templates).
+     */
+    public function download(string $filename, ?string $title = null): StreamedResponse
     {
-        return response()->streamDownload(function () {
-            $writer = new Writer();
+        return response()->streamDownload(function () use ($title) {
+            $writer = new Writer(XlsxBranding::options(count($this->headings())));
             $writer->openToFile('php://output');
-            $writer->addRow(new Row(array_map(fn ($heading) => Cell::fromValue($heading), $this->headings())));
-
-            foreach ($this->rows() as $row) {
-                $writer->addRow(new Row(array_map(fn ($value) => Cell::fromValue($value), $row)));
-            }
-
+            XlsxBranding::writeTable($writer, $this->headings(), $this->rows(), current_tenant(), $title);
             $writer->close();
         }, $filename, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

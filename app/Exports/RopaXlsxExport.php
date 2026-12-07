@@ -4,7 +4,6 @@ namespace App\Exports;
 
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
-use OpenSpout\Common\Entity\Style\CellVerticalAlignment;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Options;
 use OpenSpout\Writer\XLSX\Writer;
@@ -29,11 +28,12 @@ class RopaXlsxExport
             $writer->openToFile('php://output');
             $writer->getCurrentSheet()->setName(substr($this->sheetName, 0, 31));
 
-            $head = (new Style)->setFontBold()->setBackgroundColor('FFFCF1')->setShouldWrapText(true)
-                ->setCellVerticalAlignment(CellVerticalAlignment::TOP);
-            $body = (new Style)->setShouldWrapText(true)->setCellVerticalAlignment(CellVerticalAlignment::TOP);
+            $styles = XlsxBranding::styles(current_tenant());
+            $head = $styles['header'];
+            $body = $styles['body'];
 
-            $label = (new Style)->setFontBold()->setFontSize(12);
+            $writer->addRow(new Row([Cell::fromValue($this->sheetName)], $styles['title']));
+            $label = (new Style)->setFontBold()->setFontSize(11);
             $writer->addRow(new Row([Cell::fromValue('Organisation'), Cell::fromValue($this->company)], $label));
             $writer->addRow(new Row([Cell::fromValue('Export date'), Cell::fromValue(now()->format('j F Y'))], $label));
             $writer->addRow(new Row([]));
