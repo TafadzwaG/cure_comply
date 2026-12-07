@@ -28,6 +28,21 @@ return [
         'logo' => resource_path('branding/tongaat/logo.png'),
         'icon' => resource_path('branding/tongaat/icon.png'),
         'hero' => resource_path('branding/tongaat/hero.jpg'),
+        // Shown in the landing page footer.
+        'contacts' => [
+            [
+                'name' => 'Triangle Limited (Zimbabwe)',
+                'address' => 'Private Bag 801, Triangle, Zimbabwe',
+                'email' => 'info@triangle.co.zw',
+                'phone' => '+263 31 233 6221',
+            ],
+            [
+                'name' => 'Hippo Valley Estates Limited (Zimbabwe)',
+                'address' => 'P. O. Box 1, Chiredzi, Zimbabwe',
+                'email' => 'info@hippo.co.zw',
+                'phone' => '+263 231 231 3141',
+            ],
+        ],
     ],
 
 ];

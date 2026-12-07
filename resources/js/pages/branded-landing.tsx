@@ -9,10 +9,15 @@ import {
     FileSearch,
     FileText,
     Gauge,
+    Headset,
     Inbox,
     KeyRound,
     LockKeyhole,
+    Mail,
+    MapPin,
     Menu,
+    MessageCircle,
+    Phone,
     ScrollText,
     ShieldAlert,
     ShieldCheck,
@@ -78,7 +83,24 @@ const accentButtonStyle: React.CSSProperties = {
     color: 'var(--brand-accent-foreground)',
 };
 
-export default function BrandedLanding() {
+interface ContactPoint {
+    name: string;
+    address: string | null;
+    email: string | null;
+    phone: string | null;
+}
+
+interface SupportDetails {
+    name: string;
+    description: string;
+    email: string;
+    phones: string[];
+    whatsapp: string | null;
+    address: string | null;
+    website: string | null;
+}
+
+export default function BrandedLanding({ contacts = [], support }: { contacts?: ContactPoint[]; support?: SupportDetails }) {
     const { auth } = usePage<SharedData>().props;
     const branding = useBranding();
     const [menuOpen, setMenuOpen] = useState(false);
@@ -348,17 +370,7 @@ export default function BrandedLanding() {
                     </section>
                 </main>
 
-                <footer className="border-border/60 border-t">
-                    <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-7 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-                        <div className="flex flex-col gap-3">
-                            <BrandLogo className="h-8 max-w-[8.5rem]" />
-                            <p className="text-muted-foreground text-xs">
-                                &copy; {new Date().getFullYear()} {organisation}. Privacy questions? Contact the Data Protection Officer.
-                            </p>
-                        </div>
-                        <PoweredBy className="text-xs" />
-                    </div>
-                </footer>
+                <LandingFooter organisation={organisation} contacts={contacts} support={support} />
             </div>
         </>
     );
@@ -431,5 +443,131 @@ function CtaPattern() {
                 <circle cx="930" cy="190" r="2" opacity="0.6" />
             </g>
         </svg>
+    );
+}
+
+const telHref = (phone: string) => `tel:${phone.replace(/[^+\d]/g, '')}`;
+
+function ContactRow({ icon: Icon, children }: { icon: typeof MapPin; children: React.ReactNode }) {
+    return (
+        <li className="flex gap-2.5">
+            <Icon className="text-muted-foreground/80 mt-0.5 size-3.5 shrink-0" />
+            <span className="min-w-0">{children}</span>
+        </li>
+    );
+}
+
+const linkClass = 'hover:text-brand underline-offset-2 transition-colors hover:underline dark:hover:text-white';
+
+function LandingFooter({ organisation, contacts, support }: { organisation: string; contacts: ContactPoint[]; support?: SupportDetails }) {
+    return (
+        <footer className="border-border/60 bg-muted/30 dark:bg-muted/10 border-t">
+            <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8">
+                <div className="lg:col-span-3">
+                    <BrandLogo className="h-9 max-w-[9.5rem]" />
+                    <p className="text-muted-foreground mt-4 max-w-xs text-[13px] leading-relaxed">
+                        The data protection portal for {organisation}: training, assessments and privacy records in one secure place.
+                    </p>
+                    <nav aria-label="Footer" className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-[13px] font-medium">
+                        {navItems.map((item) => (
+                            <a key={item.href} href={item.href} className={`text-foreground/80 ${linkClass}`}>
+                                {item.label}
+                            </a>
+                        ))}
+                        <Link href={route('login')} className={`text-foreground/80 ${linkClass}`}>
+                            Sign in
+                        </Link>
+                    </nav>
+                </div>
+
+                {contacts.length > 0 ? (
+                    <div className={support ? 'lg:col-span-6' : 'lg:col-span-9'}>
+                        <h2 className="text-[11px] font-semibold tracking-[0.16em] uppercase" style={{ color: 'var(--brand-accent)' }}>
+                            Contact us
+                        </h2>
+                        <div className="mt-4 grid gap-6 sm:grid-cols-2">
+                            {contacts.map((contact) => (
+                                <address key={contact.name} className="border-brand-accent/40 border-l-2 pl-4 not-italic">
+                                    <p className="text-brand text-sm font-semibold dark:text-white">{contact.name}</p>
+                                    <ul className="text-muted-foreground mt-3 space-y-2 text-[13px]">
+                                        {contact.address ? <ContactRow icon={MapPin}>{contact.address}</ContactRow> : null}
+                                        {contact.email ? (
+                                            <ContactRow icon={Mail}>
+                                                <a href={`mailto:${contact.email}`} className={linkClass}>
+                                                    {contact.email}
+                                                </a>
+                                            </ContactRow>
+                                        ) : null}
+                                        {contact.phone ? (
+                                            <ContactRow icon={Phone}>
+                                                <a href={telHref(contact.phone)} className={`tabular-nums ${linkClass}`}>
+                                                    {contact.phone}
+                                                </a>
+                                            </ContactRow>
+                                        ) : null}
+                                    </ul>
+                                </address>
+                            ))}
+                        </div>
+                    </div>
+                ) : null}
+
+                {support ? (
+                    <div className={contacts.length > 0 ? 'lg:col-span-3' : 'lg:col-span-9'}>
+                        <div className="border-border/70 bg-card rounded-xl border p-4 shadow-xs">
+                            <div className="flex items-start gap-3">
+                                <span className="bg-brand/10 text-brand dark:bg-brand/30 flex size-8 shrink-0 items-center justify-center rounded-lg dark:text-white">
+                                    <Headset className="size-4" />
+                                </span>
+                                <div>
+                                    <h2 className="text-sm font-semibold">Platform support</h2>
+                                    <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">{support.description}</p>
+                                </div>
+                            </div>
+                            <ul className="text-muted-foreground mt-4 space-y-2 text-[13px]">
+                                <ContactRow icon={Mail}>
+                                    <a href={`mailto:${support.email}`} className={linkClass}>
+                                        {support.email}
+                                    </a>
+                                </ContactRow>
+                                {support.phones.length ? (
+                                    <ContactRow icon={Phone}>
+                                        <span className="flex flex-col gap-0.5">
+                                            {support.phones.map((phone) => (
+                                                <a key={phone} href={telHref(phone)} className={`whitespace-nowrap tabular-nums ${linkClass}`}>
+                                                    {phone}
+                                                </a>
+                                            ))}
+                                        </span>
+                                    </ContactRow>
+                                ) : null}
+                                {support.whatsapp ? (
+                                    <ContactRow icon={MessageCircle}>
+                                        <a
+                                            href={`https://wa.me/${support.whatsapp.replace(/\D/g, '')}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={linkClass}
+                                        >
+                                            WhatsApp <span className="tabular-nums">{support.whatsapp}</span>
+                                        </a>
+                                    </ContactRow>
+                                ) : null}
+                                {support.address ? <ContactRow icon={MapPin}>{support.address}</ContactRow> : null}
+                            </ul>
+                        </div>
+                    </div>
+                ) : null}
+            </div>
+
+            <div className="border-border/60 border-t">
+                <div className="text-muted-foreground mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+                    <p>
+                        &copy; {new Date().getFullYear()} {organisation}. All rights reserved.
+                    </p>
+                    <PoweredBy />
+                </div>
+            </div>
+        </footer>
     );
 }

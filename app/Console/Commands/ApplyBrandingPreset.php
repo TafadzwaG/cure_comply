@@ -61,6 +61,7 @@ class ApplyBrandingPreset extends Command
             'organisation_name' => $preset['organisation_name'] ?? null,
             'primary_color' => $preset['primary_color'] ?? null,
             'accent_color' => $preset['accent_color'] ?? null,
+            'contacts' => $preset['contacts'] ?? [],
         ];
 
         foreach (self::FILES as $field => $presetKey) {

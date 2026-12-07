@@ -22,7 +22,7 @@ class PlatformBranding
     protected static ?array $cache = null;
 
     /**
-     * @return array{app_name: ?string, organisation_name: ?string, logo_path: ?string, icon_path: ?string, hero_path: ?string, primary_color: ?string, accent_color: ?string}
+     * @return array{app_name: ?string, organisation_name: ?string, logo_path: ?string, icon_path: ?string, hero_path: ?string, primary_color: ?string, accent_color: ?string, contacts: list<array{name: string, address: ?string, email: ?string, phone: ?string}>}
      */
     public static function settings(): array
     {
@@ -48,6 +48,7 @@ class PlatformBranding
             'hero_path' => filled($stored['hero_path'] ?? null) ? (string) $stored['hero_path'] : null,
             'primary_color' => TenantBranding::normalizeHex($stored['primary_color'] ?? null),
             'accent_color' => TenantBranding::normalizeHex($stored['accent_color'] ?? null),
+            'contacts' => static::normalizeContacts($stored['contacts'] ?? []),
         ];
     }
 
@@ -64,6 +65,37 @@ class PlatformBranding
         );
 
         static::flush();
+    }
+
+    /**
+     * Client contact points (estates, offices) shown in the landing page footer.
+     *
+     * @return list<array{name: string, address: ?string, email: ?string, phone: ?string}>
+     */
+    public static function contacts(): array
+    {
+        return static::settings()['contacts'];
+    }
+
+    /**
+     * @return list<array{name: string, address: ?string, email: ?string, phone: ?string}>
+     */
+    protected static function normalizeContacts(mixed $contacts): array
+    {
+        if (! is_array($contacts)) {
+            return [];
+        }
+
+        return collect($contacts)
+            ->filter(fn ($contact) => is_array($contact) && filled($contact['name'] ?? null))
+            ->map(fn (array $contact) => [
+                'name' => (string) $contact['name'],
+                'address' => filled($contact['address'] ?? null) ? (string) $contact['address'] : null,
+                'email' => filled($contact['email'] ?? null) ? (string) $contact['email'] : null,
+                'phone' => filled($contact['phone'] ?? null) ? (string) $contact['phone'] : null,
+            ])
+            ->values()
+            ->all();
     }
 
     public static function flush(): void
@@ -107,7 +139,7 @@ class PlatformBranding
 
     public static function isCustomized(): bool
     {
-        return collect(static::settings())->filter()->isNotEmpty();
+        return collect(static::settings())->except('contacts')->filter()->isNotEmpty();
     }
 
     protected static function url(?string $path): ?string

@@ -293,6 +293,10 @@ class TenantBrandingSettingsTest extends TestCase
                 ->component('branded-landing', false)
                 ->where('branding.organisation_name', 'Tongaat Hulett')
                 ->where('branding.is_white_label', true)
+                ->has('contacts', 2)
+                ->where('contacts.0.name', 'Triangle Limited (Zimbabwe)')
+                ->where('contacts.1.email', 'info@hippo.co.zw')
+                ->where('support.email', 'dpo@privacycure.com')
                 ->where('branding.hero_image_url', Storage::disk('public')->url($settings['hero_path'])));
 
         $this->artisan('branding:preset', ['--reset' => true])->assertSuccessful();
