@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CourseAssignmentStatus;
+use App\Enums\UserStatus;
 use App\Http\Controllers\Concerns\InteractsWithIndexTables;
 use App\Http\Requests\CourseAssignmentRequest;
+use App\Http\Requests\StoreCourseAssignmentRequest;
 use App\Models\Course;
 use App\Models\CourseAssignment;
+use App\Models\Department;
 use App\Models\LessonProgress;
 use App\Models\Tenant;
 use App\Models\User;
@@ -15,6 +18,8 @@ use App\Services\EmployeeCourseWorkspaceService;
 use App\Support\Permissions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -148,51 +153,91 @@ class CourseAssignmentController extends Controller
             'tenants' => auth()->user()?->isSuperAdmin()
                 ? Tenant::query()->orderBy('name')->get(['id', 'name'])
                 : [],
+            'departments' => Department::query()
+                ->withoutGlobalScope('tenant')
+                ->when(! auth()->user()?->isSuperAdmin(), fn ($query) => $query->where('tenant_id', auth()->user()?->tenant_id))
+                ->withCount('employeeProfiles')
+                ->orderBy('name')
+                ->get(['id', 'tenant_id', 'name'])
+                ->map(fn (Department $department) => [
+                    'id' => $department->id,
+                    'tenant_id' => $department->tenant_id,
+                    'name' => $department->name,
+                    'member_count' => $department->employee_profiles_count,
+                ]),
             'isSuperAdmin' => auth()->user()?->isSuperAdmin() ?? false,
         ]);
     }
 
-    public function store(CourseAssignmentRequest $request): RedirectResponse
+    public function store(StoreCourseAssignmentRequest $request): RedirectResponse
     {
         $this->authorize('create', CourseAssignment::class);
 
         $validated = $request->validated();
-        $assignee = User::query()->findOrFail($validated['assigned_to_user_id']);
-        $tenantId = $this->assignmentTenantId($request, $assignee);
+        $courseId = (int) $validated['course_id'];
+        $assignees = $this->resolveAssignees($request);
 
-        unset($validated['tenant_id']);
+        // Skip anyone who already has this course open, so bulk runs can be repeated safely.
+        $alreadyAssigned = CourseAssignment::query()
+            ->withoutGlobalScope('tenant')
+            ->where('course_id', $courseId)
+            ->whereIn('assigned_to_user_id', $assignees->keys()->all())
+            ->where('status', '!=', CourseAssignmentStatus::Completed->value)
+            ->pluck('assigned_to_user_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
 
-        $assignment = CourseAssignment::query()->create([
-            ...$validated,
-            'tenant_id' => $tenantId,
+        $targets = $assignees->except($alreadyAssigned);
+
+        if ($targets->isEmpty()) {
+            throw ValidationException::withMessages([
+                $this->assigneeErrorKey($request) => $assignees->count() === 1
+                    ? 'This employee already has this course assigned.'
+                    : 'Every selected employee already has this course assigned.',
+            ]);
+        }
+
+        $assignments = DB::transaction(fn () => $targets->values()->map(fn (User $assignee) => CourseAssignment::query()->create([
+            'tenant_id' => (int) $assignee->tenant_id,
+            'course_id' => $courseId,
+            'assigned_to_user_id' => $assignee->id,
             'assigned_by' => $request->user()?->id,
             'assigned_at' => now(),
-            'status' => $request->input('status', 'assigned'),
-        ]);
-        app(\App\Services\AuditLogService::class)->logModelCreated('assignment_created', $assignment);
+            'due_date' => $validated['due_date'] ?? null,
+            'status' => $validated['status'] ?? CourseAssignmentStatus::Assigned->value,
+        ])));
 
-        if ($assignedUser = $assignment->assignedTo()->first()) {
-            app(AppNotificationService::class)->sendToUser(
-                $assignedUser,
+        $courseTitle = Course::query()->withoutGlobalScopes()->whereKey($courseId)->value('title') ?? 'a training course';
+        $auditLog = app(\App\Services\AuditLogService::class);
+        $notifications = app(AppNotificationService::class);
+
+        foreach ($assignments as $assignment) {
+            $auditLog->logModelCreated('assignment_created', $assignment);
+            $notifications->sendToUser(
+                $targets->get($assignment->assigned_to_user_id),
                 'assignment_created',
                 'New training assignment',
-                sprintf('You have been assigned %s.', $assignment->course()->first()?->title ?? 'a training course'),
+                sprintf('You have been assigned %s.', $courseTitle),
                 route('assignments.show', $assignment, false),
                 ['assignment_id' => $assignment->id]
             );
         }
 
-        $isSelf = (int) $assignment->assigned_to_user_id === (int) $request->user()?->id;
-
-        if ($isSelf) {
+        if ($assignments->count() === 1 && (int) $assignments->first()->assigned_to_user_id === (int) $request->user()?->id) {
             return redirect()
-                ->route('assignments.show', $assignment->id)
+                ->route('assignments.show', $assignments->first()->id)
                 ->with('success', 'Assignment created. Start your training below.');
         }
 
+        $skipped = count($alreadyAssigned);
+        $message = $assignments->count() === 1 && $skipped === 0
+            ? 'Assignment created successfully.'
+            : sprintf('Training assigned to %d employee%s.', $assignments->count(), $assignments->count() === 1 ? '' : 's')
+                .($skipped > 0 ? sprintf(' %d already had this course and %s skipped.', $skipped, $skipped === 1 ? 'was' : 'were') : '');
+
         return redirect()
             ->route('assignments.index')
-            ->with('success', 'Assignment created successfully.');
+            ->with('success', $message);
     }
 
     public function resume(Request $request, CourseAssignment $assignment): RedirectResponse
@@ -239,26 +284,80 @@ class CourseAssignmentController extends Controller
             && ! $user->can(Permissions::ASSIGN_TRAINING);
     }
 
-    protected function assignmentTenantId(CourseAssignmentRequest $request, User $assignee): int
+    /**
+     * Collect the selected employees plus the active members of the selected
+     * departments, keyed by user id, and enforce the tenant rules on all of them.
+     *
+     * @return Collection<int, User>
+     */
+    protected function resolveAssignees(StoreCourseAssignmentRequest $request): Collection
     {
-        if (! $assignee->tenant_id) {
+        $actor = $request->user();
+        $errorKey = $this->assigneeErrorKey($request);
+
+        $userIds = collect($request->input('assigned_to_user_ids', []))
+            ->push($request->input('assigned_to_user_id'))
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->unique();
+
+        // A plain collection keyed by user id (Eloquent's except() would drop the keys).
+        $assignees = User::query()->whereIn('id', $userIds->all())->get()->keyBy('id')->toBase();
+
+        $departments = Department::query()
+            ->withoutGlobalScope('tenant')
+            ->whereIn('id', collect($request->input('department_ids', []))->map(fn ($id) => (int) $id)->all())
+            ->with('employeeProfiles.user')
+            ->get();
+
+        foreach ($departments as $department) {
+            foreach ($department->employeeProfiles as $profile) {
+                $member = $profile->user;
+
+                if ($member && $member->status === UserStatus::Active && ! $member->isSuperAdmin()) {
+                    $assignees->put($member->id, $member);
+                }
+            }
+        }
+
+        if ($assignees->isEmpty()) {
             throw ValidationException::withMessages([
-                'assigned_to_user_id' => 'The selected employee is not attached to a tenant.',
+                $errorKey => 'The selected departments have no active members to assign.',
             ]);
         }
 
-        if (! $request->user()?->isSuperAdmin() && (int) $assignee->tenant_id !== (int) $request->user()?->tenant_id) {
+        if ($assignees->contains(fn (User $user) => ! $user->tenant_id)) {
             throw ValidationException::withMessages([
-                'assigned_to_user_id' => 'You can only assign employees in your own tenant.',
+                $errorKey => 'The selected employee is not attached to a tenant.',
             ]);
         }
 
-        if ($request->user()?->isSuperAdmin() && $request->filled('tenant_id') && (int) $request->integer('tenant_id') !== (int) $assignee->tenant_id) {
-            throw ValidationException::withMessages([
-                'assigned_to_user_id' => 'The selected employee must belong to the selected tenant.',
-            ]);
+        $requiredTenantId = match (true) {
+            ! $actor?->isSuperAdmin() => (int) $actor?->tenant_id,
+            $request->filled('tenant_id') => $request->integer('tenant_id'),
+            default => null,
+        };
+
+        if ($requiredTenantId !== null) {
+            $outsideTenant = $assignees->contains(fn (User $user) => (int) $user->tenant_id !== $requiredTenantId)
+                || $departments->contains(fn (Department $department) => (int) $department->tenant_id !== $requiredTenantId);
+
+            if ($outsideTenant) {
+                throw ValidationException::withMessages([
+                    $errorKey => $actor?->isSuperAdmin()
+                        ? 'The selected employees must belong to the selected tenant.'
+                        : 'You can only assign employees in your own tenant.',
+                ]);
+            }
         }
 
-        return (int) $assignee->tenant_id;
+        return $assignees;
+    }
+
+    protected function assigneeErrorKey(Request $request): string
+    {
+        return $request->has('assigned_to_user_ids') || $request->has('department_ids')
+            ? 'assigned_to_user_ids'
+            : 'assigned_to_user_id';
     }
 }
