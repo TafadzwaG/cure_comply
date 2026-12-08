@@ -35,6 +35,7 @@ export interface SharedData {
     };
     notifications?: NotificationItem[];
     notification_unread_count?: number;
+    open_course_assignments?: number;
     recent_exports?: ExportRequestSummary[];
     flash: {
         success?: string | null;

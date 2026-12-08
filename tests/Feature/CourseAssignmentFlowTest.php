@@ -11,6 +11,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class CourseAssignmentFlowTest extends TestCase
@@ -187,6 +188,37 @@ class CourseAssignmentFlowTest extends TestCase
         $this->actingAs($admin)
             ->post(route('assignments.store'), ['course_id' => $course->id, 'assigned_to_user_ids' => []])
             ->assertSessionHasErrors(['assigned_to_user_ids' => 'Select at least one employee or department.']);
+    }
+
+    public function test_learners_see_how_many_assigned_courses_they_have_not_finished(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $tenant = Tenant::factory()->create();
+        $employee = $this->member($tenant);
+        $someoneElse = $this->member($tenant);
+
+        foreach (['assigned', 'in_progress', 'completed'] as $status) {
+            CourseAssignment::query()->create([
+                'tenant_id' => $tenant->id,
+                'course_id' => Course::factory()->create()->id,
+                'assigned_to_user_id' => $employee->id,
+                'status' => $status,
+                'assigned_at' => now(),
+            ]);
+        }
+
+        CourseAssignment::query()->create([
+            'tenant_id' => $tenant->id,
+            'course_id' => Course::factory()->create()->id,
+            'assigned_to_user_id' => $someoneElse->id,
+            'status' => 'assigned',
+            'assigned_at' => now(),
+        ]);
+
+        $this->actingAs($employee)
+            ->get(route('apps'))
+            ->assertInertia(fn (Assert $page) => $page->where('open_course_assignments', 2));
     }
 
     protected function member(Tenant $tenant, string $role = 'employee', ?Department $department = null): User

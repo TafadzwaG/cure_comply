@@ -35,6 +35,8 @@ export interface ModuleItem {
     icon: LucideIcon;
     /** Extra path prefixes that count as this item (e.g. detail pages under another URL). */
     match?: string[];
+    /** Count shown as a pill next to the item, e.g. unfinished assigned courses. */
+    badgeCount?: number;
 }
 
 export interface AppModule {
@@ -45,16 +47,22 @@ export interface AppModule {
     /** Tile colours (Tailwind classes) for the launcher and switcher. */
     tile: string;
     items: ModuleItem[];
+    /** Sum of the items' badge counts, shown on the app tile. */
+    badgeCount?: number;
+}
+
+export interface ModuleCounts {
+    openCourseAssignments?: number;
 }
 
 type Visible<T> = T & { visible?: boolean };
 
-export function buildModules(permissions: string[], roles: string[]): AppModule[] {
+export function buildModules(permissions: string[], roles: string[], counts: ModuleCounts = {}): AppModule[] {
     const can = (permission: string) => permissions.includes(permission);
     const is = (role: string) => roles.includes(role);
     const isLearner = !is('super_admin') && !is('company_admin') && !is('reviewer');
     const pick = (items: Visible<ModuleItem>[]): ModuleItem[] =>
-        items.filter((item) => item.visible !== false).map(({ title, url, icon, match }) => ({ title, url, icon, match }));
+        items.filter((item) => item.visible !== false).map(({ title, url, icon, match, badgeCount }) => ({ title, url, icon, match, badgeCount }));
 
     const modules: AppModule[] = [
         {
@@ -66,7 +74,13 @@ export function buildModules(permissions: string[], roles: string[]): AppModule[
             items: pick(
                 isLearner
                     ? [
-                          { title: 'My courses', url: '/courses', icon: GraduationCap, visible: can('take tests') },
+                          {
+                              title: 'My courses',
+                              url: '/courses',
+                              icon: GraduationCap,
+                              visible: can('take tests'),
+                              badgeCount: counts.openCourseAssignments,
+                          },
                           { title: 'My assignments', url: '/assignments', icon: SquareKanban, visible: can('take tests') },
                           { title: 'My tests', url: '/tests', icon: ClipboardCheck, visible: can('take tests') },
                           { title: 'Certificates', url: '/certificates', icon: Award, visible: can('take tests') },
@@ -196,7 +210,9 @@ export function buildModules(permissions: string[], roles: string[]): AppModule[
         },
     ];
 
-    return modules.filter((module) => module.items.length > 0);
+    return modules
+        .filter((module) => module.items.length > 0)
+        .map((module) => ({ ...module, badgeCount: module.items.reduce((total, item) => total + (item.badgeCount ?? 0), 0) }));
 }
 
 function parse(url: string) {

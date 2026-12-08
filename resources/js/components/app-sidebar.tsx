@@ -17,6 +17,7 @@ import {
     SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
@@ -30,9 +31,12 @@ import { PoweredBy } from './brand-logo';
 
 export function AppSidebar() {
     const page = usePage<SharedData>();
-    const { auth, notification_unread_count } = page.props;
+    const { auth, notification_unread_count, open_course_assignments } = page.props;
     const roles = auth.user?.roles?.map((role) => role.name) ?? [];
-    const modules = useMemo(() => buildModules(auth.permissions ?? [], roles), [auth.permissions, roles.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+    const modules = useMemo(
+        () => buildModules(auth.permissions ?? [], roles, { openCourseAssignments: open_course_assignments }),
+        [auth.permissions, roles.join(','), open_course_assignments], // eslint-disable-line react-hooks/exhaustive-deps
+    );
     const active = findActive(modules, page.url);
     const path = page.url.split('?')[0];
 
@@ -93,6 +97,11 @@ export function AppSidebar() {
                                             <span>{item.title}</span>
                                         </Link>
                                     </SidebarMenuButton>
+                                    {item.badgeCount ? (
+                                        <SidebarMenuBadge className="right-2 rounded-full bg-primary px-1.5 text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-[active=true]/menu-button:text-primary-foreground">
+                                            {item.badgeCount > 99 ? '99+' : item.badgeCount}
+                                        </SidebarMenuBadge>
+                                    ) : null}
                                 </SidebarMenuItem>
                             ))}
                         </SidebarMenu>

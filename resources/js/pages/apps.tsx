@@ -15,9 +15,12 @@ function greeting() {
 }
 
 export default function Apps() {
-    const { auth, tenant, branding } = usePage<SharedData>().props;
+    const { auth, tenant, branding, open_course_assignments } = usePage<SharedData>().props;
     const roles = auth.user?.roles?.map((role) => role.name) ?? [];
-    const modules = useMemo(() => buildModules(auth.permissions ?? [], roles), [auth.permissions, roles.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+    const modules = useMemo(
+        () => buildModules(auth.permissions ?? [], roles, { openCourseAssignments: open_course_assignments }),
+        [auth.permissions, roles.join(','), open_course_assignments], // eslint-disable-line react-hooks/exhaustive-deps
+    );
     const [query, setQuery] = useState('');
 
     const term = query.trim().toLowerCase();

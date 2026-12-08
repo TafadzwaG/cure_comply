@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\CourseAssignmentStatus;
 use App\Models\AppNotification;
+use App\Models\CourseAssignment;
 use App\Models\ExportRequest;
 use App\Models\User;
 use App\Support\TenantBranding;
@@ -65,6 +67,14 @@ class HandleInertiaRequests extends Middleware
                 : [],
             'notification_unread_count' => fn () => $request->user()
                 ? AppNotification::query()->where('user_id', $request->user()->id)->where('is_read', false)->count()
+                : 0,
+            // Courses assigned to this user that they have not finished yet (sidebar and app launcher badges).
+            'open_course_assignments' => fn () => $request->user()
+                ? CourseAssignment::query()
+                    ->withoutGlobalScope('tenant')
+                    ->where('assigned_to_user_id', $request->user()->id)
+                    ->where('status', '!=', CourseAssignmentStatus::Completed->value)
+                    ->count()
                 : 0,
             'recent_exports' => fn () => $request->user()
                 ? ExportRequest::query()
