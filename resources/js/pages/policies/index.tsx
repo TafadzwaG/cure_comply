@@ -167,9 +167,9 @@ export default function PoliciesIndex({
                     tableTitle={tabTitle(tab)}
                     tableDescription={tabDescription(tab, canManage || canAssign)}
                     exportable
-                    tableToolbarAddon={
+                    tabs={
                         <Tabs value={tab} onValueChange={(value) => switchTab(value as PolicyTab, filters)}>
-                            <TabsList className="h-auto w-full flex-wrap justify-start">
+                            <TabsList className="w-full justify-start">
                                 {canManage || canAssign ? <TabsTrigger value="published">Published policies</TabsTrigger> : null}
                                 {canManage || canAssign ? <TabsTrigger value="assignments">Assignments</TabsTrigger> : null}
                                 <TabsTrigger value="my">My policies</TabsTrigger>

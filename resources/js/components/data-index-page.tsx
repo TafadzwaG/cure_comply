@@ -21,6 +21,8 @@ interface Props {
     tableDescription: string;
     exportable?: boolean;
     tableToolbarAddon?: React.ReactNode;
+    /** Page-level tabs shown above the table card, like the profile page tabs. */
+    tabs?: React.ReactNode;
     children: React.ReactNode;
 }
 
@@ -38,6 +40,7 @@ export function DataIndexPage({
     tableDescription,
     exportable = false,
     tableToolbarAddon,
+    tabs,
     children,
 }: Props) {
     return (
@@ -75,6 +78,8 @@ export function DataIndexPage({
                     <IndexStatCard key={stat.label} {...stat} />
                 ))}
             </div>
+
+            {tabs}
 
             <Card className="border-border/70 shadow-none">
                 <CardHeader className="space-y-1">
