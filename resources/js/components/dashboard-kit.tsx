@@ -29,12 +29,12 @@ export interface TrendSeriesPoint {
 
 export function DashboardQuickStat({ title, value, hint, donutValue }: { title: string; value: string; hint: string; donutValue?: number }) {
     return (
-        <div className="border-border/70 bg-card rounded-lg border px-4 py-3 shadow-none">
+        <div className="border-border/70 bg-card rounded-md border px-3 py-2.5 shadow-none">
             <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
-                    <p className="text-muted-foreground text-xs tracking-[0.2em] uppercase">{title}</p>
-                    <p className="text-foreground mt-2 text-2xl font-semibold tracking-tight">{value}</p>
-                    <p className="text-muted-foreground mt-1 text-xs">{hint}</p>
+                    <p className="text-muted-foreground text-[11px] tracking-[0.14em] uppercase">{title}</p>
+                    <p className="text-foreground mt-1 text-xl font-semibold tracking-tight">{value}</p>
+                    <p className="text-muted-foreground mt-0.5 text-xs">{hint}</p>
                 </div>
                 {typeof donutValue === 'number' ? <DashboardInlineScore value={donutValue} size="sm" showLabel={false} /> : null}
             </div>
@@ -57,15 +57,15 @@ export function DashboardMetricCard({
 }) {
     return (
         <Card className="border-border/70 bg-card shadow-none">
-            <CardHeader className="space-y-4">
-                <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground text-sm">{label}</span>
-                    <div className="bg-primary/10 text-primary rounded-xl p-2">{icon}</div>
+            <CardHeader className="space-y-2 p-4">
+                <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground text-xs font-medium tracking-[0.12em] uppercase">{label}</span>
+                    <div className="bg-primary/10 text-primary rounded-md p-1.5">{icon}</div>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0 flex-1">
-                        <div className="text-foreground text-3xl font-semibold tracking-tight tabular-nums">{value}</div>
-                        <p className="text-muted-foreground mt-1 text-xs leading-5">{detail}</p>
+                        <div className="text-foreground text-2xl font-semibold tracking-tight tabular-nums">{value}</div>
+                        <p className="text-muted-foreground mt-0.5 text-xs leading-4">{detail}</p>
                     </div>
                     {typeof donutValue === 'number' ? <DashboardInlineScore value={donutValue} /> : null}
                 </div>
@@ -89,16 +89,16 @@ export function DashboardBreakdownCard({
 
     return (
         <Card className="border-border/70 bg-card shadow-none">
-            <CardHeader>
+            <CardHeader className="p-4 pb-3">
                 <div className="flex items-center justify-between gap-4">
                     <div>
                         <CardTitle className="text-base font-medium">{title}</CardTitle>
                         <CardDescription className="text-muted-foreground">{description}</CardDescription>
                     </div>
-                    <div className="bg-primary/10 text-primary rounded-xl p-2">{icon}</div>
+                    <div className="bg-primary/10 text-primary rounded-md p-1.5">{icon}</div>
                 </div>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-3 px-4 pb-4">
                 {items.map((item) => (
                     <div key={item.label} className="space-y-2">
                         <div className="flex items-center justify-between text-sm">
@@ -129,9 +129,9 @@ export function DashboardActionCard({
     return (
         <Link href={href} className="block">
             <Card className="border-border/70 bg-card hover:bg-muted/40 h-full shadow-none transition-colors">
-                <CardHeader className="space-y-4">
+                <CardHeader className="space-y-3 p-4">
                     <div className="flex items-center justify-between gap-4">
-                        <div className="bg-primary/10 text-primary rounded-xl p-2">{icon}</div>
+                        <div className="bg-primary/10 text-primary rounded-md p-1.5">{icon}</div>
                         <div className="flex items-center gap-2">
                             {badge ? <Badge variant="outline">{badge}</Badge> : null}
                             <ArrowRight className="text-muted-foreground size-4" />
@@ -160,11 +160,11 @@ export function DashboardActivityFeed({
 }) {
     return (
         <Card className="border-border/70 bg-card shadow-none">
-            <CardHeader>
+            <CardHeader className="p-4 pb-3">
                 <CardTitle className="text-base font-medium">{title}</CardTitle>
                 <CardDescription className="text-muted-foreground">{description}</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-2 px-4 pb-4">
                 {items.length ? (
                     items.map((item, index) => (
                         <div key={item.id}>
@@ -205,12 +205,12 @@ export function DashboardTrendChart({
 
     return (
         <Card className="border-border/70 bg-card shadow-none">
-            <CardHeader>
+            <CardHeader className="p-4 pb-3">
                 <CardTitle className="text-base font-medium">{title}</CardTitle>
                 <CardDescription className="text-muted-foreground">{description}</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-5">
-                <div className="border-border/70 bg-muted/30 grid h-64 grid-cols-6 items-end gap-3 rounded-lg border p-4">
+            <CardContent className="space-y-4 px-4 pb-4">
+                <div className="border-border/70 bg-muted/30 grid h-48 grid-cols-6 items-end gap-3 rounded-lg border p-4">
                     {points.map((point) => (
                         <div key={point.label} className="flex h-full flex-col justify-end gap-2">
                             <div className="flex h-full items-end justify-center gap-1.5">
@@ -252,11 +252,11 @@ export function DashboardRingCard({
 }) {
     return (
         <Card className="border-border/70 bg-card shadow-none">
-            <CardHeader>
+            <CardHeader className="p-4 pb-3">
                 <CardTitle className="text-base font-medium">{title}</CardTitle>
                 <CardDescription className="text-muted-foreground">{description}</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-4">
                 {items.length ? (
                     <ScoreDonut value={value} subtitle={subtitle} items={items} />
                 ) : (
@@ -369,7 +369,7 @@ export function DashboardHeroChart({
                 </div>
             </div>
 
-            <div className="border-border/70 bg-muted/30 relative h-44 w-full overflow-hidden rounded-lg border">
+            <div className="border-border/70 bg-muted/30 relative h-36 w-full overflow-hidden rounded-lg border">
                 <svg className="h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={caption}>
                     <defs>
                         {series.map((item) => (
@@ -444,13 +444,13 @@ export function DashboardHeroChart({
                     const delta = latest - previous;
 
                     return (
-                        <div key={item.key} className="border-border/70 bg-muted/30 rounded-lg border p-4">
+                        <div key={item.key} className="border-border/70 bg-muted/30 rounded-md border px-3 py-2.5">
                             <div className="flex items-center gap-2">
                                 <span className={`size-2 rounded-full bg-current ${item.tone}`} />
                                 <span className="text-muted-foreground text-xs tracking-[0.16em] uppercase">{item.label}</span>
                             </div>
-                            <div className="mt-2 flex items-baseline gap-2">
-                                <span className="text-foreground text-xl font-semibold tabular-nums">{total}</span>
+                            <div className="mt-1 flex items-baseline gap-2">
+                                <span className="text-foreground text-lg font-semibold tabular-nums">{total}</span>
                                 <span className="text-muted-foreground text-xs tabular-nums">
                                     {delta === 0 ? 'no change' : `${delta > 0 ? '+' : ''}${delta} vs prev.`}
                                 </span>

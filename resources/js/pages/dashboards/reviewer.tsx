@@ -121,19 +121,19 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
         <PlatformLayout breadcrumbs={breadcrumbs}>
             <Head title="Reviewer Dashboard" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-4">
                 <section className="grid gap-4 xl:grid-cols-[1.8fr_1fr]">
                     <Card className="border-border/70 bg-card @container shadow-none">
-                        <CardHeader className="flex flex-col gap-6 @3xl:flex-row @3xl:items-end @3xl:justify-between">
+                        <CardHeader className="flex flex-col gap-4 p-4 @3xl:flex-row @3xl:items-end @3xl:justify-between">
                             <div className="space-y-2">
-                                <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] tracking-[0.24em] uppercase">
+                                <Badge variant="outline" className="rounded-full px-2 py-0.5 text-[10px] tracking-[0.16em] uppercase">
                                     Review command center
                                 </Badge>
                                 <div className="space-y-2">
-                                    <CardTitle className="text-2xl font-semibold tracking-tight sm:text-3xl @3xl:text-4xl">
+                                    <CardTitle className="text-xl font-semibold tracking-tight @3xl:text-2xl">
                                         Reviewer queue overview
                                     </CardTitle>
-                                    <CardDescription className="max-w-2xl text-sm leading-6">
+                                    <CardDescription className="max-w-2xl text-sm leading-5">
                                         Prioritize pending evidence, inspect decision quality, and keep compliance scoring moving with a focused
                                         reviewer workspace.
                                     </CardDescription>
@@ -153,7 +153,7 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
                                 />
                             </div>
                         </CardHeader>
-                        <CardContent className="border-border/70 border-t pt-6">
+                        <CardContent className="border-border/70 border-t p-4">
                             <DashboardHeroChart
                                 caption="Rolling 6-week review throughput"
                                 points={props.weeklyTrend}
@@ -168,11 +168,11 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
                     </Card>
 
                     <Card className="border-border/70 bg-muted/30 shadow-none">
-                        <CardHeader>
+                        <CardHeader className="p-4 pb-3">
                             <CardTitle className="text-base font-medium">Priority checks</CardTitle>
                             <CardDescription>Signals that should shape your next review decisions.</CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-3">
+                        <CardContent className="space-y-3 px-4 pb-4">
                             {props.attentionItems.map((item) => (
                                 <div key={item.title} className="border-border/70 bg-background/80 rounded-lg border p-4">
                                     <div className="flex items-start justify-between gap-4">
@@ -207,11 +207,11 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
                     <TabsContent value="queue" className="space-y-4">
                         <section className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <CardTitle className="text-base font-medium">Prioritized evidence queue</CardTitle>
                                     <CardDescription>Oldest pending evidence first, with uploader and question context.</CardDescription>
                                 </CardHeader>
-                                <CardContent>
+                                <CardContent className="px-4 pb-4">
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -274,11 +274,11 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
                                 icon={<FileCheck2 className="size-4" />}
                             />
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <CardTitle className="text-base font-medium">Recent decisions</CardTitle>
                                     <CardDescription>Your latest evidence review outcomes and comments.</CardDescription>
                                 </CardHeader>
-                                <CardContent>
+                                <CardContent className="px-4 pb-4">
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -320,11 +320,11 @@ export default function ReviewerDashboard(props: ReviewerDashboardProps) {
                     <TabsContent value="submissions" className="space-y-4">
                         <section className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <CardTitle className="text-base font-medium">Submission hotspots</CardTitle>
                                     <CardDescription>Submissions with the heaviest pending or rejected evidence pressure.</CardDescription>
                                 </CardHeader>
-                                <CardContent>
+                                <CardContent className="px-4 pb-4">
                                     <Table>
                                         <TableHeader>
                                             <TableRow>

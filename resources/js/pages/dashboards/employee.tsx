@@ -135,19 +135,19 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
         <PlatformLayout breadcrumbs={breadcrumbs}>
             <Head title="Employee Dashboard" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-4">
                 <section className="grid gap-4 xl:grid-cols-[1.8fr_1fr]">
                     <Card className="border-border/70 bg-card @container shadow-none">
-                        <CardHeader className="flex flex-col gap-6 @3xl:flex-row @3xl:items-end @3xl:justify-between">
+                        <CardHeader className="flex flex-col gap-4 p-4 @3xl:flex-row @3xl:items-end @3xl:justify-between">
                             <div className="space-y-2">
-                                <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] tracking-[0.24em] uppercase">
+                                <Badge variant="outline" className="rounded-full px-2 py-0.5 text-[10px] tracking-[0.16em] uppercase">
                                     Personal work hub
                                 </Badge>
                                 <div className="space-y-2">
-                                    <CardTitle className="text-2xl font-semibold tracking-tight sm:text-3xl @3xl:text-4xl">
+                                    <CardTitle className="text-xl font-semibold tracking-tight @3xl:text-2xl">
                                         Your learning and compliance work
                                     </CardTitle>
-                                    <CardDescription className="max-w-2xl text-sm leading-6">
+                                    <CardDescription className="max-w-2xl text-sm leading-5">
                                         Stay on top of training, assessments, evidence tasks, and compliance responses from one focused workspace.
                                     </CardDescription>
                                 </div>
@@ -167,7 +167,7 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
                                 />
                             </div>
                         </CardHeader>
-                        <CardContent className="border-border/70 border-t pt-6">
+                        <CardContent className="border-border/70 border-t p-4">
                             <DashboardHeroChart
                                 caption="Your rolling 6-month activity"
                                 points={props.monthlyTrend}
@@ -182,11 +182,11 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
                     </Card>
 
                     <Card className="border-border/70 bg-muted/30 shadow-none">
-                        <CardHeader>
+                        <CardHeader className="p-4 pb-3">
                             <CardTitle className="text-base font-medium">Right now</CardTitle>
                             <CardDescription>Your immediate workload at a glance.</CardDescription>
                         </CardHeader>
-                        <CardContent className="grid gap-3">
+                        <CardContent className="grid gap-3 px-4 pb-4">
                             <QuickQueue label="Active assignments" value={props.hero.activeAssignments} />
                             <QuickQueue label="Pending tests" value={props.hero.pendingTests} />
                             <QuickQueue label="Compliance tasks" value={props.hero.complianceTasks} />
@@ -255,11 +255,11 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
 
                     <TabsContent value="training" className="space-y-4">
                         <Card className="border-border/70 shadow-none">
-                            <CardHeader>
+                            <CardHeader className="p-4 pb-3">
                                 <CardTitle className="text-base font-medium">Current courses</CardTitle>
                                 <CardDescription>Assignments you are expected to complete right now.</CardDescription>
                             </CardHeader>
-                            <CardContent>
+                            <CardContent className="px-4 pb-4">
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
@@ -298,11 +298,11 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
                     <TabsContent value="assessments" className="space-y-4">
                         <section className="grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <CardTitle className="text-base font-medium">Available tests</CardTitle>
                                     <CardDescription>Assessments attached to your assigned courses.</CardDescription>
                                 </CardHeader>
-                                <CardContent>
+                                <CardContent className="px-4 pb-4">
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -329,11 +329,11 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
                             </Card>
 
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <CardTitle className="text-base font-medium">Recent attempts</CardTitle>
                                     <CardDescription>Your latest submitted assessment attempts and outcomes.</CardDescription>
                                 </CardHeader>
-                                <CardContent>
+                                <CardContent className="px-4 pb-4">
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -390,11 +390,11 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
                         </section>
 
                         <Card className="border-border/70 shadow-none">
-                            <CardHeader>
+                            <CardHeader className="p-4 pb-3">
                                 <CardTitle className="text-base font-medium">Compliance work items</CardTitle>
                                 <CardDescription>Your most recent compliance responses and response scores.</CardDescription>
                             </CardHeader>
-                            <CardContent>
+                            <CardContent className="px-4 pb-4">
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
@@ -444,9 +444,9 @@ export default function EmployeeDashboard(props: EmployeeDashboardProps) {
 
 function QuickQueue({ label, value }: { label: string; value: number }) {
     return (
-        <div className="border-border/70 bg-background/80 flex items-center justify-between rounded-lg border px-4 py-3">
+        <div className="border-border/70 bg-background/80 flex items-center justify-between rounded-md border px-3 py-2">
             <span className="text-muted-foreground text-sm">{label}</span>
-            <span className="text-xl font-semibold tabular-nums">{value}</span>
+            <span className="text-lg font-semibold tabular-nums">{value}</span>
         </div>
     );
 }

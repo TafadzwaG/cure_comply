@@ -158,19 +158,19 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
         <PlatformLayout breadcrumbs={breadcrumbs}>
             <Head title="Company Dashboard" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-4">
                 <section className="grid gap-4 xl:grid-cols-[1.8fr_1fr]">
                     <Card className="border-border/70 bg-card @container shadow-none">
-                        <CardHeader className="flex flex-col gap-6 @3xl:flex-row @3xl:items-end @3xl:justify-between">
+                        <CardHeader className="flex flex-col gap-4 p-4 @3xl:flex-row @3xl:items-end @3xl:justify-between">
                             <div className="space-y-2">
-                                <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] tracking-[0.24em] uppercase">
+                                <Badge variant="outline" className="rounded-full px-2 py-0.5 text-[10px] tracking-[0.16em] uppercase">
                                     Tenant operations cockpit
                                 </Badge>
                                 <div className="space-y-2">
-                                    <CardTitle className="text-2xl font-semibold tracking-tight sm:text-3xl @3xl:text-4xl">
+                                    <CardTitle className="text-xl font-semibold tracking-tight @3xl:text-2xl">
                                         Company operations overview
                                     </CardTitle>
-                                    <CardDescription className="max-w-2xl text-sm leading-6">
+                                    <CardDescription className="max-w-2xl text-sm leading-5">
                                         Track compliance posture, training completion, workforce readiness, and deadlines from a single monochrome
                                         command surface for your company.
                                     </CardDescription>
@@ -191,7 +191,7 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                                 />
                             </div>
                         </CardHeader>
-                        <CardContent className="border-border/70 border-t pt-6">
+                        <CardContent className="border-border/70 border-t p-4">
                             <DashboardHeroChart
                                 caption="Rolling 6-month company momentum"
                                 points={props.monthlyTrend}
@@ -206,11 +206,11 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                     </Card>
 
                     <Card className="border-border/70 bg-muted/30 shadow-none">
-                        <CardHeader>
+                        <CardHeader className="p-4 pb-3">
                             <CardTitle className="text-base font-medium">Immediate focus</CardTitle>
                             <CardDescription>Operational signals that need company-admin attention first.</CardDescription>
                         </CardHeader>
-                        <CardContent className="grid gap-3">
+                        <CardContent className="grid gap-3 px-4 pb-4">
                             <QuickQueue label="Active submissions" value={props.hero.activeSubmissions} />
                             <QuickQueue label="Evidence waiting review" value={props.hero.pendingEvidence} />
                             <QuickQueue label="Overdue training items" value={props.hero.overdueTraining} />
@@ -289,11 +289,11 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
 
                         <section className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <CardTitle className="text-base font-medium">Upcoming due dates</CardTitle>
                                     <CardDescription>Assignments already approaching their training deadlines.</CardDescription>
                                 </CardHeader>
-                                <CardContent>
+                                <CardContent className="px-4 pb-4">
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -356,11 +356,11 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                                 items={props.sectionScores}
                             />
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <CardTitle className="text-base font-medium">Latest submissions</CardTitle>
                                     <CardDescription>Recent compliance cycles with status and scoring context.</CardDescription>
                                 </CardHeader>
-                                <CardContent>
+                                <CardContent className="px-4 pb-4">
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -417,11 +417,11 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                     <TabsContent value="training" className="space-y-4">
                         <section className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <CardTitle className="text-base font-medium">Recent test outcomes</CardTitle>
                                     <CardDescription>Latest assessment activity across your employees.</CardDescription>
                                 </CardHeader>
-                                <CardContent>
+                                <CardContent className="px-4 pb-4">
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -459,11 +459,11 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                             </Card>
 
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <CardTitle className="text-base font-medium">Department training health</CardTitle>
                                     <CardDescription>Completion and overdue pressure across your departments.</CardDescription>
                                 </CardHeader>
-                                <CardContent className="space-y-4">
+                                <CardContent className="space-y-4 px-4 pb-4">
                                     {props.departmentHealth.map((department) => (
                                         <div key={department.id} className="border-border/70 bg-muted/20 space-y-2 rounded-lg border p-4">
                                             <div className="flex items-center justify-between gap-4">
@@ -487,7 +487,7 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
 
                     <TabsContent value="people" className="space-y-4">
                         <Card className="border-border/70 shadow-none">
-                            <CardHeader>
+                            <CardHeader className="p-4 pb-3">
                                 <div className="flex items-center justify-between gap-4">
                                     <div>
                                         <CardTitle className="text-base font-medium">People attention list</CardTitle>
@@ -499,7 +499,7 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
                                     </Badge>
                                 </div>
                             </CardHeader>
-                            <CardContent>
+                            <CardContent className="px-4 pb-4">
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
@@ -558,9 +558,9 @@ export default function CompanyAdminDashboard(props: CompanyAdminDashboardProps)
 
 function QuickQueue({ label, value }: { label: string; value: number }) {
     return (
-        <div className="border-border/70 bg-background/80 flex items-center justify-between rounded-lg border px-4 py-3">
+        <div className="border-border/70 bg-background/80 flex items-center justify-between rounded-md border px-3 py-2">
             <span className="text-muted-foreground text-sm">{label}</span>
-            <span className="text-xl font-semibold tabular-nums">{value}</span>
+            <span className="text-lg font-semibold tabular-nums">{value}</span>
         </div>
     );
 }
@@ -589,7 +589,7 @@ function KpiCard({
 
     return (
         <Card className="border-border/70 bg-card shadow-none">
-            <CardContent className="flex items-start gap-4 p-5">
+            <CardContent className="flex items-start gap-3 p-4">
                 <div className={`bg-muted flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${accentMap[accent]}`}>
                     <Icon className="h-5 w-5" />
                 </div>

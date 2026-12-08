@@ -147,42 +147,27 @@ export default function CoursesIndex({
                 >
                     <div className="space-y-6">
                         <Card className="overflow-hidden border-0 shadow-none">
-                            <CardContent className="brand-gradient p-6 text-white">
-                                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                                    <div className="max-w-2xl space-y-2">
-                                        <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/10">
-                                            Course Hub
-                                        </Badge>
-                                        <h2 className="text-2xl font-semibold tracking-tight">
-                                            Manage training courses with stronger brand styling and clearer structure
-                                        </h2>
-                                        <p className="text-sm text-white/80">
-                                            Organize the learning library, track course readiness, and surface
-                                            duration and module coverage in a cleaner branded interface.
+                            <CardContent className="brand-gradient px-4 py-3 text-white">
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                    <div className="min-w-0 space-y-0.5">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h2 className="text-base font-semibold tracking-tight">Course Hub</h2>
+                                            <Badge className="border-white/20 bg-white/10 px-2 py-0.5 text-[10px] text-white hover:bg-white/10">
+                                                <ListOrdered className="mr-1 h-3 w-3" />
+                                                {coursePage.total ?? coursePage.data.length} courses
+                                            </Badge>
+                                        </div>
+                                        <p className="text-xs text-white/80">
+                                            Organize the learning library, track course readiness, and see duration and module coverage.
                                         </p>
                                     </div>
 
-                                    <div className="flex flex-wrap gap-3">
-                                        <Button
-                                            asChild
-                                            size="sm"
-                                            className="bg-white text-[#0F2E52] hover:bg-white/90"
-                                        >
-                                            <Link href={route('courses.create')}>
-                                                <Plus className="mr-2 h-4 w-4" />
-                                                Create Course
-                                            </Link>
-                                        </Button>
-
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="border-white/20 bg-white/10 text-white hover:bg-white/15"
-                                        >
-                                            <ListOrdered className="mr-2 h-4 w-4" />
-                                            {coursePage.total ?? coursePage.data.length} Total Courses
-                                        </Button>
-                                    </div>
+                                    <Button asChild size="sm" className="shrink-0 bg-white text-[#0F2E52] hover:bg-white/90">
+                                        <Link href={route('courses.create')}>
+                                            <Plus className="h-4 w-4" />
+                                            Create Course
+                                        </Link>
+                                    </Button>
                                 </div>
                             </CardContent>
                         </Card>

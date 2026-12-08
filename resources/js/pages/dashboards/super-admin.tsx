@@ -134,22 +134,22 @@ export default function SuperAdminDashboard(props: Props) {
         <PlatformLayout breadcrumbs={breadcrumbs}>
             <Head title="Super Admin Dashboard" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-4">
                 <section className="grid gap-4 xl:grid-cols-[1.8fr_1fr]">
                     <Card className="border-border/70 bg-card @container shadow-none">
-                        <CardHeader className="flex flex-col gap-6 @3xl:flex-row @3xl:items-end @3xl:justify-between">
+                        <CardHeader className="flex flex-col gap-4 p-4 @3xl:flex-row @3xl:items-end @3xl:justify-between">
                             <div className="space-y-2">
                                 <Badge
                                     variant="outline"
-                                    className="border-primary/20 bg-primary/10 text-primary rounded-full px-3 py-1 text-[11px] tracking-[0.24em] uppercase"
+                                    className="border-primary/20 bg-primary/10 text-primary rounded-full px-2 py-0.5 text-[10px] tracking-[0.16em] uppercase"
                                 >
                                     Platform command center
                                 </Badge>
                                 <div className="space-y-2">
-                                    <CardTitle className="text-2xl font-semibold tracking-tight sm:text-3xl @3xl:text-4xl">
+                                    <CardTitle className="text-xl font-semibold tracking-tight @3xl:text-2xl">
                                         Super Admin Overview
                                     </CardTitle>
-                                    <CardDescription className="text-muted-foreground max-w-2xl text-sm leading-6">
+                                    <CardDescription className="text-muted-foreground max-w-2xl text-sm leading-5">
                                         Monitor tenant growth, operational bottlenecks, evidence review queues, and compliance quality from one
                                         monochrome control surface.
                                     </CardDescription>
@@ -171,7 +171,7 @@ export default function SuperAdminDashboard(props: Props) {
                                 />
                             </div>
                         </CardHeader>
-                        <CardContent className="border-border/70 border-t pt-6">
+                        <CardContent className="border-border/70 border-t p-4">
                             <DashboardHeroChart
                                 caption="Rolling 6-month platform momentum"
                                 points={props.monthlyTrend.map((point) => ({
@@ -191,13 +191,13 @@ export default function SuperAdminDashboard(props: Props) {
                     </Card>
 
                     <Card className="border-border/70 bg-muted/30 shadow-none">
-                        <CardHeader>
+                        <CardHeader className="p-4 pb-3">
                             <CardTitle className="text-base font-medium">Attention Queue</CardTitle>
                             <CardDescription className="text-muted-foreground">
                                 Fast operational signals that need platform action first.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-4">
+                        <CardContent className="space-y-4 px-4 pb-4">
                             {props.attentionItems.map((item) => (
                                 <div key={item.title} className="border-border/70 bg-background/80 space-y-2 rounded-lg border p-4">
                                     <div className="flex items-start justify-between gap-4">
@@ -227,7 +227,7 @@ export default function SuperAdminDashboard(props: Props) {
                                         </div>
                                     </div>
                                     <div>
-                                        <div className="text-3xl font-semibold tracking-tight tabular-nums">{item.value}</div>
+                                        <div className="text-2xl font-semibold tracking-tight tabular-nums">{item.value}</div>
                                         <p className="text-muted-foreground mt-1 text-xs leading-5">{item.detail}</p>
                                     </div>
                                 </CardHeader>
@@ -248,7 +248,7 @@ export default function SuperAdminDashboard(props: Props) {
                     <TabsContent value="overview" className="space-y-4">
                         <section className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <div className="flex items-center justify-between gap-4">
                                         <div>
                                             <CardTitle className="text-base font-medium">Platform Growth</CardTitle>
@@ -262,7 +262,7 @@ export default function SuperAdminDashboard(props: Props) {
                                         </Badge>
                                     </div>
                                 </CardHeader>
-                                <CardContent className="space-y-6">
+                                <CardContent className="space-y-4 px-4 pb-4">
                                     <TrendChart points={props.monthlyTrend} />
                                     <div className="grid gap-3 md:grid-cols-3">
                                         <LegendItem label="Tenants" value={sumTrend(props.monthlyTrend, 'tenants')} />
@@ -273,11 +273,11 @@ export default function SuperAdminDashboard(props: Props) {
                             </Card>
 
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <CardTitle className="text-base font-medium">Tenant Status Mix</CardTitle>
                                     <CardDescription>Distribution of tenant lifecycle states across the platform.</CardDescription>
                                 </CardHeader>
-                                <CardContent className="space-y-5">
+                                <CardContent className="space-y-4 px-4 pb-4">
                                     <MetricList items={props.tenantStatusBreakdown} />
                                 </CardContent>
                             </Card>
@@ -308,11 +308,11 @@ export default function SuperAdminDashboard(props: Props) {
                     <TabsContent value="compliance" className="space-y-4">
                         <section className="grid gap-4 xl:grid-cols-[1fr_1.3fr]">
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <CardTitle className="text-base font-medium">Rating Distribution</CardTitle>
                                     <CardDescription>Count of scored submissions by compliance band.</CardDescription>
                                 </CardHeader>
-                                <CardContent className="space-y-5">
+                                <CardContent className="space-y-4 px-4 pb-4">
                                     {props.scoreDistribution.map((item) => (
                                         <div key={item.label} className="space-y-2">
                                             <div className="flex items-center justify-between text-sm">
@@ -326,7 +326,7 @@ export default function SuperAdminDashboard(props: Props) {
                             </Card>
 
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <div className="flex items-center justify-between gap-4">
                                         <div>
                                             <CardTitle className="text-base font-medium">Tenant Compliance Health</CardTitle>
@@ -341,7 +341,7 @@ export default function SuperAdminDashboard(props: Props) {
                                         </Link>
                                     </div>
                                 </CardHeader>
-                                <CardContent>
+                                <CardContent className="px-4 pb-4">
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -389,11 +389,11 @@ export default function SuperAdminDashboard(props: Props) {
                     <TabsContent value="operations" className="space-y-4">
                         <section className="grid gap-4 xl:grid-cols-[0.95fr_1.45fr]">
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <CardTitle className="text-base font-medium">Queue Priorities</CardTitle>
                                     <CardDescription>Operational categories ranked by immediate review pressure.</CardDescription>
                                 </CardHeader>
-                                <CardContent className="space-y-4">
+                                <CardContent className="space-y-4 px-4 pb-4">
                                     <QueueCard label="Tenant approvals" value={stats.pendingTenants} icon={<Building2 className="size-4" />} />
                                     <QueueCard label="Open submissions" value={stats.openSubmissions} icon={<Shield className="size-4" />} />
                                     <QueueCard label="Evidence backlog" value={stats.pendingEvidence} icon={<FileSearch className="size-4" />} />
@@ -402,7 +402,7 @@ export default function SuperAdminDashboard(props: Props) {
                             </Card>
 
                             <Card className="border-border/70 shadow-none">
-                                <CardHeader>
+                                <CardHeader className="p-4 pb-3">
                                     <div className="flex items-center justify-between gap-4">
                                         <div>
                                             <CardTitle className="text-base font-medium">Recent Audit Activity</CardTitle>
@@ -419,7 +419,7 @@ export default function SuperAdminDashboard(props: Props) {
                                         </Link>
                                     </div>
                                 </CardHeader>
-                                <CardContent className="space-y-3">
+                                <CardContent className="space-y-3 px-4 pb-4">
                                     {props.recentActivity.map((activity, index) => (
                                         <div key={activity.id}>
                                             <div className="flex items-start gap-3 py-1">
@@ -475,7 +475,7 @@ export default function SuperAdminDashboard(props: Props) {
 
 function QuickStat({ title, value, hint, donutValue }: { title: string; value: string; hint: string; donutValue?: number }) {
     return (
-        <div className="border-border/70 bg-card rounded-lg border px-4 py-3">
+        <div className="border-border/70 bg-card rounded-md border px-3 py-2.5">
             <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
                     <p className="text-muted-foreground text-xs tracking-[0.2em] uppercase">{title}</p>
@@ -492,7 +492,7 @@ function LegendItem({ label, value }: { label: string; value: number }) {
     return (
         <div className="border-border/70 bg-muted/30 rounded-lg border p-4">
             <div className="text-muted-foreground text-xs tracking-[0.18em] uppercase">{label}</div>
-            <div className="mt-2 text-xl font-semibold tabular-nums">{value}</div>
+            <div className="mt-1 text-lg font-semibold tabular-nums">{value}</div>
         </div>
     );
 }
@@ -520,7 +520,7 @@ function BreakdownCard({ title, description, items, icon }: { title: string; des
 
     return (
         <Card className="border-border/70 bg-card shadow-none">
-            <CardHeader>
+            <CardHeader className="p-4 pb-3">
                 <div className="flex items-center justify-between gap-4">
                     <div>
                         <CardTitle className="text-base font-medium">{title}</CardTitle>
@@ -529,7 +529,7 @@ function BreakdownCard({ title, description, items, icon }: { title: string; des
                     <div className="bg-primary/10 text-primary rounded-xl p-2">{icon}</div>
                 </div>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 px-4 pb-4">
                 {items.map((item) => (
                     <div key={item.label} className="space-y-2">
                         <div className="flex items-center justify-between text-sm">
@@ -551,7 +551,7 @@ function QueueCard({ label, value, icon }: { label: string; value: number; icon:
                 <div className="bg-primary/10 text-primary rounded-xl p-2">{icon}</div>
                 <span className="text-sm font-medium">{label}</span>
             </div>
-            <span className="text-xl font-semibold tabular-nums">{value}</span>
+            <span className="text-lg font-semibold tabular-nums">{value}</span>
         </div>
     );
 }
@@ -560,7 +560,7 @@ function ActionCard({ title, description, href, icon }: { title: string; descrip
     return (
         <Link href={href} className="block">
             <Card className="border-border/70 bg-card hover:bg-muted/40 h-full shadow-none transition-colors">
-                <CardHeader>
+                <CardHeader className="p-4 pb-3">
                     <div className="flex items-center justify-between gap-4">
                         <div className="bg-primary/10 text-primary rounded-xl p-2">{icon}</div>
                         <ArrowRight className="text-muted-foreground size-4" />
