@@ -19,22 +19,29 @@ use Illuminate\Support\Facades\DB;
  */
 class SampleDpiaSeeder extends Seeder
 {
+    /** Seed both scenarios in every workspace instead of alternating (the full demo does this). */
+    public bool $bothScenarios = false;
+
     public function run(): void
     {
         $tenants = Tenant::query()->where('status', 'active')->orderBy('id')->get();
         $reviewer = User::query()->whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->orderBy('id')->first();
 
         foreach ($tenants as $index => $tenant) {
-            $scenario = $index % 2 === 0 ? $this->biometricClocking($tenant->name) : $this->clinicRecords($tenant->name);
+            $scenarios = $this->bothScenarios
+                ? [$this->biometricClocking($tenant->name), $this->clinicRecords($tenant->name)]
+                : [$index % 2 === 0 ? $this->biometricClocking($tenant->name) : $this->clinicRecords($tenant->name)];
 
-            if (Dpia::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('title', $scenario['title'])->exists()) {
-                $this->command?->line("Skipped {$tenant->name}: \"{$scenario['title']}\" already exists.");
+            foreach ($scenarios as $scenario) {
+                if (Dpia::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('title', $scenario['title'])->exists()) {
+                    $this->command?->line("Skipped {$tenant->name}: \"{$scenario['title']}\" already exists.");
 
-                continue;
+                    continue;
+                }
+
+                $dpia = $this->create($tenant, $scenario, $reviewer);
+                $this->command?->info("Seeded {$dpia->reference} \"{$dpia->title}\" for {$tenant->name}.");
             }
-
-            $dpia = $this->create($tenant, $scenario, $reviewer);
-            $this->command?->info("Seeded {$dpia->reference} \"{$dpia->title}\" for {$tenant->name}.");
         }
     }
 
@@ -107,7 +114,7 @@ class SampleDpiaSeeder extends Seeder
             'data' => [
                 'system_name' => 'TimeTrack Pro biometric terminals with the vendor cloud portal, integrated with the payroll system',
                 'processing_nature' => "Employees enrol a fingerprint at HR in person after reading the biometric notice. Terminals at the mill, workshops and field sections convert the fingerprint into an encrypted template; no fingerprint images are kept. Clock events (employee number, terminal, time) sync every 15 minutes over a private APN to the vendor portal and are exported nightly to payroll. {$organisation} HR and the vendor's support team are the only parties with portal access.",
-                'processing_scope' => "About 6,500 permanent and seasonal employees across the estates and the mill, with up to four clock events per shift. Templates are deleted within 30 days of exit; attendance records are kept for 6 years for payroll and labour purposes.",
+                'processing_scope' => 'About 6,500 permanent and seasonal employees across the estates and the mill, with up to four clock events per shift. Templates are deleted within 30 days of exit; attendance records are kept for 6 years for payroll and labour purposes.',
                 'purpose' => 'Accurate attendance and overtime for payroll, removal of buddy-clocking, and site head-counts for emergency evacuation.',
                 'data_subjects' => 'Permanent, contract and seasonal employees, and supervisors who approve timesheets.',
                 'data_types' => 'Name, employee number, department, section, shift pattern, fingerprint template, clock-in and clock-out times, terminal location.',
