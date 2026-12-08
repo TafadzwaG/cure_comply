@@ -1,8 +1,8 @@
+import { SearchableSelect } from '@/components/searchable-select';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import PlatformLayout from '@/layouts/platform-layout';
 import { User } from '@/types';
 import { Link, useForm } from '@inertiajs/react';
@@ -113,24 +113,18 @@ export default function AssignmentsCreate({
                             {isSuperAdmin && (
                                 <div className="space-y-2">
                                     <Label htmlFor="tenant_id">Company</Label>
-                                    <Select
+                                    <SearchableSelect
+                                        id="tenant_id"
                                         value={form.data.tenant_id}
                                         onValueChange={(value) => {
-                                            form.setData('tenant_id', value);
-                                            form.setData('assigned_to_user_id', '');
+                                            form.setData((data) => ({ ...data, tenant_id: value, assigned_to_user_id: '' }));
                                         }}
-                                    >
-                                        <SelectTrigger id="tenant_id" className="rounded-md border-border/60">
-                                            <SelectValue placeholder="Select company" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {tenants.map((tenant) => (
-                                                <SelectItem key={tenant.id} value={String(tenant.id)}>
-                                                    {tenant.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
+                                        options={tenants.map((tenant) => ({ value: String(tenant.id), label: tenant.name }))}
+                                        placeholder="Select company"
+                                        searchPlaceholder="Search companies..."
+                                        emptyText="No companies found."
+                                        className="border-border/60"
+                                    />
                                     {form.errors.tenant_id ? (
                                         <p className="text-sm text-destructive">{form.errors.tenant_id}</p>
                                     ) : null}
@@ -139,21 +133,16 @@ export default function AssignmentsCreate({
 
                             <div className="space-y-2">
                                 <Label htmlFor="course_id">Course</Label>
-                                <Select
+                                <SearchableSelect
+                                    id="course_id"
                                     value={form.data.course_id}
                                     onValueChange={(value) => form.setData('course_id', value)}
-                                >
-                                    <SelectTrigger id="course_id" className="rounded-md border-border/60">
-                                        <SelectValue placeholder="Select course" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {courses.map((course) => (
-                                            <SelectItem key={course.id} value={String(course.id)}>
-                                                {course.title}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                    options={courses.map((course) => ({ value: String(course.id), label: course.title }))}
+                                    placeholder="Select course"
+                                    searchPlaceholder="Search courses..."
+                                    emptyText="No courses found."
+                                    className="border-border/60"
+                                />
                                 {form.errors.course_id ? (
                                     <p className="text-sm text-destructive">{form.errors.course_id}</p>
                                 ) : null}
@@ -161,25 +150,23 @@ export default function AssignmentsCreate({
 
                             <div className="space-y-2">
                                 <Label htmlFor="assigned_to_user_id">Employee</Label>
-                                <Select
+                                <SearchableSelect
+                                    id="assigned_to_user_id"
                                     value={form.data.assigned_to_user_id}
                                     onValueChange={(value) => form.setData('assigned_to_user_id', value)}
-                                >
-                                    <SelectTrigger
-                                        id="assigned_to_user_id"
-                                        className="rounded-md border-border/60"
-                                    >
-                                        <SelectValue placeholder={isSuperAdmin && !form.data.tenant_id ? 'Select company first' : 'Select employee'} />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {filteredUsers.map((user) => (
-                                            <SelectItem key={user.id} value={String(user.id)}>
-                                                {user.name}
-                                                {isSuperAdmin && user.tenant_id ? ` · ${tenantOptions.get(user.tenant_id) ?? 'Tenant'}` : ''}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                    options={filteredUsers.map((user) => ({
+                                        value: String(user.id),
+                                        label: user.name,
+                                        description: [user.email, isSuperAdmin && user.tenant_id ? tenantOptions.get(user.tenant_id) : null]
+                                            .filter(Boolean)
+                                            .join(' · '),
+                                    }))}
+                                    placeholder={isSuperAdmin && !form.data.tenant_id ? 'Select company first' : 'Select employee'}
+                                    searchPlaceholder="Search by name or email..."
+                                    emptyText="No employees found."
+                                    disabled={isSuperAdmin && !form.data.tenant_id}
+                                    className="border-border/60"
+                                />
                                 {form.errors.assigned_to_user_id ? (
                                     <p className="text-sm text-destructive">
                                         {form.errors.assigned_to_user_id}
