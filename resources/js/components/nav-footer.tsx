@@ -35,27 +35,24 @@ export function NavFooter({
                 </SidebarMenu>
 
                 {impersonation.active ? (
-                    <div className="mt-4 space-y-3 rounded-2xl border border-[#0D3B73]/20 brand-gradient-br p-4 text-white shadow-sm shadow-[#001833]/15 group-data-[collapsible=icon]:hidden dark:border-white/10">
-                        <div className="flex items-start gap-3">
-                            <div className="rounded-xl bg-white/12 p-2.5 text-white">
-                                <Eye className="size-4" />
-                            </div>
-                            <div className="space-y-1">
-                                <p className="text-sm font-semibold tracking-tight">Impersonation active</p>
-                                <p className="text-xs leading-5 text-blue-100/90 dark:text-white/80">
-                                    {(impersonation.impersonator_name ?? 'A user')} is impersonating {auth.user?.name ?? 'user'}.
-                                </p>
-                            </div>
+                    <div
+                        className="mt-3 flex items-center gap-2 rounded-md border border-[#0D3B73]/20 brand-gradient-br px-2.5 py-2 text-white group-data-[collapsible=icon]:hidden dark:border-white/10"
+                        title={`${impersonation.impersonator_name ?? 'A user'} is impersonating ${auth.user?.name ?? 'user'}`}
+                    >
+                        <Eye className="size-3.5 shrink-0 text-white/80" />
+                        <div className="min-w-0 flex-1">
+                            <p className="text-[10px] leading-4 font-semibold tracking-[0.12em] text-white/70 uppercase">Impersonating</p>
+                            <p className="truncate text-xs leading-4 font-medium">{auth.user?.name ?? 'user'}</p>
                         </div>
-
                         <Button
                             variant="secondary"
                             size="sm"
-                            className="w-full rounded-xl border-0 bg-white text-[#0F2E52] hover:bg-cyan-50 hover:text-[#0F2E52] dark:bg-white dark:text-[#0F2E52] dark:hover:bg-cyan-50 dark:hover:text-[#0F2E52]"
+                            aria-label="Stop impersonation"
+                            className="h-7 shrink-0 rounded-md border-0 bg-white px-2 text-xs text-[#0F2E52] hover:bg-cyan-50 hover:text-[#0F2E52] has-[>svg]:px-2 dark:bg-white dark:text-[#0F2E52] dark:hover:bg-cyan-50 dark:hover:text-[#0F2E52]"
                             onClick={() => router.delete(route('impersonation.stop'))}
                         >
-                            <ShieldX className="size-4" />
-                            Stop impersonation
+                            <ShieldX className="size-3.5" />
+                            Stop
                         </Button>
                     </div>
                 ) : null}

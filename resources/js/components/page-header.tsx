@@ -31,29 +31,26 @@ export function PageHeader({
 
     return (
         <div className="rounded-md border border-border/60 shadow-none">
-            <div className={`rounded-md p-6 text-white ${tone === 'soft' ? 'brand-gradient-soft' : 'brand-gradient'}`}>
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="min-w-0 max-w-3xl space-y-3">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Badge className="rounded-md border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-white/10">
-                                <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-                                {eyebrow}
-                            </Badge>
+            <div className={`rounded-md px-5 py-4 text-white ${tone === 'soft' ? 'brand-gradient-soft' : 'brand-gradient'}`}>
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex min-w-0 max-w-3xl items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/10">
+                            <Icon className="h-4 w-4 text-white" />
                         </div>
 
-                        <div className="flex items-start gap-3">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/10">
-                                <Icon className="h-5 w-5 text-white" />
+                        <div className="min-w-0 space-y-0.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+                                <Badge className="rounded-md border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white hover:bg-white/10">
+                                    <Sparkles className="mr-1 h-3 w-3" />
+                                    {eyebrow}
+                                </Badge>
                             </div>
-
-                            <div className="min-w-0 space-y-1">
-                                <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-                                <p className="text-sm leading-6 text-white/80">{description}</p>
-                            </div>
+                            <p className="text-sm leading-5 text-white/80">{description}</p>
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
                         {children}
 
                         {action?.label ? (
