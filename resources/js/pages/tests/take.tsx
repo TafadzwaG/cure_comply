@@ -173,27 +173,27 @@ export default function TestTake({ test, attemptNumber, maxAttempts }: Props) {
 
             <div className="space-y-6">
                 <Card className="rounded-md border-border/60 shadow-none">
-                    <CardContent className="rounded-md brand-gradient p-6 text-white">
-                        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                            <div className="max-w-3xl space-y-3">
+                    <CardContent className="rounded-md brand-gradient px-4 py-3 text-white">
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                            <div className="max-w-3xl space-y-2">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <Badge className="rounded-md border-white/20 bg-white/10 text-white hover:bg-white/10">
+                                    <Badge className="rounded-md border-white/20 bg-white/10 px-2 py-0.5 text-[10px] text-white hover:bg-white/10">
                                         Attempt {attemptNumber}
                                         {maxAttempts ? ` of ${maxAttempts}` : ''}
                                     </Badge>
-                                    <Badge className="rounded-md border-white/20 bg-white/10 text-white hover:bg-white/10">
+                                    <Badge className="rounded-md border-white/20 bg-white/10 px-2 py-0.5 text-[10px] text-white hover:bg-white/10">
                                         {totalQuestions} questions
                                     </Badge>
-                                    <Badge className="rounded-md border-white/20 bg-white/10 text-white hover:bg-white/10">
+                                    <Badge className="rounded-md border-white/20 bg-white/10 px-2 py-0.5 text-[10px] text-white hover:bg-white/10">
                                         {totalMarks} marks
                                     </Badge>
-                                    <Badge className="rounded-md border-white/20 bg-white/10 text-white hover:bg-white/10">
+                                    <Badge className="rounded-md border-white/20 bg-white/10 px-2 py-0.5 text-[10px] text-white hover:bg-white/10">
                                         Pass {test.pass_mark}%
                                     </Badge>
                                 </div>
 
                                 <div className="space-y-2">
-                                    <h1 className="text-2xl font-semibold tracking-tight">{test.title}</h1>
+                                    <h1 className="text-lg font-semibold tracking-tight">{test.title}</h1>
                                     <p className="text-sm text-white/80">
                                         {test.description ?? 'Complete each question and submit your answers for grading.'}
                                     </p>

@@ -50,16 +50,16 @@ export function EmployeeCourseWorkspace({ workspace }: { workspace: EmployeeCour
     return (
         <div className="space-y-6">
             <Card className="overflow-hidden border-0 shadow-none">
-                <CardContent className="brand-gradient p-6 text-white">
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                        <div className="max-w-3xl space-y-2">
-                            <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/10">Learning Workspace</Badge>
-                            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Your mandatory and public courses</h1>
-                            <p className="text-sm leading-6 text-white/80">
+                <CardContent className="brand-gradient px-4 py-3 text-white">
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+                        <div className="max-w-3xl space-y-1">
+                            <Badge className="border-white/20 bg-white/10 px-2 py-0.5 text-[10px] text-white hover:bg-white/10">Learning Workspace</Badge>
+                            <h1 className="text-lg font-semibold tracking-tight">Your mandatory and public courses</h1>
+                            <p className="text-sm leading-5 text-white/80">
                                 Company-assigned courses are mandatory. Public courses are optional and create your own learning assignment when you start them.
                             </p>
                         </div>
-                        <Badge className="w-fit border-white/20 bg-white/10 px-3 py-2 text-white hover:bg-white/10">
+                        <Badge className="w-fit border-white/20 bg-white/10 px-2 py-1 text-white hover:bg-white/10">
                             {workspace.stats.completed} completed
                         </Badge>
                     </div>
@@ -69,14 +69,14 @@ export function EmployeeCourseWorkspace({ workspace }: { workspace: EmployeeCour
             <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 {stats.map(({ label, value, detail, icon: Icon }) => (
                     <Card key={label} className="border-border/70 shadow-none">
-                        <CardContent className="flex items-start justify-between gap-4 p-5">
+                        <CardContent className="flex items-start justify-between gap-3 p-4">
                             <div className="space-y-2">
-                                <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
+                                <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
                                 <p className="text-2xl font-semibold tracking-tight">{value}</p>
-                                <p className="text-sm text-muted-foreground">{detail}</p>
+                                <p className="text-xs leading-4 text-muted-foreground">{detail}</p>
                             </div>
-                            <div className="rounded-xl border border-border/70 bg-muted/30 p-3">
-                                <Icon className="size-5" />
+                            <div className="rounded-md border border-border/70 bg-muted/30 p-2">
+                                <Icon className="size-4" />
                             </div>
                         </CardContent>
                     </Card>
@@ -91,11 +91,11 @@ export function EmployeeCourseWorkspace({ workspace }: { workspace: EmployeeCour
 
                 <TabsContent value="mandatory">
                     <Card className="border-border/70 shadow-none">
-                        <CardHeader>
+                        <CardHeader className="p-4 pb-3">
                             <CardTitle className="text-base font-medium">Mandatory courses</CardTitle>
                             <CardDescription>Courses assigned by your company admin. Due dates and completion progress are tracked here.</CardDescription>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="px-4 pb-4">
                             <CourseTable
                                 courses={workspace.mandatoryCourses}
                                 emptyTitle="No mandatory courses"
@@ -108,11 +108,11 @@ export function EmployeeCourseWorkspace({ workspace }: { workspace: EmployeeCour
 
                 <TabsContent value="public">
                     <Card className="border-border/70 shadow-none">
-                        <CardHeader>
+                        <CardHeader className="p-4 pb-3">
                             <CardTitle className="text-base font-medium">Public courses</CardTitle>
                             <CardDescription>Published courses you can take voluntarily. Starting one creates your personal learning assignment.</CardDescription>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="px-4 pb-4">
                             <CourseTable
                                 courses={workspace.publicCourses}
                                 emptyTitle="No public courses available"
@@ -172,12 +172,12 @@ function CourseRow({ course, showDueDate }: { course: EmployeeCourseRow; showDue
         <TableRow>
             <TableCell>
                 <div className="flex items-start gap-3">
-                    <div className="rounded-xl border border-border/70 bg-muted/30 p-2.5">
+                    <div className="rounded-md border border-border/70 bg-muted/30 p-2">
                         <BookOpen className="size-4" />
                     </div>
                     <div className="space-y-1">
                         <div className="font-medium">{course.title}</div>
-                        <div className="max-w-xl text-xs text-muted-foreground line-clamp-2">{course.description ?? 'No summary provided.'}</div>
+                        <div className="max-w-xl text-xs text-muted-foreground line-clamp-1">{course.description ?? 'No summary provided.'}</div>
                         <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                             <span className="inline-flex items-center gap-1">
                                 <Clock className="size-3" />
@@ -189,16 +189,16 @@ function CourseRow({ course, showDueDate }: { course: EmployeeCourseRow; showDue
                 </div>
             </TableCell>
             <TableCell className="min-w-[190px]">
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
                         <span>{course.completed_lessons}/{course.lessons_count} lessons</span>
                         <span className="font-medium tabular-nums text-foreground">{course.progress}%</span>
                     </div>
-                    <Progress value={course.progress} className="h-2" />
+                    <Progress value={course.progress} className="h-1.5" />
                 </div>
             </TableCell>
             <TableCell>
-                <Badge variant="outline" className="rounded-full px-3 py-1">
+                <Badge variant="outline" className="rounded-full px-2 py-0.5">
                     {course.lessons_count} published
                 </Badge>
             </TableCell>
@@ -209,7 +209,7 @@ function CourseRow({ course, showDueDate }: { course: EmployeeCourseRow; showDue
                         {course.due_date ? <div className="text-xs text-muted-foreground">{moment(course.due_date).fromNow()}</div> : null}
                     </div>
                 ) : (
-                    <Badge variant="outline" className="rounded-full px-3 py-1">
+                    <Badge variant="outline" className="rounded-full px-2 py-0.5">
                         {course.assignment_id ? 'Started public' : 'Public'}
                     </Badge>
                 )}

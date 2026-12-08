@@ -247,15 +247,15 @@ export default function AssignmentShow({ assignment, completedLessonIds, progres
 
                 {/* Hero strip */}
                 <Card className="overflow-hidden border-0 shadow-none">
-                    <CardContent className="brand-gradient p-6 text-white">
-                        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                    <CardContent className="brand-gradient px-4 py-3 text-white">
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                             <div className="flex items-center gap-5">
                                 <ProgressDonut value={progress.percentage} />
                                 <div className="space-y-1">
-                                    <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/10">
+                                    <Badge className="border-white/20 bg-white/10 px-2 py-0.5 text-[10px] text-white hover:bg-white/10">
                                         {isLearner ? 'Your training' : 'Learner tracking'}
                                     </Badge>
-                                    <div className="text-xl font-semibold tracking-tight">
+                                    <div className="text-lg font-semibold tracking-tight">
                                         {progress.completed} / {progress.total} lessons completed
                                     </div>
                                     <p className="text-sm text-white/80">

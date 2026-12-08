@@ -368,11 +368,11 @@ function EmployeeTestsIndex({ workspace }: { workspace: EmployeeWorkspace }) {
     return (
         <div className="space-y-6">
             <Card className="overflow-hidden border-0 shadow-none">
-                <CardContent className="brand-gradient p-6 text-white">
+                <CardContent className="brand-gradient px-4 py-3 text-white">
                     <div className="space-y-2">
-                        <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/10">Test Workspace</Badge>
-                        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Your assigned and public tests</h1>
-                        <p className="max-w-3xl text-sm leading-6 text-white/80">
+                        <Badge className="border-white/20 bg-white/10 px-2 py-0.5 text-[10px] text-white hover:bg-white/10">Test Workspace</Badge>
+                        <h1 className="text-lg font-semibold tracking-tight">Your assigned and public tests</h1>
+                        <p className="max-w-3xl text-sm leading-5 text-white/80">
                             Mandatory tests appear separately from public assessments so you can see what is required, what is optional, and whether your next action is to take or retake.
                         </p>
                     </div>
@@ -382,14 +382,14 @@ function EmployeeTestsIndex({ workspace }: { workspace: EmployeeWorkspace }) {
             <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 {statCards.map(({ label, value, detail, icon: Icon }) => (
                     <Card key={label} className="border-border/70 shadow-none">
-                        <CardContent className="flex items-start justify-between gap-4 p-5">
+                        <CardContent className="flex items-start justify-between gap-3 p-4">
                             <div className="space-y-2">
-                                <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
+                                <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
                                 <p className="text-2xl font-semibold tracking-tight">{value}</p>
-                                <p className="text-sm text-muted-foreground">{detail}</p>
+                                <p className="text-xs leading-4 text-muted-foreground">{detail}</p>
                             </div>
-                            <div className="rounded-xl border border-border/70 bg-muted/30 p-3">
-                                <Icon className="size-5" />
+                            <div className="rounded-md border border-border/70 bg-muted/30 p-2">
+                                <Icon className="size-4" />
                             </div>
                         </CardContent>
                     </Card>

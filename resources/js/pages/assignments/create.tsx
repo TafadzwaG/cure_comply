@@ -110,13 +110,13 @@ export default function AssignmentsCreate({
         <PlatformLayout>
             <div className="space-y-6">
                 <Card className="border-border/60 rounded-md shadow-none">
-                    <CardContent className="brand-gradient rounded-md p-6 text-white">
-                        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                            <div className="max-w-2xl space-y-2">
-                                <div className="inline-flex items-center rounded-md border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-medium text-white">
+                    <CardContent className="brand-gradient rounded-md px-4 py-3 text-white">
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                            <div className="max-w-2xl space-y-1">
+                                <div className="inline-flex items-center rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white">
                                     Assignment Builder
                                 </div>
-                                <h1 className="text-2xl font-semibold tracking-tight">Assign training</h1>
+                                <h1 className="text-lg font-semibold tracking-tight">Assign training</h1>
                                 <p className="text-sm text-white/80">Allocate a course to an employee and define the expected completion date.</p>
                             </div>
 
@@ -126,12 +126,14 @@ export default function AssignmentsCreate({
                                     variant="outline"
                                     onClick={toggleGuide}
                                     aria-pressed={showGuide}
+                                    size="sm"
                                     className="rounded-md border-white/20 bg-white/10 text-white hover:bg-white/15 hover:text-white"
                                 >
                                     {showGuide ? <PanelRightClose className="mr-2 h-4 w-4" /> : <PanelRightOpen className="mr-2 h-4 w-4" />}
                                     {showGuide ? 'Hide guide' : 'Show guide'}
                                 </Button>
-                                <Button asChild variant="outline" className="rounded-md border-white/20 bg-white/10 text-white hover:bg-white/15">
+                                <Button asChild variant="outline" size="sm"
+                                    className="rounded-md border-white/20 bg-white/10 text-white hover:bg-white/15">
                                     <Link href={route('assignments.index')}>Back to Assignments</Link>
                                 </Button>
                             </div>

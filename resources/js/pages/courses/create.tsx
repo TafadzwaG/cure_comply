@@ -61,13 +61,13 @@ export default function CoursesCreate() {
         <PlatformLayout>
             <div className="space-y-6">
                 <Card className="rounded-md border-border/60 shadow-none">
-                    <CardContent className="rounded-md brand-gradient p-6 text-white">
-                        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                            <div className="max-w-2xl space-y-2">
-                                <div className="inline-flex items-center rounded-md border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-medium text-white">
+                    <CardContent className="rounded-md brand-gradient px-4 py-3 text-white">
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                            <div className="max-w-2xl space-y-1">
+                                <div className="inline-flex items-center rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white">
                                     Course Builder
                                 </div>
-                                <h1 className="text-2xl font-semibold tracking-tight">
+                                <h1 className="text-lg font-semibold tracking-tight">
                                     Add a new training course
                                 </h1>
                                 <p className="text-sm text-white/80">
@@ -79,6 +79,7 @@ export default function CoursesCreate() {
                                 <Button
                                     asChild
                                     variant="outline"
+                                    size="sm"
                                     className="rounded-md border-white/20 bg-white/10 text-white hover:bg-white/15"
                                 >
                                     <Link href={route('courses.index')}>Back to Courses</Link>

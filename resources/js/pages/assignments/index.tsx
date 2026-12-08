@@ -224,13 +224,13 @@ export default function AssignmentsIndex({
                 >
                     <div className="space-y-6">
                         <Card className="overflow-hidden border-0 shadow-none">
-                            <CardContent className="brand-gradient p-6 text-white">
-                                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                                    <div className="max-w-2xl space-y-2">
-                                        <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/10">
+                            <CardContent className="brand-gradient px-4 py-3 text-white">
+                                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                                    <div className="max-w-2xl space-y-1">
+                                        <Badge className="border-white/20 bg-white/10 px-2 py-0.5 text-[10px] text-white hover:bg-white/10">
                                             Assignment Hub
                                         </Badge>
-                                        <h2 className="text-2xl font-semibold tracking-tight">
+                                        <h2 className="text-lg font-semibold tracking-tight">
                                             Manage employee assignments
                                         </h2>
                                         <p className="text-sm text-white/80">

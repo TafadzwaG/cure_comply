@@ -173,15 +173,14 @@ export default function CoursesIndex({
                         </Card>
 
                         <Card className="border-[#14417A]/15 shadow-none">
-                            <CardHeader className="border-b border-border/60 bg-gradient-to-r from-[#14417A]/[0.06] to-transparent">
+                            <CardHeader className="border-b border-border/60 bg-gradient-to-r from-[#14417A]/[0.06] to-transparent px-4 py-3">
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="space-y-1">
                                         <CardTitle className="text-base font-semibold text-[#0F2E52] dark:text-blue-200">
                                             Course Library
                                         </CardTitle>
-                                        <CardDescription>
-                                            A brand-led view of available courses, duration, modules, and publishing
-                                            status.
+                                        <CardDescription className="text-xs">
+                                            Available courses with their duration, modules and publishing status.
                                         </CardDescription>
                                     </div>
 
@@ -216,9 +215,9 @@ export default function CoursesIndex({
                                                 key={course.id}
                                                 className="border-border/60 transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-900/40"
                                             >
-                                                <TableCell className="py-4">
+                                                <TableCell className="py-2.5">
                                                     <div className="flex items-start gap-3">
-                                                        <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#14417A]/10 text-[#14417A] @min-[48rem]/table-wrap:flex dark:bg-blue-950/40 dark:text-blue-300">
+                                                        <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#14417A]/10 text-[#14417A] @min-[48rem]/table-wrap:flex dark:bg-blue-950/40 dark:text-blue-300">
                                                             <BookOpen className="h-4 w-4" />
                                                         </div>
 
@@ -229,14 +228,14 @@ export default function CoursesIndex({
                                                             >
                                                                 {course.title}
                                                             </Link>
-                                                            <p className="text-xs text-muted-foreground">
+                                                            <p className="line-clamp-1 text-xs text-muted-foreground">
                                                                 {course.description ?? 'No summary'}
                                                             </p>
                                                         </div>
                                                     </div>
                                                 </TableCell>
 
-                                                <TableCell className="py-4">
+                                                <TableCell className="py-2.5">
                                                     <Badge
                                                         variant="outline"
                                                         className="border-[#14417A]/15 bg-[#14417A]/5 text-[#14417A] dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300"
@@ -245,12 +244,12 @@ export default function CoursesIndex({
                                                     </Badge>
                                                 </TableCell>
 
-                                                <TableCell className="py-4">
+                                                <TableCell className="py-2.5">
                                                     <div className="flex items-center gap-3">
-                                                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                                                            <FileStack className="h-4 w-4" />
+                                                        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                                            <FileStack className="h-3.5 w-3.5" />
                                                         </div>
-                                                        <div className="space-y-1">
+                                                        <div className="leading-tight">
                                                             <span className="font-medium text-[#3A3A3C] dark:text-slate-200">
                                                                 {course.modules_count ?? 0}
                                                             </span>
@@ -261,11 +260,11 @@ export default function CoursesIndex({
                                                     </div>
                                                 </TableCell>
 
-                                                <TableCell className="py-4">
+                                                <TableCell className="py-2.5">
                                                     <StatusPill value={course.status} />
                                                 </TableCell>
 
-                                                <TableCell className="py-4">
+                                                <TableCell className="py-2.5">
                                                     <div className="table-actions flex items-center justify-end gap-2">
                                                         <Button
                                                             asChild
